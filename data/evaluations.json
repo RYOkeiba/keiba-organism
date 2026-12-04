@@ -1,1 +1,226 @@
-[]
+[
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.888944+00:00",
+    "race_id": "202507010911",
+    "date": "2025-01-26",
+    "generation": 1,
+    "prediction_sha256": "beaebde2bb6ceaa47da404810b3e2b09fa48582917257f667fa92fdd5e970efa",
+    "winners": [
+      1
+    ],
+    "log_loss": 2.772588722239781,
+    "brier_score": 0.9375,
+    "sha256": "6d5f93fe314062ecb487a0d44c219ff23456764d266b9364a39184ac36ac7d29"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.888985+00:00",
+    "race_id": "202510011011",
+    "date": "2025-02-23",
+    "generation": 1,
+    "prediction_sha256": "86564a591a81e26a94a142492d0becca0b18f239443116d7c7536b795f31ca93",
+    "winners": [
+      2
+    ],
+    "log_loss": 2.5649493574615367,
+    "brier_score": 0.9230769230769232,
+    "sha256": "f34566aca0ae6030ba772924fca82258091ddd413a39db9d26ad3dc1183539f0"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889018+00:00",
+    "race_id": "202507020611",
+    "date": "2025-03-30",
+    "generation": 1,
+    "prediction_sha256": "43ef477003f13ae3844404be1caaab30254a20b80651e19da92b025e09138d13",
+    "winners": [
+      10
+    ],
+    "log_loss": 2.890371757896165,
+    "brier_score": 0.9444444444444444,
+    "sha256": "d97dddc6f3c1a292e1d97f667a1c7109caf8e09ccbcc0819bda9a27784f12d0d"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889044+00:00",
+    "race_id": "202505020211",
+    "date": "2025-04-27",
+    "generation": 1,
+    "prediction_sha256": "c9a277c8cff31bd7df3bc374f8095ea55df98a4ab71c5f242cd029d4c364186c",
+    "winners": [
+      10
+    ],
+    "log_loss": 2.890371757896165,
+    "brier_score": 0.9444444444444444,
+    "sha256": "fd50424e312395441a5498dfc961e6f00223b905c6de52d5c302aebecbe8af1e"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889064+00:00",
+    "race_id": "202508020211",
+    "date": "2025-04-27",
+    "generation": 1,
+    "prediction_sha256": "19c7625130b84931076e3162edec7c5ac1f0d4092331bfaeb5951f5af7463527",
+    "winners": [
+      10
+    ],
+    "log_loss": 2.3025850929940455,
+    "brier_score": 0.9,
+    "sha256": "377c10c15ac18a51a72c4966c2507789c83eae4b4118e37f3eede2f4128680d7"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889088+00:00",
+    "race_id": "202508021111",
+    "date": "2025-05-31",
+    "generation": 1,
+    "prediction_sha256": "3f7ab3efcefa750faf39820e2d3250a0c83f7af6b6d0e62fe18d4651e5d93f6c",
+    "winners": [
+      8
+    ],
+    "log_loss": 2.772588722239781,
+    "brier_score": 0.9375,
+    "sha256": "740ab7791dfe5e9c9a66daa076170e6f5d785dd07b6a69468ecf3a954fd64bbc"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889110+00:00",
+    "race_id": "202503020211",
+    "date": "2025-06-29",
+    "generation": 1,
+    "prediction_sha256": "795acd370f38430db3d251270f6e9bb88241501f1263b5dd7a9e7fbfd1907a33",
+    "winners": [
+      1
+    ],
+    "log_loss": 2.639057329615259,
+    "brier_score": 0.9285714285714286,
+    "sha256": "f0c0010e490661bfa2e1814314ebeaa88b729c1ac0ec29909f136b4a0813006e"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889135+00:00",
+    "race_id": "202504020207",
+    "date": "2025-07-27",
+    "generation": 1,
+    "prediction_sha256": "cd751dddc0612bbe3215f77d9d4cfe44b6175928984a8dbd85eed41fcdeb4b6d",
+    "winners": [
+      14
+    ],
+    "log_loss": 2.890371757896165,
+    "brier_score": 0.9444444444444444,
+    "sha256": "47999bbefe049a8ce0357ffe0c55039d521a454c85e03dfc15f7d22d8c005e1f"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889157+00:00",
+    "race_id": "202507030207",
+    "date": "2025-07-27",
+    "generation": 1,
+    "prediction_sha256": "e73169ac089fdbaf84ae670056968e129b82267ecf5edbb4edf4b8c12715811a",
+    "winners": [
+      7
+    ],
+    "log_loss": 2.772588722239781,
+    "brier_score": 0.9375,
+    "sha256": "338930682d714ceab8061f2f30e12e397edc59afee68ae38448ed3ecfd31be95"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889180+00:00",
+    "race_id": "202504030411",
+    "date": "2025-08-31",
+    "generation": 1,
+    "prediction_sha256": "c7e3654793057f85f41f73053f8a7844853f7afc1b710fde743cd1a46219849d",
+    "winners": [
+      12
+    ],
+    "log_loss": 2.772588722239781,
+    "brier_score": 0.9375,
+    "sha256": "922afadd8c03b86b8a27a06756b180b4f057055478625c78865f24e873f3434a"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889200+00:00",
+    "race_id": "202507040411",
+    "date": "2025-08-31",
+    "generation": 1,
+    "prediction_sha256": "0ba722dfcb97eb7a3de2622ada6919caa8ee9983d7592f3a9522dcbda4a72c3c",
+    "winners": [
+      4
+    ],
+    "log_loss": 2.5649493574615367,
+    "brier_score": 0.9230769230769232,
+    "sha256": "6c837dd71ab4a9d05ce79e231b5ec2012a817957a00b17357761e9b4c469638a"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889240+00:00",
+    "race_id": "202506040911",
+    "date": "2025-09-28",
+    "generation": 1,
+    "prediction_sha256": "6ffa78d0a57053a376860046f637b55f7c7dfe91ed12aa838a8bf88bad713a6e",
+    "winners": [
+      16
+    ],
+    "log_loss": 2.772588722239781,
+    "brier_score": 0.9375,
+    "sha256": "f1b84647d1bfa58784a600d1df3a097b1b7626d50186975090242ec735ed9574"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889264+00:00",
+    "race_id": "202508030911",
+    "date": "2025-10-26",
+    "generation": 1,
+    "prediction_sha256": "17226cb33978f5b43e4ce58c789a05ec69a61bf7e492bad5c95924bf1102543d",
+    "winners": [
+      9
+    ],
+    "log_loss": 2.890371757896165,
+    "brier_score": 0.9444444444444444,
+    "sha256": "7e64856d480e6722f0263adc325de798b14a8249775433296d5d5ac663f0135b"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889288+00:00",
+    "race_id": "202505050812",
+    "date": "2025-11-30",
+    "generation": 1,
+    "prediction_sha256": "af89302ebbcf0d98bc43c6976573b903f784ffacb784ef03a1460eb248c42cb4",
+    "winners": [
+      8
+    ],
+    "log_loss": 2.833213344056216,
+    "brier_score": 0.9411764705882353,
+    "sha256": "b1fce0083499faa6fd9420227454269b255fbb300b20824bb3c1989baa5654c7"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889312+00:00",
+    "race_id": "202508040812",
+    "date": "2025-11-30",
+    "generation": 1,
+    "prediction_sha256": "0dac200d022f6d8922f0b61bad44b6501bd2a710547577f14992d1e3d1753abb",
+    "winners": [
+      10
+    ],
+    "log_loss": 2.890371757896165,
+    "brier_score": 0.9444444444444444,
+    "sha256": "e7b3b502b03f56a9ed9022b852e0d0b8328d264a5a4af5b7e193204a34a83858"
+  },
+  {
+    "kind": "historical_evaluation",
+    "utc": "2026-12-04T10:16:36.889335+00:00",
+    "race_id": "202506050811",
+    "date": "2025-12-28",
+    "generation": 1,
+    "prediction_sha256": "4f147ae13cff2851182e22747d0b289d482ad7aaa522101dfeb6fe36dbf29dc0",
+    "winners": [
+      4
+    ],
+    "log_loss": 2.772588722239781,
+    "brier_score": 0.9375,
+    "sha256": "338cb22ac28d3a539a7dfd5bd042f4e47e99fc98d91fe43388275ea32ae133d6"
+  }
+]
