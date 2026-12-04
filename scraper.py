@@ -79,11 +79,11 @@ def discover(year, month):
                 if not m or not 1 <= int(m[1][4:6]) <= 10:
                     continue
                 ids.add(m[1])
-                grade = grade_of(a.get_text()) or grade_of(a.parent.get_text())
+                grade = grade_of(a.get_text()) or grade_of(a.parent.get_text()) or grade_of(row.get_text())
                 if grade and date < TODAY and date.year == year and date.month == month and m[1] not in yielded:
                     yielded.add(m[1])
                     yield m[1], date, grade
-        if not ids or ids <= seen or len(rows)-1 < 100:
+        if not ids or ids <= seen :
             break
         seen.update(ids)
 
@@ -111,9 +111,9 @@ def parse(rid, date, grade):
     if not all(k in indexes for k in required):
         raise ValueError("Required result columns missing")
     horses = []
-    for row in header.find_next_siblings("tr"):
+    for row in header.find_all_next("tr"):
         if row.find_parent("table") != table:
-            continue
+            break
         cells = row.find_all("td", recursive=False)
         if not cells or row.find("th"):
             continue
