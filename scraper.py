@@ -36,8 +36,7 @@ def fetch(url, params=None):
             if r.status_code in (401, 403):
                 raise PermissionError("Source denied access")
             r.raise_for_status()
-            r.encoding = "euc_jp" if r.encoding in (None, "ISO-8859-1") else r.encoding
-            return BeautifulSoup(r.text, "html.parser")
+            return BeautifulSoup(r.content, "html.parser", from_encoding="euc-jp")
         except PermissionError:
             raise
         except requests.RequestException as exc:
@@ -56,10 +55,11 @@ def discover(year, month):
     seen = set()
     yielded = set()
     for page in range(1, 101):
-        params = [("pid","race_list"),("start_year",year),("start_mon",month),
-                  ("end_year",year),("end_mon",month),("sort","date"),
+        params = [("pid","race_list"),("yf",year),("mf",month),
+                  ("yt",year),("mt",month),("sort","date"),
                   ("list",100),("page",page)]
         params += [("jyo[]",f"{i:02}") for i in range(1,11)]
+        params += [("grade[]",str(i)) for i in range(1,4)]
         soup = fetch(BASE + "/race/list.html", params)
         table = soup.select_one("table.race_table_01")
         if table is None:
@@ -79,7 +79,7 @@ def discover(year, month):
                 if not m or not 1 <= int(m[1][4:6]) <= 10:
                     continue
                 ids.add(m[1])
-                grade = grade_of(a.get_text())
+                grade = grade_of(a.get_text()) or grade_of(a.parent.get_text())
                 if grade and date < TODAY and date.year == year and date.month == month and m[1] not in yielded:
                     yielded.add(m[1])
                     yield m[1], date, grade
@@ -98,8 +98,12 @@ def parse(rid, date, grade):
     table = soup.select_one("table.race_table_01")
     if table is None:
         raise ValueError("Result table missing")
-    header = table.find("tr")
-    headers = [norm(c.get_text()) for c in header.find_all(["th","td"])]
+    header = next((row for row in table.select("tr") if {"着順","馬番","馬名"} <= {norm(cell.get_text()) for cell in row.find_all(["th","td"], recursive=False)}), None)
+    if header is None:
+        raise ValueError("Result header missing")
+    headers = []
+    for cell in header.find_all(["th","td"], recursive=False):
+        headers.extend([norm(cell.get_text())] * int(cell.get("colspan",1)))
     fields = {"finish":"着順","frame":"枠番","number":"馬番",
               "name":"馬名","weight":"斤量","jockey":"騎手","odds":"単勝"}
     indexes = {key:headers.index(label) for key,label in fields.items() if label in headers}
@@ -107,7 +111,9 @@ def parse(rid, date, grade):
     if not all(k in indexes for k in required):
         raise ValueError("Required result columns missing")
     horses = []
-    for row in table.select("tr")[1:]:
+    for row in header.find_next_siblings("tr"):
+        if row.find_parent("table") != table:
+            continue
         cells = row.find_all("td", recursive=False)
         if not cells or row.find("th"):
             continue
@@ -151,10 +157,10 @@ def main():
     attempted = set()
     failed = json.loads(FAILED.read_text(encoding="utf-8")) if FAILED.exists() else {}
     # Retry previously rejected records once after parser upgrades.
-    failed = {k:v for k,v in failed.items() if v.get("parser_version") == 2}
+    failed = {k:v for k,v in failed.items() if v.get("parser_version") == 3}
     def remember_failure(rid, exc):
         error(rid, exc)
-        failed[rid] = {"parser_version": 2, "error": str(exc), "utc": dt.datetime.now(dt.timezone.utc).isoformat()}
+        failed[rid] = {"parser_version": 3, "error": str(exc), "utc": dt.datetime.now(dt.timezone.utc).isoformat()}
         FAILED.parent.mkdir(parents=True, exist_ok=True)
         tmp = FAILED.with_suffix(".tmp")
         tmp.write_text(json.dumps(failed, ensure_ascii=False, indent=2), encoding="utf-8")
