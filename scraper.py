@@ -148,16 +148,25 @@ def parse(rid, date, grade):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--year", type=int, default=TODAY.year-1)
+    parser.add_argument("--year", type=int, default=None)
+    parser.add_argument("--start-year", type=int, default=max(1986, TODAY.year-4))
     parser.add_argument("--month", type=int, choices=range(1,13))
     args = parser.parse_args()
-    if args.year > TODAY.year or args.year < 1986:
-        parser.error("Choose a historical year from 1986 onward")
+    first = args.year if args.year is not None else args.start_year
+    last = args.year if args.year is not None else TODAY.year-1
+    if not 1986 <= first <= last <= TODAY.year:
+        parser.error("Choose a valid historical year range from 1986 onward")
     races = {r["race_id"]:r for r in json.loads(DATA.read_text(encoding="utf-8"))} if DATA.exists() else {}
     attempted = set()
     failed = json.loads(FAILED.read_text(encoding="utf-8")) if FAILED.exists() else {}
     # Retry previously rejected records once after parser upgrades.
-    failed = {k:v for k,v in failed.items() if v.get("parser_version") == 3}
+    retry_before = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)
+    def recently_failed(entry):
+        try:
+            return entry.get("parser_version") == 3 and dt.datetime.fromisoformat(entry["utc"]) > retry_before
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return False
+    failed = {k:v for k,v in failed.items() if recently_failed(v)}
     def remember_failure(rid, exc):
         error(rid, exc)
         failed[rid] = {"parser_version": 3, "error": str(exc), "utc": dt.datetime.now(dt.timezone.utc).isoformat()}
@@ -165,11 +174,11 @@ def main():
         tmp = FAILED.with_suffix(".tmp")
         tmp.write_text(json.dumps(failed, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(FAILED)
-    for month in ([args.month] if args.month else range(1,13)):
-        if dt.date(args.year,month,1) >= TODAY:
+    for year, month in ((year, month) for year in range(first,last+1) for month in ([args.month] if args.month else range(1,13))):
+        if dt.date(year,month,1) >= TODAY:
             continue
         try:
-            for rid,date,grade in discover(args.year,month):
+            for rid,date,grade in discover(year,month):
                 if rid in races or rid in attempted or rid in failed:
                     continue
                 attempted.add(rid)
@@ -183,7 +192,7 @@ def main():
             error(BASE,exc)
             break
         except (requests.RequestException, ValueError) as exc:
-            error(f"{args.year}-{month:02}",exc)
+            error(f"{year}-{month:02}",exc)
     DATA.parent.mkdir(parents=True,exist_ok=True)
     tmp = DATA.with_suffix(".tmp")
     tmp.write_text(json.dumps(sorted(races.values(),key=lambda r:(r["date"],r["race_id"])),
