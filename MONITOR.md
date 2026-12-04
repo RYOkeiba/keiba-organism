@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-04T12:34:25.199515+00:00
+更新 UTC: 2026-12-04T18:24:50.333683+00:00
 
 終了済みレースの統計研究。未計測はゼロと区別する。
 
@@ -14,7 +14,7 @@
 | 評価件数 | 419 |
 | 平均 LogLoss | 2.696240 (n=394) |
 | 平均 Brier Score | 0.930032 (n=394) |
-| 台帳イベント | 33 |
+| 台帳イベント | 34 |
 | 共通ID件数 | 394 |
 | ID整合性 | 不整合 |
 
@@ -49,6 +49,8 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-04T18:24:50.164901+00:00 | 47397395388-1.json | Historical archive and evaluation coverage incomplete |
+| 2026-12-04T18:24:49.585606+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-04T12:34:25.092616+00:00 | 47334790707-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T12:32:07.923283+00:00 | 47334593870-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T12:29:46.487804+00:00 | 47334415987-1.json | Historical archive and evaluation coverage incomplete |
@@ -67,6 +69,4 @@
 | 2026-12-04T10:34:36.816829+00:00 | 47316721139-1.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T10:27:59.273807+00:00 | 47316077701-1.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T10:25:53.957338+00:00 | 47314186317-2.json | Official data adapter and publication evidence not validated |
-| 2026-12-04T10:16:36.921819+00:00 | 47314186317-1.json | Official data adapter and publication evidence not validated |
-| 2026-12-04T10:11:15.144733+00:00 | 47313386818-1.json | Official data adapter and publication evidence not validated |
 
