@@ -13,7 +13,7 @@ concurrency:
 jobs:
   retrospective:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +31,8 @@ jobs:
           restore-keys: historical-archive-
       - name: Collect completed historical races
         id: scrape
-        run: python scraper.py
+        timeout-minutes: 6
+        run: python scraper.py --max-seconds 240 --max-requests 60
       - name: Replay historical races
         run: python predictor.py
       - name: Evaluate chronological benchmark
