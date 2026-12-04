@@ -443,6 +443,9 @@ def collect_status(*, include_research=True):
     )
 
     candidates = strict_records(ROOT / CANDIDATES_PATH, optional=True) if include_research else []
+    # Imported lazily: the shadow evaluator does not drive the trusted render path.
+    from shadow import describe
+    shadow_results = describe(ROOT, candidates) if include_research else []
     history = load_evaluation_history(ROOT / HISTORY_PATH) if include_research else []
     stagnation = current_stagnation(history, generation)
 
@@ -523,9 +526,15 @@ def collect_status(*, include_research=True):
             for row in current
         ),
 
-        "isolated_count": len(
-            isolated
-        ),
+        "isolated_count": len(isolated),
+        "orphan_prediction_count": len(report["orphan_predictions"]),
+        "orphan_evaluation_count": len(report["orphan_evaluations"]),
+        "shadow_results": shadow_results,
+        "shadow_summary": "; ".join(
+            f"{r['candidate_id']}: n={r['sample_count']}, "
+            f"ΔLogLoss={display(r['delta_log_loss'])}, ΔBrier={display(r['delta_brier'])} ({r['status']})"
+            for r in shadow_results
+        ) or "未登録",
 
         "isolated_ids": sorted(
             isolated
@@ -737,6 +746,9 @@ def main():
     ).isoformat()
 
     cards = [
+        ("孤立の原因区分：レース原本なし（予測／評価）",
+         f"{summary['orphan_prediction_count']}／{summary['orphan_evaluation_count']}"),
+        ("シャドー独立比較（昇格なし）", summary["shadow_summary"]),
         (
             "世代",
             summary["generation"],

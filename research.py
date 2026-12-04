@@ -515,7 +515,7 @@ def _validate_candidate_record(
         "created_at",
     }
 
-    if set(record) != required:
+    if set(record) not in (required, required | {"evaluation"}):
         raise ValueError("invalid_candidate_record_schema")
 
     valid, reason = validate_candidate_spec(
@@ -543,6 +543,26 @@ def _validate_candidate_record(
     if record["status"] != "shadow_only":
         raise ValueError("invalid_candidate_status")
 
+    if "evaluation" in record:
+        summary = record["evaluation"]
+        if not isinstance(summary, dict) or set(summary) != {
+            "evaluation_sha256", "sample_count", "status", "delta_log_loss", "delta_brier",
+        } or type(summary["sample_count"]) is not int or not 0 <= summary["sample_count"] <= 101:
+            raise ValueError("invalid_candidate_evaluation")
+        count = summary["sample_count"]
+        expected = "diagnostic_complete_no_promotion" if count == 101 else (
+            "collecting_held_out" if count else "waiting_for_verified_prestart")
+        if summary["status"] != expected or not isinstance(summary["evaluation_sha256"], str) or (
+            len(summary["evaluation_sha256"]) != 64 or
+            any(ch not in "0123456789abcdef" for ch in summary["evaluation_sha256"])
+        ):
+            raise ValueError("invalid_candidate_evaluation_identity")
+        for key in ("delta_log_loss", "delta_brier"):
+            value = summary[key]
+            if ((count == 0 and value is not None) or
+                (count > 0 and (type(value) not in (int, float) or not math.isfinite(value)))):
+                raise ValueError("invalid_candidate_evaluation_metric")
+
     metrics = record["metrics"]
 
     if not isinstance(metrics, dict):
@@ -568,6 +588,7 @@ def _validate_candidate_record(
 
 def _load_candidate_records(
     output_path: Path,
+    *, quarantine: bool = True,
 ) -> list[dict[str, Any]]:
     if not output_path.exists():
         return []
@@ -578,25 +599,25 @@ def _load_candidate_records(
         )
 
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        quarantine = _quarantine_copy(
+        copied = _quarantine_copy(
             output_path,
             "corrupt",
-        )
+        ) if quarantine else None
 
         raise CandidateLedgerError(
             f"Candidate ledger corrupt; "
-            f"original preserved; quarantine={quarantine}"
+            f"original preserved; quarantine={copied}"
         ) from exc
 
     if not isinstance(data, list):
-        quarantine = _quarantine_copy(
+        copied = _quarantine_copy(
             output_path,
             "invalid_type",
-        )
+        ) if quarantine else None
 
         raise CandidateLedgerError(
             f"Candidate ledger must be a list; "
-            f"original preserved; quarantine={quarantine}"
+            f"original preserved; quarantine={copied}"
         )
 
     seen = set()
@@ -613,14 +634,14 @@ def _load_candidate_records(
             seen.add(candidate_id)
 
     except (ValueError, TypeError, KeyError) as exc:
-        quarantine = _quarantine_copy(
+        copied = _quarantine_copy(
             output_path,
             "invalid_record",
-        )
+        ) if quarantine else None
 
         raise CandidateLedgerError(
             f"Candidate ledger record invalid; "
-            f"original preserved; quarantine={quarantine}"
+            f"original preserved; quarantine={copied}"
         ) from exc
 
     return data

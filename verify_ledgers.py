@@ -11,17 +11,20 @@ GROWING = ("data/races.json", "data/predictions.json", "data/evaluations.json",
 OPERATIONAL = {"ledger/scraper-cursor.json", "ledger/scraper-failed.json"}
 
 
-def records(raw):
+def records(raw, *, candidate=False):
     rows = json.loads(raw)
     if not isinstance(rows, list):
         raise ValueError("Expected a record array")
+    if candidate:
+        rows = [{k: v for k, v in row.items() if k != "evaluation"} for row in rows]
     return Counter(json.dumps(row, sort_keys=True, ensure_ascii=False,
                               allow_nan=False) for row in rows)
 
 
 def verify(original, updated, mode):
-    if mode == "rows":
-        return not (records(original) - records(updated))
+    if mode in ("rows", "candidates"):
+        return not (records(original, candidate=mode == "candidates")
+                    - records(updated, candidate=mode == "candidates"))
     if mode == "append":
         return updated.startswith(original)
     if mode == "unchanged":
@@ -41,6 +44,8 @@ def main():
             continue
         mode = "rows" if name in GROWING else "append" if path.suffix == ".jsonl" else "unchanged"
         old = subprocess.check_output(["git", "show", f"HEAD:{name}"])
+        if name == "data/research_candidates.json":
+            mode = "candidates"
         if not verify(old, path.read_bytes(), mode):
             raise ValueError(f"Existing ledger record changed or removed: {name}")
     print("Existing archive and audit records preserved")

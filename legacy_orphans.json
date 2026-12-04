@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "reason": "missing_archive_at_initial_audit; upstream cause unverified",
+  "rows": {
+    "202203010311": {
+      "prediction": "778b79559f2841d8ec53ce286f10bcf4339c1443ce470d107b60c285db8499b3",
+      "evaluation": "a549339c42f28512054f1d8104d4157f4f8204652733ee757d2b149b8d7e1acc"
+    },
+    "202205020211": {
+      "prediction": "468bfdec431d7af0a48cb457cdba0c7e11fdf05f613648a6ed3e06221c5a68d0",
+      "evaluation": "189d2196856d87885c1ffacde0844c8f8b6362d61da62ce26c9dcd7aab44be5d"
+    },
+    "202205020811": {
+      "prediction": "70f3f9eec4e6cb4a0a26d85dd16e1904b5b102f8547d77a73f3f5818b1a320f7",
+      "evaluation": "2199812fdd3df137948742497c0aa7f20ae826dcb88a2af3b0a1a400a488705c"
+    },
+    "202205021011": {
+      "prediction": "c0f1279d3ee9b64c87dfedf372bdd269132715c375c643d284f7eab2a1130612",
+      "evaluation": "a0623f07ba866c10f5eefa46a9d362db6ae2da3b02914bb952d4f509532cd1b0"
+    },
+    "202206020311": {
+      "prediction": "2a1018e82645e3f8f50e24fe4c16e13d8aaea527966078f3202b377c8d4045e2",
+      "evaluation": "e70020647fa3978f6ae037fc63de26051b1e8bcacc04bb30970e989d6d21d1d6"
+    },
+    "202206020411": {
+      "prediction": "88070f12904abb808506c6d26174e8f3d79be8cafbcc706d35ebee1a2649ab25",
+      "evaluation": "30aa74b62a11d885fcceb725f1f238bef6c9867601f50f5714cad75fc5c9062b"
+    },
+    "202206020511": {
+      "prediction": "48926e1d65be8902f7b33ce08b6c314b0bf3e5ff86a66538edd39b3342ec1074",
+      "evaluation": "ec7595df2782fca2415b1ac0d0c62b4035cf29667b06aa7bf13c0cf7bf7a4959"
+    },
+    "202206020711": {
+      "prediction": "db274198ae1efd118befc7274232aa5b24b48660c35d8e6e093925a9b144b1b4",
+      "evaluation": "0e015ef308248cb75eb4ddfed20affa0f3f7f0babce9808cc8f9328227f8ffab"
+    },
+    "202206020811": {
+      "prediction": "1171b436b01514e4ef28b5848e3f80e2a339efc07fa9e5136b7a3f6916592711",
+      "evaluation": "5630c61082945cdb7fabf35ac65d4c8ac9626a6e542edd519fd1de81d0da67a0"
+    },
+    "202206030311": {
+      "prediction": "736abbd0ed644f43c7403726e5ac1497f155f7d13432642be8375ccb57dc4f74",
+      "evaluation": "a41abee20b39d207fe0fc09967799f11993aac6cc51987ff5e4b432f0ed4b729"
+    },
+    "202206030511": {
+      "prediction": "867e02608cac9cfe73e67140837cfc36dfe633cce39ea19d21ee5666a58e735b",
+      "evaluation": "149eb29f7ed37f091dab6dfca9aaad544a999d4443831f8e09cb447c6a9de3c8"
+    },
+    "202206030811": {
+      "prediction": "5fc5608f19c56be372867c18b6fbf853be5c207851e51f92ba0468b32ef13734",
+      "evaluation": "1c925120ccc6fe617aad5a67d554ac84d47024ccaadce21c78ac92bef59cc4e8"
+    },
+    "202207020211": {
+      "prediction": "678cd194b69697c122bb9093faa03fede2d966d2f13b50fabf2a4aab896c9453",
+      "evaluation": "49dd3581810e3363c5b05831bf83c349ae322454b5f0a86bcc0d64dcbdbd4c81"
+    },
+    "202207020311": {
+      "prediction": "643e5ad245ca7d470fe0778fa7c1612bf8e88186dc41b2896095995b4ab85dd4",
+      "evaluation": "c0989328354d1d19532bd84f19655427edc365058fbf2b9274543646f087ecfc"
+    },
+    "202207030511": {
+      "prediction": "d31265a0a251a4ce3515c95736926b174bd5644bca91176387bd6c7fb7477fce",
+      "evaluation": "82ff7b19c96aad4a46a6fedddd13550eb2a47204b9cac8ea712dbd420662c5e8"
+    },
+    "202207030711": {
+      "prediction": "fba97cddea7400b5326068f070a7fde86e7fce526fbe005935d4904e388fbc8b",
+      "evaluation": "b3883f239834676143fdfa850a7d14dc6c248d0d3e96752fa15c6ec37b816aa1"
+    },
+    "202209010711": {
+      "prediction": "a65075bc32c3eb2736fd02589b0d44640ab0a2eaa333a2fb35c32a2984f97e9c",
+      "evaluation": "dddff25bb9edf07f88988bac3af8780a0160716f8489e774c128c6a0924209f7"
+    },
+    "202209011011": {
+      "prediction": "5735e94b892fe2cf39098c03402bd83f27d52fb33dcdf0b54c254930c0f91174",
+      "evaluation": "e3039223a71d68bd5263cd4e65ef2a27a692f4e5551d7172fca94614d23e88fb"
+    },
+    "202209011211": {
+      "prediction": "e608b679b48c963bc7e140185d3e8949ee1ba39c5d83e3aa0a4ace81a75ca986",
+      "evaluation": "561dc3dda351ecb88ce64b2e6312c976b61c00498c10ba365fc829caf57c8e36"
+    },
+    "202209020411": {
+      "prediction": "6a821963545897f1fbf4fe5cfdf6d8e23336d513756be2d93d07ea2be9286850",
+      "evaluation": "b958de96073e62f8b01faad3c72c49f0d8f63f94992f86a6b5cdf12eb29c4958"
+    },
+    "202209020511": {
+      "prediction": "24eb8d3bec093cf98dd1a4d6f3f7bb5c5881c5de868693f0d054d43a0cc723a9",
+      "evaluation": "3b8899886f149979104aa81a6a2fac6928029c73b5291eb7ab1fff49c173d273"
+    },
+    "202209020611": {
+      "prediction": "b369dd96ad9b3c7f9d2db0b9df421dbc0674be41eb0a1e137fc0709c3815ff78",
+      "evaluation": "7a775a753548611dc7af40202200ffa611929e4f8721147a4318de0972471ca0"
+    },
+    "202209020711": {
+      "prediction": "30f1b81a9c9f40185cc1df8d6959809e3c0e4f7b88288b422a9d13a3615d9213",
+      "evaluation": "868320c2af655a2e5267c890ba110eff391399d279cf65035ff51062da4a288b"
+    },
+    "202209020811": {
+      "prediction": "3e394aed00b2b4afc14d750f7ac0037522285f91bf837ce5441a1db937dec9c6",
+      "evaluation": "0989fa96ce1ffaaeb5815fffa4712f5ee10145a115cc6b6fbf1994e7a9df1626"
+    },
+    "202209021011": {
+      "prediction": "be5a3ae2fb2eadd29bf4bd6b570be2351f753df198e52e013ab7ec3ca93295af",
+      "evaluation": "977bb3b63a25f48829ee9af75eac2fb3d3a966c1fbf13b721d77c09bf17b5ac2"
+    }
+  }
+}

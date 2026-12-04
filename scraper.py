@@ -170,7 +170,7 @@ def main():
     DEADLINE = time.monotonic() + max(30, min(args.max_seconds, 600))
     MAX_REQUESTS = max(2, min(args.max_requests, 120))
     first = args.year if args.year is not None else args.start_year
-    last = args.year if args.year is not None else TODAY.year-1
+    last = args.year if args.year is not None else TODAY.year
     if not 1986 <= first <= last <= TODAY.year:
         parser.error("Choose a valid historical year range from 1986 onward")
     races = {r["race_id"]:r for r in json.loads(DATA.read_text(encoding="utf-8"))} if DATA.exists() else {}
@@ -193,6 +193,9 @@ def main():
         tmp.replace(FAILED)
     months = [(y,m) for y in range(first,last+1) for m in ([args.month] if args.month else range(1,13)) if dt.date(y,m,1)<TODAY]
     scope = [first,last,args.month]
+    if args.year is None and args.month is None:
+        months.sort(reverse=True)
+        scope.append("recent_first_v1")
     try:
         cursor = json.loads(CURSOR.read_text(encoding="utf-8"))
     except (OSError, ValueError):

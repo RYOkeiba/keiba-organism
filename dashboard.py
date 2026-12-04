@@ -224,6 +224,9 @@ def render():
         )
 
     cards = [
+        ("孤立の原因区分：レース原本なし（予測／評価）",
+         f"{summary['orphan_prediction_count']}／{summary['orphan_evaluation_count']}"),
+        ("シャドー独立比較（昇格なし）", summary["shadow_summary"]),
         (
             "稼働記録",
             status.get("recorded_runs"),
