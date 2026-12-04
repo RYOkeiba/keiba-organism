@@ -69621,5 +69621,3199 @@
     "provenance": "Historical archive fields; not certified pre-race snapshots",
     "utc": "2026-12-04T23:26:00.179891+00:00",
     "sha256": "5da199ae8a500582697c0fd33a2de2e50d008dea8218cbeed0cbf2b5b568bbe5"
+  },
+  {
+    "race_id": "202506030311",
+    "date": "2025-04-05",
+    "kind": "retrospective_benchmark",
+    "generation": 1,
+    "effective_after_date": null,
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 58.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 57.5
+      },
+      {
+        "number": 4.0,
+        "frame": 3.0,
+        "weight": 57.5
+      },
+      {
+        "number": 5.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 5.0,
+        "weight": 55.0
+      },
+      {
+        "number": 8.0,
+        "frame": 5.0,
+        "weight": 56.0
+      },
+      {
+        "number": 9.0,
+        "frame": 6.0,
+        "weight": 56.0
+      },
+      {
+        "number": 10.0,
+        "frame": 6.0,
+        "weight": 56.0
+      },
+      {
+        "number": 11.0,
+        "frame": 7.0,
+        "weight": 55.0
+      },
+      {
+        "number": 12.0,
+        "frame": 7.0,
+        "weight": 58.5
+      },
+      {
+        "number": 13.0,
+        "frame": 8.0,
+        "weight": 57.5
+      },
+      {
+        "number": 14.0,
+        "frame": 8.0,
+        "weight": 58.5
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 2.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 4.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 5.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 6.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 7.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 8.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 9.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 10.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 11.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 12.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 13.0,
+        "probability": 0.07692307692307693
+      },
+      {
+        "number": 14.0,
+        "probability": 0.07692307692307693
+      }
+    ],
+    "input_sha256": "21c5067855761fd63b0f17e375fcc8a162f8a2d32f7b50b8b3119d9e49dd6710",
+    "policy_sha256": "6f6f9437ec0f59c2baff3b61e30cc342f1121f856f942225b47b23eaa1bcdaf4",
+    "generation_gate_sha256": null,
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.140903+00:00",
+    "sha256": "53bc378937edeea4758390731727e94b0bf8d6bf33a990f31072cc0b29196cc5"
+  },
+  {
+    "race_id": "202509020311",
+    "date": "2025-04-05",
+    "kind": "retrospective_benchmark",
+    "generation": 1,
+    "effective_after_date": null,
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 3.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 4.0,
+        "frame": 4.0,
+        "weight": 55.0
+      },
+      {
+        "number": 5.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 10.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 11.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 2.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 3.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 4.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 5.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 6.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 7.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 8.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 9.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 10.0,
+        "probability": 0.09090909090909091
+      },
+      {
+        "number": 11.0,
+        "probability": 0.09090909090909091
+      }
+    ],
+    "input_sha256": "bdb7827b69b2cbcfcd1633ed2399836c4c5d904bc5935121a35813e69ef6bb61",
+    "policy_sha256": "6f6f9437ec0f59c2baff3b61e30cc342f1121f856f942225b47b23eaa1bcdaf4",
+    "generation_gate_sha256": null,
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.141054+00:00",
+    "sha256": "d828d1eff4b37173fb0a8fb2f40b4e8b16697f601654c1be0b2c9f2befa5185f"
+  },
+  {
+    "race_id": "202505020311",
+    "date": "2025-05-03",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 3.0,
+        "frame": 3.0,
+        "weight": 56.0
+      },
+      {
+        "number": 4.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 5.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 7.0,
+        "weight": 58.0
+      },
+      {
+        "number": 10.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 11.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 2.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 3.0,
+        "probability": 0.0736352139208721
+      },
+      {
+        "number": 4.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 5.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 6.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 7.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 8.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 9.0,
+        "probability": 0.09407311843648063
+      },
+      {
+        "number": 10.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 11.0,
+        "probability": 0.08322916676426473
+      },
+      {
+        "number": 12.0,
+        "probability": 0.08322916676426473
+      }
+    ],
+    "input_sha256": "cdd0d807cd1a9e2aa5b541811a4f34ea3663d77bed7fd15a0e83ee30e599d114",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.141189+00:00",
+    "sha256": "4e00b0f6927a85e7f3fd2ed5a1806fbf1dd70dba4d6b2661e838def35f0280a4"
+  },
+  {
+    "race_id": "202508020311",
+    "date": "2025-05-03",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 3.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 4.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 5.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 10.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 11.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 8.0,
+        "weight": 55.0
+      },
+      {
+        "number": 13.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 2.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 3.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 4.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 5.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 6.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 7.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 8.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 9.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 10.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 11.0,
+        "probability": 0.07794892053878756
+      },
+      {
+        "number": 12.0,
+        "probability": 0.06461295353454923
+      },
+      {
+        "number": 13.0,
+        "probability": 0.07794892053878756
+      }
+    ],
+    "input_sha256": "16101014011f941fab68d06d22ac14450fab8d35bac53a93f2c0035e0622638a",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.141321+00:00",
+    "sha256": "cfdaff3fbcc564567ef30102f9b0754ec25e900514ad042431b9aa88d4734920"
+  },
+  {
+    "race_id": "202508020411",
+    "date": "2025-05-04",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 58.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 58.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 58.0
+      },
+      {
+        "number": 4.0,
+        "frame": 3.0,
+        "weight": 58.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 58.0
+      },
+      {
+        "number": 6.0,
+        "frame": 4.0,
+        "weight": 58.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 58.0
+      },
+      {
+        "number": 8.0,
+        "frame": 5.0,
+        "weight": 58.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 58.0
+      },
+      {
+        "number": 10.0,
+        "frame": 6.0,
+        "weight": 58.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 58.0
+      },
+      {
+        "number": 12.0,
+        "frame": 7.0,
+        "weight": 58.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 58.0
+      },
+      {
+        "number": 14.0,
+        "frame": 8.0,
+        "weight": 58.0
+      },
+      {
+        "number": 15.0,
+        "frame": 8.0,
+        "weight": 58.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 2.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 3.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 4.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 5.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 6.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 7.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 8.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 9.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 10.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 11.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 12.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 13.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 14.0,
+        "probability": 0.06666666666666667
+      },
+      {
+        "number": 15.0,
+        "probability": 0.06666666666666667
+      }
+    ],
+    "input_sha256": "6dce1ae0b1ee0cf3ae7eaa37e8e6e503e87002fbe980b8454d306bdfde66aee0",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.141460+00:00",
+    "sha256": "7e416daddf0edd7ea28dd1ef255ece7c065e2a0c38227edd668b63a42caa9b86"
+  },
+  {
+    "race_id": "202505020511",
+    "date": "2025-05-10",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 59.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 15.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 17.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 18.0,
+        "frame": 8.0,
+        "weight": 58.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 2.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 3.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 4.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 5.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 6.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 7.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 8.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 9.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 10.0,
+        "probability": 0.06664654177796313
+      },
+      {
+        "number": 11.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 12.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 13.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 14.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 15.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 16.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 17.0,
+        "probability": 0.054565573339914936
+      },
+      {
+        "number": 18.0,
+        "probability": 0.060304284783397874
+      }
+    ],
+    "input_sha256": "236aae6f80b30d5de65dd3a957dd98b62703fd0b8a1b081164329efe88754d70",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.141630+00:00",
+    "sha256": "a3b088b27a6f72a455335fc8e1d39c08082db2bdf42f0a4d13c1d86860369e06"
+  },
+  {
+    "race_id": "202508020511",
+    "date": "2025-05-10",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 3.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 4.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 5.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 10.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.1
+      },
+      {
+        "number": 2.0,
+        "probability": 0.1
+      },
+      {
+        "number": 3.0,
+        "probability": 0.1
+      },
+      {
+        "number": 4.0,
+        "probability": 0.1
+      },
+      {
+        "number": 5.0,
+        "probability": 0.1
+      },
+      {
+        "number": 6.0,
+        "probability": 0.1
+      },
+      {
+        "number": 7.0,
+        "probability": 0.1
+      },
+      {
+        "number": 8.0,
+        "probability": 0.1
+      },
+      {
+        "number": 9.0,
+        "probability": 0.1
+      },
+      {
+        "number": 10.0,
+        "probability": 0.1
+      }
+    ],
+    "input_sha256": "08e7b5eee2f91de2103552b5220f024cc55036e6b6826fd5820d0956cefed8b6",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.141762+00:00",
+    "sha256": "db019cecc852db7a19c8328bd06701fc7a260ec2e43d0822e8e78dd2d4120547"
+  },
+  {
+    "race_id": "202505020611",
+    "date": "2025-05-11",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 55.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 55.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 55.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 55.0
+      },
+      {
+        "number": 15.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 17.0,
+        "frame": 8.0,
+        "weight": 55.0
+      },
+      {
+        "number": 18.0,
+        "frame": 8.0,
+        "weight": 55.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 2.0,
+        "probability": 0.05169897477624233
+      },
+      {
+        "number": 3.0,
+        "probability": 0.05169897477624233
+      },
+      {
+        "number": 4.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 5.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 6.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 7.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 8.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 9.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 10.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 11.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 12.0,
+        "probability": 0.05169897477624233
+      },
+      {
+        "number": 13.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 14.0,
+        "probability": 0.05169897477624233
+      },
+      {
+        "number": 15.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 16.0,
+        "probability": 0.05748384594521218
+      },
+      {
+        "number": 17.0,
+        "probability": 0.05169897477624233
+      },
+      {
+        "number": 18.0,
+        "probability": 0.05169897477624233
+      }
+    ],
+    "input_sha256": "1651ccc942e7d7947b9ee56f9e36d0e2dd6bf13d6a932a9e1b1dd7d39cb26f26",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.141901+00:00",
+    "sha256": "74e1881d304ebe4eb9a95b448bd7058425a95a4eca09ea565b8fe453b600d305"
+  },
+  {
+    "race_id": "202504010511",
+    "date": "2025-05-17",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 54.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 58.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 56.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 56.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 55.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 56.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 58.5
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 56.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 56.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 55.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 56.0
+      },
+      {
+        "number": 15.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.05611385377960113
+      },
+      {
+        "number": 2.0,
+        "probability": 0.06730293502016127
+      },
+      {
+        "number": 3.0,
+        "probability": 0.06145426799384503
+      },
+      {
+        "number": 4.0,
+        "probability": 0.06145426799384503
+      },
+      {
+        "number": 5.0,
+        "probability": 0.06431214975027137
+      },
+      {
+        "number": 6.0,
+        "probability": 0.05872338382909351
+      },
+      {
+        "number": 7.0,
+        "probability": 0.06145426799384503
+      },
+      {
+        "number": 8.0,
+        "probability": 0.06431214975027137
+      },
+      {
+        "number": 9.0,
+        "probability": 0.06885008682762356
+      },
+      {
+        "number": 10.0,
+        "probability": 0.06145426799384503
+      },
+      {
+        "number": 11.0,
+        "probability": 0.06431214975027137
+      },
+      {
+        "number": 12.0,
+        "probability": 0.06145426799384503
+      },
+      {
+        "number": 13.0,
+        "probability": 0.05872338382909351
+      },
+      {
+        "number": 14.0,
+        "probability": 0.06145426799384503
+      },
+      {
+        "number": 15.0,
+        "probability": 0.06431214975027137
+      },
+      {
+        "number": 16.0,
+        "probability": 0.06431214975027137
+      }
+    ],
+    "input_sha256": "191c19e5e08755a90e67e265fa998b21461f312fb9539b900ba93f9a03378e09",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.142057+00:00",
+    "sha256": "168dcab7defc0e5a90094ea851af978c94548535aaa65880ccc25809271f0185"
+  },
+  {
+    "race_id": "202505020811",
+    "date": "2025-05-18",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 56.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 56.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 56.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 56.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 56.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 56.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 56.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 56.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 56.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 56.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 56.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 56.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 56.0
+      },
+      {
+        "number": 15.0,
+        "frame": 7.0,
+        "weight": 56.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 56.0
+      },
+      {
+        "number": 17.0,
+        "frame": 8.0,
+        "weight": 56.0
+      },
+      {
+        "number": 18.0,
+        "frame": 8.0,
+        "weight": 56.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 2.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 3.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 4.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 5.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 7.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 8.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 9.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 10.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 11.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 12.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 13.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 14.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 15.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 16.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 17.0,
+        "probability": 0.058823529411764705
+      },
+      {
+        "number": 18.0,
+        "probability": 0.058823529411764705
+      }
+    ],
+    "input_sha256": "548dabce33c45d2af4bfebab2d64bae9dec81a057f8c63981912c4875e397c1f",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.142205+00:00",
+    "sha256": "003a9a52401535b8c02338ddb6731872063cffb6b520beb6d0123340b807992a"
+  },
+  {
+    "race_id": "202508020911",
+    "date": "2025-05-24",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 59.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 58.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 55.0
+      },
+      {
+        "number": 15.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 2.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 3.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 4.0,
+        "probability": 0.07106075777602046
+      },
+      {
+        "number": 5.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 6.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 7.0,
+        "probability": 0.06646236805844077
+      },
+      {
+        "number": 8.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 9.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 10.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 11.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 12.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 13.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 14.0,
+        "probability": 0.054376811903870996
+      },
+      {
+        "number": 15.0,
+        "probability": 0.062161543250897525
+      },
+      {
+        "number": 16.0,
+        "probability": 0.062161543250897525
+      }
+    ],
+    "input_sha256": "89db6cfcfd6dfd570bf716478dcbdc9600ca19fb5a3499f9838e4dd5de6a2a17",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.142354+00:00",
+    "sha256": "43849dad126ac9e01f48df490a5e16c5142977198a1071ed0c31f81724e4c148"
+  },
+  {
+    "race_id": "202505021011",
+    "date": "2025-05-25",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 55.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 55.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 55.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 55.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 55.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 55.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 55.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 55.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 55.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 55.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 55.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 55.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 55.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 55.0
+      },
+      {
+        "number": 15.0,
+        "frame": 7.0,
+        "weight": 55.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 55.0
+      },
+      {
+        "number": 17.0,
+        "frame": 8.0,
+        "weight": 55.0
+      },
+      {
+        "number": 18.0,
+        "frame": 8.0,
+        "weight": 55.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 2.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 3.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 4.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 5.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 6.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 7.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 8.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 9.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 10.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 11.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 12.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 13.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 14.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 15.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 16.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 17.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 18.0,
+        "probability": 0.05555555555555555
+      }
+    ],
+    "input_sha256": "8abe29e6f634c9bfcf6c53493caf41e6e53903dff478f3efcb063287ea265023",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.142511+00:00",
+    "sha256": "c9fba1f02dba15baf514cc20e0a7f69d90f3e86c006e8a15a577d4712c73de85"
+  },
+  {
+    "race_id": "202505021211",
+    "date": "2025-06-01",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 15.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 17.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 18.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 2.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 3.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 4.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 5.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 6.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 7.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 8.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 9.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 10.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 11.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 12.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 13.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 14.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 15.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 16.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 17.0,
+        "probability": 0.05555555555555555
+      },
+      {
+        "number": 18.0,
+        "probability": 0.05555555555555555
+      }
+    ],
+    "input_sha256": "8c72ba85805fe358bc228e09c605e0ef528ecd405d62e8928456013e656dc8eb",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.142696+00:00",
+    "sha256": "4c8d17007e97a6bdef590914c2ee5d9a2a6a2ee49d209ab6d26d874e00d4f42b"
+  },
+  {
+    "race_id": "202505021212",
+    "date": "2025-06-01",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 56.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 58.5
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 54.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 53.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 56.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 56.5
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 55.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 57.5
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 58.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 56.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 56.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 15.0,
+        "frame": 7.0,
+        "weight": 57.5
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 59.0
+      },
+      {
+        "number": 17.0,
+        "frame": 8.0,
+        "weight": 56.0
+      },
+      {
+        "number": 18.0,
+        "frame": 8.0,
+        "weight": 55.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.05476103140241768
+      },
+      {
+        "number": 2.0,
+        "probability": 0.05959661602337289
+      },
+      {
+        "number": 3.0,
+        "probability": 0.051176624133772435
+      },
+      {
+        "number": 4.0,
+        "probability": 0.056646308317913244
+      },
+      {
+        "number": 5.0,
+        "probability": 0.04947338678331859
+      },
+      {
+        "number": 6.0,
+        "probability": 0.056646308317913244
+      },
+      {
+        "number": 7.0,
+        "probability": 0.05476103140241768
+      },
+      {
+        "number": 8.0,
+        "probability": 0.05569569344777279
+      },
+      {
+        "number": 9.0,
+        "probability": 0.05293849942394702
+      },
+      {
+        "number": 10.0,
+        "probability": 0.05761314829587427
+      },
+      {
+        "number": 11.0,
+        "probability": 0.058596490312021764
+      },
+      {
+        "number": 12.0,
+        "probability": 0.05476103140241768
+      },
+      {
+        "number": 13.0,
+        "probability": 0.05476103140241768
+      },
+      {
+        "number": 14.0,
+        "probability": 0.056646308317913244
+      },
+      {
+        "number": 15.0,
+        "probability": 0.05761314829587427
+      },
+      {
+        "number": 16.0,
+        "probability": 0.060613811894270786
+      },
+      {
+        "number": 17.0,
+        "probability": 0.05476103140241768
+      },
+      {
+        "number": 18.0,
+        "probability": 0.05293849942394702
+      }
+    ],
+    "input_sha256": "abd537cf1a949479da6d323aae5dc45fb1baa23481b30f265d73b28c0a5af7be",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.142861+00:00",
+    "sha256": "8ec2b43264d6a8b94f4a2178e89e436a52687fd9de8001d2e45742a3faef47cd"
+  },
+  {
+    "race_id": "202505030211",
+    "date": "2025-06-08",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 58.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 58.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 58.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 58.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 58.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 58.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 58.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 58.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 58.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 58.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 58.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 58.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 58.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 58.0
+      },
+      {
+        "number": 15.0,
+        "frame": 7.0,
+        "weight": 58.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 58.0
+      },
+      {
+        "number": 17.0,
+        "frame": 8.0,
+        "weight": 58.0
+      },
+      {
+        "number": 18.0,
+        "frame": 8.0,
+        "weight": 56.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 2.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 3.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 4.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 5.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 6.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 7.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 8.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 9.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 10.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 11.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 12.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 13.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 14.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 15.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 16.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 17.0,
+        "probability": 0.056167473152782525
+      },
+      {
+        "number": 18.0,
+        "probability": 0.045152956402696995
+      }
+    ],
+    "input_sha256": "b95582b1194733d1ff20f9ef4dc62401f707812e25711d938969a8676c7ea5a0",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.143019+00:00",
+    "sha256": "03661794d83da01db48f268afdd682ada2b37a803035947fe99688b1278c87cc"
+  },
+  {
+    "race_id": "202502010111",
+    "date": "2025-06-14",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 55.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 55.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 55.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 58.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 52.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 55.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 15.0,
+        "frame": 8.0,
+        "weight": 55.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.06005217938467257
+      },
+      {
+        "number": 2.0,
+        "probability": 0.06005217938467257
+      },
+      {
+        "number": 3.0,
+        "probability": 0.06433262423789733
+      },
+      {
+        "number": 4.0,
+        "probability": 0.06005217938467257
+      },
+      {
+        "number": 5.0,
+        "probability": 0.06433262423789733
+      },
+      {
+        "number": 6.0,
+        "probability": 0.0665859368339712
+      },
+      {
+        "number": 7.0,
+        "probability": 0.06433262423789733
+      },
+      {
+        "number": 8.0,
+        "probability": 0.05415954810158995
+      },
+      {
+        "number": 9.0,
+        "probability": 0.06005217938467257
+      },
+      {
+        "number": 10.0,
+        "probability": 0.06433262423789733
+      },
+      {
+        "number": 11.0,
+        "probability": 0.06433262423789733
+      },
+      {
+        "number": 12.0,
+        "probability": 0.06433262423789733
+      },
+      {
+        "number": 13.0,
+        "probability": 0.06433262423789733
+      },
+      {
+        "number": 14.0,
+        "probability": 0.06433262423789733
+      },
+      {
+        "number": 15.0,
+        "probability": 0.06005217938467257
+      },
+      {
+        "number": 16.0,
+        "probability": 0.06433262423789733
+      }
+    ],
+    "input_sha256": "de8dd26f33e8e03795f942ffd03339d0a1847f95931d5027fdde230dfef6850b",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.143172+00:00",
+    "sha256": "a4bebe518d32c8c9cdbbefb2f3e19c0f590fdd0109f0a5cc2247eec46932d50f"
+  },
+  {
+    "race_id": "202509030411",
+    "date": "2025-06-15",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 58.0
+      },
+      {
+        "number": 2.0,
+        "frame": 1.0,
+        "weight": 58.0
+      },
+      {
+        "number": 3.0,
+        "frame": 2.0,
+        "weight": 58.0
+      },
+      {
+        "number": 4.0,
+        "frame": 2.0,
+        "weight": 58.0
+      },
+      {
+        "number": 5.0,
+        "frame": 3.0,
+        "weight": 58.0
+      },
+      {
+        "number": 6.0,
+        "frame": 3.0,
+        "weight": 58.0
+      },
+      {
+        "number": 7.0,
+        "frame": 4.0,
+        "weight": 58.0
+      },
+      {
+        "number": 8.0,
+        "frame": 4.0,
+        "weight": 58.0
+      },
+      {
+        "number": 9.0,
+        "frame": 5.0,
+        "weight": 58.0
+      },
+      {
+        "number": 10.0,
+        "frame": 5.0,
+        "weight": 58.0
+      },
+      {
+        "number": 11.0,
+        "frame": 6.0,
+        "weight": 58.0
+      },
+      {
+        "number": 12.0,
+        "frame": 6.0,
+        "weight": 58.0
+      },
+      {
+        "number": 13.0,
+        "frame": 7.0,
+        "weight": 58.0
+      },
+      {
+        "number": 14.0,
+        "frame": 7.0,
+        "weight": 58.0
+      },
+      {
+        "number": 15.0,
+        "frame": 8.0,
+        "weight": 58.0
+      },
+      {
+        "number": 16.0,
+        "frame": 8.0,
+        "weight": 58.0
+      },
+      {
+        "number": 17.0,
+        "frame": 8.0,
+        "weight": 56.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 2.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 3.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 4.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 5.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 6.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 7.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 8.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 9.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 10.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 11.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 12.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 13.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 14.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 15.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 16.0,
+        "probability": 0.059493495051386396
+      },
+      {
+        "number": 17.0,
+        "probability": 0.04810407917781775
+      }
+    ],
+    "input_sha256": "16636a08ed471c509506b753c96ada090ef8d606c3c83b8b4e2987505da09148",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.143321+00:00",
+    "sha256": "f7630b8dc86e4d7be94bc9a48a250bd88359cd2d9d71e0e52f39e74e8e917374"
+  },
+  {
+    "race_id": "202505030611",
+    "date": "2025-06-22",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 54.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 55.0
+      },
+      {
+        "number": 3.0,
+        "frame": 3.0,
+        "weight": 51.0
+      },
+      {
+        "number": 4.0,
+        "frame": 3.0,
+        "weight": 54.0
+      },
+      {
+        "number": 5.0,
+        "frame": 4.0,
+        "weight": 53.0
+      },
+      {
+        "number": 6.0,
+        "frame": 4.0,
+        "weight": 52.0
+      },
+      {
+        "number": 7.0,
+        "frame": 5.0,
+        "weight": 53.0
+      },
+      {
+        "number": 8.0,
+        "frame": 5.0,
+        "weight": 56.5
+      },
+      {
+        "number": 9.0,
+        "frame": 6.0,
+        "weight": 55.5
+      },
+      {
+        "number": 10.0,
+        "frame": 6.0,
+        "weight": 52.0
+      },
+      {
+        "number": 11.0,
+        "frame": 7.0,
+        "weight": 54.0
+      },
+      {
+        "number": 12.0,
+        "frame": 7.0,
+        "weight": 55.5
+      },
+      {
+        "number": 13.0,
+        "frame": 8.0,
+        "weight": 52.0
+      },
+      {
+        "number": 14.0,
+        "frame": 8.0,
+        "weight": 54.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.07208652417755378
+      },
+      {
+        "number": 2.0,
+        "probability": 0.07446172994122721
+      },
+      {
+        "number": 3.0,
+        "probability": 0.06540590761153327
+      },
+      {
+        "number": 4.0,
+        "probability": 0.07208652417755378
+      },
+      {
+        "number": 5.0,
+        "probability": 0.06978708354080179
+      },
+      {
+        "number": 6.0,
+        "probability": 0.0675609912490043
+      },
+      {
+        "number": 7.0,
+        "probability": 0.06978708354080179
+      },
+      {
+        "number": 8.0,
+        "probability": 0.07817208152223142
+      },
+      {
+        "number": 9.0,
+        "probability": 0.07567852169308822
+      },
+      {
+        "number": 10.0,
+        "probability": 0.0675609912490043
+      },
+      {
+        "number": 11.0,
+        "probability": 0.07208652417755378
+      },
+      {
+        "number": 12.0,
+        "probability": 0.07567852169308822
+      },
+      {
+        "number": 13.0,
+        "probability": 0.0675609912490043
+      },
+      {
+        "number": 14.0,
+        "probability": 0.07208652417755378
+      }
+    ],
+    "input_sha256": "73cf2afa151d5030efc5a15ca80f2cb0b9ee0f50361c2267f697a794ed6a26db",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.143463+00:00",
+    "sha256": "0c4baa09d8e76f301265452d6bf2f7e99e13c936cf5bfe1942a4093963116707"
+  },
+  {
+    "race_id": "202509030611",
+    "date": "2025-06-22",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 57.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 57.0
+      },
+      {
+        "number": 3.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 4.0,
+        "frame": 3.0,
+        "weight": 57.0
+      },
+      {
+        "number": 5.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 4.0,
+        "weight": 59.0
+      },
+      {
+        "number": 7.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 8.0,
+        "frame": 5.0,
+        "weight": 57.0
+      },
+      {
+        "number": 9.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 10.0,
+        "frame": 6.0,
+        "weight": 57.0
+      },
+      {
+        "number": 11.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 12.0,
+        "frame": 7.0,
+        "weight": 57.0
+      },
+      {
+        "number": 13.0,
+        "frame": 8.0,
+        "weight": 51.0
+      },
+      {
+        "number": 14.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 2.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 3.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 4.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 5.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 6.0,
+        "probability": 0.0764090892396223
+      },
+      {
+        "number": 7.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 8.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 9.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 10.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 11.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 12.0,
+        "probability": 0.07195760696098692
+      },
+      {
+        "number": 13.0,
+        "probability": 0.06009962722853462
+      },
+      {
+        "number": 14.0,
+        "probability": 0.07195760696098692
+      }
+    ],
+    "input_sha256": "775f802ef3991c14ce7009e1fd1f168b39514d02816adcb7460c513827cad50e",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.143598+00:00",
+    "sha256": "71283b51deb2d731d67da8bad5f33c0821fa43d0137987f7862f752656c35a8f"
+  },
+  {
+    "race_id": "202502010611",
+    "date": "2025-06-29",
+    "kind": "retrospective_benchmark",
+    "generation": 2,
+    "effective_after_date": "2025-04-27",
+    "weights": {
+      "frame": 0,
+      "number": 0,
+      "weight": 0.05
+    },
+    "features": [
+      {
+        "number": 1.0,
+        "frame": 1.0,
+        "weight": 56.0
+      },
+      {
+        "number": 2.0,
+        "frame": 2.0,
+        "weight": 55.0
+      },
+      {
+        "number": 3.0,
+        "frame": 3.0,
+        "weight": 56.0
+      },
+      {
+        "number": 4.0,
+        "frame": 3.0,
+        "weight": 54.0
+      },
+      {
+        "number": 5.0,
+        "frame": 4.0,
+        "weight": 57.0
+      },
+      {
+        "number": 6.0,
+        "frame": 4.0,
+        "weight": 55.0
+      },
+      {
+        "number": 7.0,
+        "frame": 5.0,
+        "weight": 56.0
+      },
+      {
+        "number": 8.0,
+        "frame": 5.0,
+        "weight": 56.0
+      },
+      {
+        "number": 9.0,
+        "frame": 6.0,
+        "weight": 59.0
+      },
+      {
+        "number": 10.0,
+        "frame": 6.0,
+        "weight": 56.0
+      },
+      {
+        "number": 11.0,
+        "frame": 7.0,
+        "weight": 54.0
+      },
+      {
+        "number": 12.0,
+        "frame": 7.0,
+        "weight": 55.0
+      },
+      {
+        "number": 13.0,
+        "frame": 8.0,
+        "weight": 57.0
+      },
+      {
+        "number": 14.0,
+        "frame": 8.0,
+        "weight": 57.0
+      }
+    ],
+    "probabilities": [
+      {
+        "number": 1.0,
+        "probability": 0.07153789481908009
+      },
+      {
+        "number": 2.0,
+        "probability": 0.0687967920531343
+      },
+      {
+        "number": 3.0,
+        "probability": 0.07153789481908009
+      },
+      {
+        "number": 4.0,
+        "probability": 0.06616071955670481
+      },
+      {
+        "number": 5.0,
+        "probability": 0.07438821262469913
+      },
+      {
+        "number": 6.0,
+        "probability": 0.0687967920531343
+      },
+      {
+        "number": 7.0,
+        "probability": 0.07153789481908009
+      },
+      {
+        "number": 8.0,
+        "probability": 0.07153789481908009
+      },
+      {
+        "number": 9.0,
+        "probability": 0.0804340727576896
+      },
+      {
+        "number": 10.0,
+        "probability": 0.07153789481908009
+      },
+      {
+        "number": 11.0,
+        "probability": 0.06616071955670481
+      },
+      {
+        "number": 12.0,
+        "probability": 0.0687967920531343
+      },
+      {
+        "number": 13.0,
+        "probability": 0.07438821262469913
+      },
+      {
+        "number": 14.0,
+        "probability": 0.07438821262469913
+      }
+    ],
+    "input_sha256": "fb77a24e9b2c89ea628cd428a5a0d6ddd7ec9817398d2c619cee9241552b51e3",
+    "policy_sha256": "b743c4fa2a51625af2e51cc944c1d2512975eb0f0d9b5de098efae3deb9ca516",
+    "generation_gate_sha256": "ec86db3aa4e8d8a4cacbcd37d10cdf79c81009801307449a45337a1a47fff416",
+    "provenance": "Historical archive fields; not certified pre-race snapshots",
+    "utc": "2026-12-04T23:28:31.143752+00:00",
+    "sha256": "f5a75e49c4c08a73992c0225b844afc616d48cae55e0463f8716c671108c2a2f"
   }
 ]
