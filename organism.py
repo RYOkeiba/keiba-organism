@@ -29,11 +29,18 @@ def main():
     eval_ids = {r.get("race_id") for r in evaluations if isinstance(r, dict)}
     operational = bool(race_ids) and race_ids == pred_ids == eval_ids and None not in race_ids
     blocker = "" if operational else "Historical archive and evaluation coverage incomplete"
+    try:
+        cursor = json.loads((root / "scraper-cursor.json").read_text(encoding="utf-8"))
+        if not isinstance(cursor, dict):
+            cursor = {}
+    except (OSError, ValueError):
+        cursor = {}
     event = {"utc": now, "run": run, "attempt": attempt,
              "commit": os.environ.get("GITHUB_SHA"), "kind": "heartbeat",
              "source_status": "historical_archive_not_independently_verified", "predictions": len(predictions),
              "evaluations": len(evaluations), "generation": policy.get("generation"),
              "blocker": blocker,
+             "archive_batch": cursor,
              "provenance_warning": "Historical archive is not independently verified; no certified pre-race snapshots",
              "policy_sha256": hashlib.sha256(canonical(policy).encode()).hexdigest()}
     path = root / (run + "-" + attempt + ".json")
@@ -52,6 +59,7 @@ def main():
     status = {"last_heartbeat": now, "recorded_runs": len(events),
               "complete": False, "race_cycle_operational": operational,
               "generation": policy.get("generation"), "blocker": event["blocker"],
+              "archive_batch": cursor,
               "provenance_warning": event["provenance_warning"]}
     Path("status.json").write_text(json.dumps(status, indent=2) + "\n")
     Path("MONITOR.md").write_text("# Research monitor\n\n"
