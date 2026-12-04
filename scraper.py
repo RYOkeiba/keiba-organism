@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 BASE = "https://db.netkeiba.com"
 DATA = Path("data/races.json")
 LOG = Path("ledger/scraper-errors.jsonl")
+FAILED = Path("ledger/scraper-failed.json")
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "HistoricalSportsStatisticsResearch/1.0"
 TODAY = dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
@@ -28,7 +29,7 @@ def error(url, exc):
     logging.error("%s: %s", url, exc)
 
 def fetch(url, params=None):
-    for attempt in range(3):
+    for attempt in range(2):
         time.sleep(1.5)
         try:
             r = SESSION.get(url, params=params, timeout=30)
@@ -40,7 +41,7 @@ def fetch(url, params=None):
         except PermissionError:
             raise
         except requests.RequestException as exc:
-            if attempt == 2 or (isinstance(exc, requests.HTTPError) and exc.response is not None and exc.response.status_code in (400, 404, 410)):
+            if attempt == 1 or (isinstance(exc, requests.HTTPError) and exc.response is not None and exc.response.status_code in (400, 404, 410)):
                 raise
             time.sleep(2 ** attempt)
 
@@ -105,7 +106,7 @@ def parse(rid, date, grade):
     horses = []
     for row in table.select("tr")[1:]:
         cells = row.find_all("td", recursive=False)
-        if not cells:
+        if not cells or row.find("th"):
             continue
         if len(cells) <= max(indexes.values()):
             continue
@@ -115,7 +116,7 @@ def parse(rid, date, grade):
             return int(norm(v)) if norm(v).isdigit() else None
         def decimal(v):
             return float(norm(v)) if re.fullmatch(r"\d+(?:\.\d+)?",norm(v)) else None
-        if finish in ("取消", "除外", "取止", "取", "除") or not values["name"] or not values["jockey"]:
+        if finish in ("取消", "除外", "取止", "取", "除", "競走除外", "出走取消") or not values["name"] or not values["jockey"]:
             continue
         if integer(values["frame"]) is None or integer(values["number"]) is None or decimal(values["weight"]) is None:
             continue
@@ -143,12 +144,20 @@ def main():
         parser.error("Choose a historical year from 1986 onward")
     races = {r["race_id"]:r for r in json.loads(DATA.read_text(encoding="utf-8"))} if DATA.exists() else {}
     attempted = set()
+    failed = json.loads(FAILED.read_text(encoding="utf-8")) if FAILED.exists() else {}
+    def remember_failure(rid, exc):
+        error(rid, exc)
+        failed[rid] = {"error": str(exc), "utc": dt.datetime.now(dt.timezone.utc).isoformat()}
+        FAILED.parent.mkdir(parents=True, exist_ok=True)
+        tmp = FAILED.with_suffix(".tmp")
+        tmp.write_text(json.dumps(failed, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(FAILED)
     for month in ([args.month] if args.month else range(1,13)):
         if dt.date(args.year,month,1) >= TODAY:
             continue
         try:
             for rid,date,grade in discover(args.year,month):
-                if rid in races or rid in attempted:
+                if rid in races or rid in attempted or rid in failed:
                     continue
                 attempted.add(rid)
                 try:
@@ -156,7 +165,7 @@ def main():
                 except PermissionError:
                     raise
                 except (requests.RequestException, ValueError) as exc:
-                    error(rid,exc)
+                    remember_failure(rid,exc)
         except PermissionError as exc:
             error(BASE,exc)
             break
