@@ -40,8 +40,7 @@ def fetch(url, params=None):
         except PermissionError:
             raise
         except requests.RequestException as exc:
-            error(url, exc)
-            if attempt == 2:
+            if attempt == 2 or (isinstance(exc, requests.HTTPError) and exc.response is not None and exc.response.status_code in (400, 404, 410)):
                 raise
             time.sleep(2 ** attempt)
 
@@ -54,6 +53,7 @@ def grade_of(name):
 
 def discover(year, month):
     seen = set()
+    yielded = set()
     for page in range(1, 101):
         params = [("pid","race_list"),("start_year",year),("start_mon",month),
                   ("end_year",year),("end_mon",month),("sort","date"),
@@ -79,13 +79,16 @@ def discover(year, month):
                     continue
                 ids.add(m[1])
                 grade = grade_of(a.get_text())
-                if grade and date < TODAY and m[1] not in seen:
+                if grade and date < TODAY and date.year == year and date.month == month and m[1] not in yielded:
+                    yielded.add(m[1])
                     yield m[1], date, grade
         if not ids or ids <= seen or len(rows)-1 < 100:
             break
         seen.update(ids)
 
 def parse(rid, date, grade):
+    if date >= TODAY or grade not in ("G1", "G2", "G3") or not re.fullmatch(r"\d{12}", rid) or not 1 <= int(rid[4:6]) <= 10:
+        raise ValueError("Not an eligible historical JRA race")
     url = BASE + "/race/" + rid + "/"
     soup = fetch(url)
     title = soup.select_one(".data_intro h1") or soup.select_one("h1")
@@ -105,18 +108,24 @@ def parse(rid, date, grade):
         if not cells:
             continue
         if len(cells) <= max(indexes.values()):
-            raise ValueError("Incomplete result row")
+            continue
         values = {k:cells[i].get_text(" ",strip=True) for k,i in indexes.items()}
         finish = norm(values["finish"])
         def integer(v):
             return int(norm(v)) if norm(v).isdigit() else None
         def decimal(v):
             return float(norm(v)) if re.fullmatch(r"\d+(?:\.\d+)?",norm(v)) else None
+        if finish in ("取消", "除外", "取止", "取", "除") or not values["name"] or not values["jockey"]:
+            continue
+        if integer(values["frame"]) is None or integer(values["number"]) is None or decimal(values["weight"]) is None:
+            continue
+        if not finish.isdigit() and finish not in ("中止", "失格", "中", "失"):
+            continue
         horses.append({"name":values["name"],"frame":integer(values["frame"]),
                        "number":integer(values["number"]),"weight":decimal(values["weight"]),
                        "jockey":values["jockey"],"final_win_odds":decimal(values["odds"]),
                        "finish":integer(finish),"finish_status":finish})
-    if not any(h["finish"] == 1 for h in horses):
+    if len(horses) < 2 or not any(h["finish"] == 1 for h in horses):
         raise ValueError("No confirmed winner")
     if len({h["number"] for h in horses}) != len(horses) or any(h["number"] is None for h in horses):
         raise ValueError("Invalid horse identifiers")
@@ -133,13 +142,15 @@ def main():
     if args.year > TODAY.year or args.year < 1986:
         parser.error("Choose a historical year from 1986 onward")
     races = {r["race_id"]:r for r in json.loads(DATA.read_text(encoding="utf-8"))} if DATA.exists() else {}
+    attempted = set()
     for month in ([args.month] if args.month else range(1,13)):
         if dt.date(args.year,month,1) >= TODAY:
             continue
         try:
             for rid,date,grade in discover(args.year,month):
-                if rid in races:
+                if rid in races or rid in attempted:
                     continue
+                attempted.add(rid)
                 try:
                     races[rid] = parse(rid,date,grade)
                 except PermissionError:
