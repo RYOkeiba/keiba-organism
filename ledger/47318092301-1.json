@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-04T10:57:03.282738+00:00",
+  "run": "47318092301",
+  "attempt": "1",
+  "commit": "0c8826d4a1fea50e4d24fc81f2e7bec785397262",
+  "kind": "heartbeat",
+  "source_status": "unverified",
+  "predictions": 0,
+  "evaluations": 0,
+  "generation": null,
+  "blocker": "Official data adapter and publication evidence not validated",
+  "policy_sha256": "55f17d31e1e464f3d05e53d8a38e07af3d11f45e52a71f1e64045fd24e2e28db"
+}
