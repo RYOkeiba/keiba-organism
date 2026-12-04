@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-04T11:48:39.090701+00:00
+更新 UTC: 2026-12-04T11:55:57.489334+00:00
 
 終了済みレースの統計研究。未計測はゼロと区別する。
 
@@ -9,13 +9,13 @@
 | 指標 | 値 |
 | --- | --- |
 | 世代 | 1 |
-| レース件数 | 147 |
-| 予測件数 | 172 |
-| 評価件数 | 172 |
-| 平均 LogLoss | 2.721446 (n=147) |
-| 平均 Brier Score | 0.933283 (n=147) |
-| 台帳イベント | 22 |
-| 共通ID件数 | 147 |
+| レース件数 | 169 |
+| 予測件数 | 194 |
+| 評価件数 | 194 |
+| 平均 LogLoss | 2.709116 (n=169) |
+| 平均 Brier Score | 0.932240 (n=169) |
+| 台帳イベント | 23 |
+| 共通ID件数 | 169 |
 | ID整合性 | 不整合 |
 
 ## ID整合性詳細
@@ -49,6 +49,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-04T11:55:57.383332+00:00 | 47329267128-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T11:48:38.969177+00:00 | 47327906065-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T11:46:20.798770+00:00 | 47327848073-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T11:39:52.679604+00:00 | 47326724814-1.json | Historical archive and evaluation coverage incomplete |
@@ -68,5 +69,4 @@
 | 2026-12-04T10:00:57.267452+00:00 | 47311758038-1.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T10:00:12.742139+00:00 | 47311677769-1.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T09:59:03.357582+00:00 | 47311038741-2.json | Official data adapter and publication evidence not validated |
-| 2026-12-04T09:59:03.282523+00:00 | 202608050812 | Incomplete result row |
 
