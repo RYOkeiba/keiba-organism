@@ -1,0 +1,163 @@
+"""Collect completed Japanese graded race records for retrospective research."""
+import argparse
+import datetime as dt
+import json
+import logging
+import re
+import time
+import unicodedata
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import requests
+from bs4 import BeautifulSoup
+
+BASE = "https://db.netkeiba.com"
+DATA = Path("data/races.json")
+LOG = Path("ledger/scraper-errors.jsonl")
+SESSION = requests.Session()
+SESSION.headers["User-Agent"] = "HistoricalSportsStatisticsResearch/1.0"
+TODAY = dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
+
+def error(url, exc):
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    record = {"utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+              "url": url, "error": str(exc)}
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    logging.error("%s: %s", url, exc)
+
+def fetch(url, params=None):
+    for attempt in range(3):
+        time.sleep(1.5)
+        try:
+            r = SESSION.get(url, params=params, timeout=30)
+            if r.status_code in (401, 403):
+                raise PermissionError("Source denied access")
+            r.raise_for_status()
+            r.encoding = "euc_jp" if r.encoding in (None, "ISO-8859-1") else r.encoding
+            return BeautifulSoup(r.text, "html.parser")
+        except PermissionError:
+            raise
+        except requests.RequestException as exc:
+            error(url, exc)
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+
+def norm(value):
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value))
+
+def grade_of(name):
+    m = re.search(r"\(G(III|II|I|[123])\)", norm(name), re.I)
+    return None if not m else "G" + {"I":"1","II":"2","III":"3"}.get(m[1].upper(),m[1])
+
+def discover(year, month):
+    seen = set()
+    for page in range(1, 101):
+        params = [("pid","race_list"),("start_year",year),("start_mon",month),
+                  ("end_year",year),("end_mon",month),("sort","date"),
+                  ("list",100),("page",page)]
+        params += [("jyo[]",f"{i:02}") for i in range(1,11)]
+        soup = fetch(BASE + "/race/list.html", params)
+        table = soup.select_one("table.race_table_01")
+        if table is None:
+            raise ValueError("Archive result table missing")
+        rows = table.select("tr")
+        ids = set()
+        for row in rows:
+            cells = row.find_all("td")
+            if not cells:
+                continue
+            date_match = re.search(r"\d{4}/\d{1,2}/\d{1,2}",cells[0].get_text())
+            if not date_match:
+                continue
+            date = dt.datetime.strptime(date_match[0], "%Y/%m/%d").date()
+            for a in row.select("a[href]"):
+                m = re.search(r"/race/(\d{12})/?(?:$|\?)", a["href"])
+                if not m or not 1 <= int(m[1][4:6]) <= 10:
+                    continue
+                ids.add(m[1])
+                grade = grade_of(a.get_text())
+                if grade and date < TODAY and m[1] not in seen:
+                    yield m[1], date, grade
+        if not ids or ids <= seen or len(rows)-1 < 100:
+            break
+        seen.update(ids)
+
+def parse(rid, date, grade):
+    url = BASE + "/race/" + rid + "/"
+    soup = fetch(url)
+    title = soup.select_one(".data_intro h1") or soup.select_one("h1")
+    if not title or grade_of(title.get_text()) != grade:
+        raise ValueError("Grade verification failed")
+    table = soup.select_one("table.race_table_01")
+    if table is None:
+        raise ValueError("Result table missing")
+    header = table.find("tr")
+    headers = [norm(c.get_text()) for c in header.find_all(["th","td"])]
+    fields = {"finish":"着順","frame":"枠番","number":"馬番",
+              "name":"馬名","weight":"斤量","jockey":"騎手","odds":"単勝"}
+    indexes = {key:headers.index(label) for key,label in fields.items()}
+    horses = []
+    for row in table.select("tr")[1:]:
+        cells = row.find_all("td", recursive=False)
+        if not cells:
+            continue
+        if len(cells) <= max(indexes.values()):
+            raise ValueError("Incomplete result row")
+        values = {k:cells[i].get_text(" ",strip=True) for k,i in indexes.items()}
+        finish = norm(values["finish"])
+        def integer(v):
+            return int(norm(v)) if norm(v).isdigit() else None
+        def decimal(v):
+            return float(norm(v)) if re.fullmatch(r"\d+(?:\.\d+)?",norm(v)) else None
+        horses.append({"name":values["name"],"frame":integer(values["frame"]),
+                       "number":integer(values["number"]),"weight":decimal(values["weight"]),
+                       "jockey":values["jockey"],"final_win_odds":decimal(values["odds"]),
+                       "finish":integer(finish),"finish_status":finish})
+    if not any(h["finish"] == 1 for h in horses):
+        raise ValueError("No confirmed winner")
+    if len({h["number"] for h in horses}) != len(horses) or any(h["number"] is None for h in horses):
+        raise ValueError("Invalid horse identifiers")
+    return {"race_id":rid,"date":date.isoformat(),"race_name":title.get_text(strip=True),
+            "grade":grade,"horses":horses,"source":url,
+            "odds_provenance":"Final archived odds; no pre-race timestamp verified",
+            "retrieved_at":dt.datetime.now(dt.timezone.utc).isoformat()}
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--year", type=int, default=TODAY.year-1)
+    parser.add_argument("--month", type=int, choices=range(1,13))
+    args = parser.parse_args()
+    if args.year > TODAY.year or args.year < 1986:
+        parser.error("Choose a historical year from 1986 onward")
+    races = {r["race_id"]:r for r in json.loads(DATA.read_text(encoding="utf-8"))} if DATA.exists() else {}
+    for month in ([args.month] if args.month else range(1,13)):
+        if dt.date(args.year,month,1) >= TODAY:
+            continue
+        try:
+            for rid,date,grade in discover(args.year,month):
+                if rid in races:
+                    continue
+                try:
+                    races[rid] = parse(rid,date,grade)
+                except PermissionError:
+                    raise
+                except (requests.RequestException, ValueError) as exc:
+                    error(rid,exc)
+        except PermissionError as exc:
+            error(BASE,exc)
+            break
+        except (requests.RequestException, ValueError) as exc:
+            error(f"{args.year}-{month:02}",exc)
+    DATA.parent.mkdir(parents=True,exist_ok=True)
+    tmp = DATA.with_suffix(".tmp")
+    tmp.write_text(json.dumps(sorted(races.values(),key=lambda r:(r["date"],r["race_id"])),
+                              ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    tmp.replace(DATA)
+    if not races:
+        raise SystemExit("No completed graded races collected; inspect error log")
+
+if __name__ == "__main__":
+    main()
