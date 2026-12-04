@@ -1,0 +1,26 @@
+{
+  "utc": "2026-12-04T12:10:30.777349+00:00",
+  "run": "47331434904",
+  "attempt": "1",
+  "commit": "5ebd809e97d940a6dabc7fd4a948f4c9566825a5",
+  "kind": "heartbeat",
+  "source_status": "historical_archive_not_independently_verified",
+  "predictions": 238,
+  "evaluations": 238,
+  "generation": 2,
+  "blocker": "Historical archive and evaluation coverage incomplete",
+  "archive_batch": {
+    "scope": [
+      2022,
+      2025,
+      null
+    ],
+    "index": 21,
+    "page": 4,
+    "requests": 60,
+    "added": 21,
+    "utc": "2026-12-04T12:10:30.486562+00:00"
+  },
+  "provenance_warning": "Historical archive is not independently verified; no certified pre-race snapshots",
+  "policy_sha256": "469ea124fdce235847c604af4702da6bcf950245caf61c783796cb9a791911e9"
+}
