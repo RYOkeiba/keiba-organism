@@ -102,23 +102,28 @@ def parse(rid, date, grade):
     headers = [norm(c.get_text()) for c in header.find_all(["th","td"])]
     fields = {"finish":"着順","frame":"枠番","number":"馬番",
               "name":"馬名","weight":"斤量","jockey":"騎手","odds":"単勝"}
-    indexes = {key:headers.index(label) for key,label in fields.items()}
+    indexes = {key:headers.index(label) for key,label in fields.items() if label in headers}
+    required = ("finish", "number", "name")
+    if not all(k in indexes for k in required):
+        raise ValueError("Required result columns missing")
     horses = []
     for row in table.select("tr")[1:]:
         cells = row.find_all("td", recursive=False)
         if not cells or row.find("th"):
             continue
-        if len(cells) <= max(indexes.values()):
+        if len(cells) <= max(indexes[k] for k in required):
             continue
-        values = {k:cells[i].get_text(" ",strip=True) for k,i in indexes.items()}
+        if any(int(cell.get("colspan", 1)) != 1 for cell in cells[:max(indexes[k] for k in required)+1]):
+            continue
+        values = {k:cells[indexes[k]].get_text(" ",strip=True) if k in indexes and indexes[k] < len(cells) else "" for k in fields}
         finish = norm(values["finish"])
         def integer(v):
             return int(norm(v)) if norm(v).isdigit() else None
         def decimal(v):
             return float(norm(v)) if re.fullmatch(r"\d+(?:\.\d+)?",norm(v)) else None
-        if finish in ("取消", "除外", "取止", "取", "除", "競走除外", "出走取消") or not values["name"] or not values["jockey"]:
+        if finish in ("取消", "除外", "取止", "取", "除", "競走除外", "出走取消") or not values["name"]:
             continue
-        if integer(values["frame"]) is None or integer(values["number"]) is None or decimal(values["weight"]) is None:
+        if integer(values["number"]) is None:
             continue
         if not finish.isdigit() and finish not in ("中止", "失格", "中", "失"):
             continue
@@ -145,9 +150,11 @@ def main():
     races = {r["race_id"]:r for r in json.loads(DATA.read_text(encoding="utf-8"))} if DATA.exists() else {}
     attempted = set()
     failed = json.loads(FAILED.read_text(encoding="utf-8")) if FAILED.exists() else {}
+    # Retry previously rejected records once after parser upgrades.
+    failed = {k:v for k,v in failed.items() if v.get("parser_version") == 2}
     def remember_failure(rid, exc):
         error(rid, exc)
-        failed[rid] = {"error": str(exc), "utc": dt.datetime.now(dt.timezone.utc).isoformat()}
+        failed[rid] = {"parser_version": 2, "error": str(exc), "utc": dt.datetime.now(dt.timezone.utc).isoformat()}
         FAILED.parent.mkdir(parents=True, exist_ok=True)
         tmp = FAILED.with_suffix(".tmp")
         tmp.write_text(json.dumps(failed, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -177,7 +184,8 @@ def main():
                               ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     tmp.replace(DATA)
     if not races:
-        raise SystemExit("No completed graded races collected; inspect error log")
+        error("archive", "No completed graded races collected; empty archive saved")
+        return
 
 if __name__ == "__main__":
     main()
