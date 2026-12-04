@@ -1,0 +1,2708 @@
+[
+  {
+    "race_id": "202507010911",
+    "date": "2025-01-26",
+    "race_name": "第30回プロキオンS(GII)",
+    "grade": "G2",
+    "horses": [
+      {
+        "name": "サンデーファンデー",
+        "frame": 1,
+        "number": 1,
+        "weight": 57.0,
+        "jockey": "鮫島克駿",
+        "final_win_odds": 9.7,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "サンライズジパング",
+        "frame": 5,
+        "number": 9,
+        "weight": 57.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 2.5,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ドゥラエレーデ",
+        "frame": 2,
+        "number": 3,
+        "weight": 57.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 4.7,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "ホウオウルーレット",
+        "frame": 2,
+        "number": 4,
+        "weight": 57.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 40.7,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "ミッキーヌチバナ",
+        "frame": 7,
+        "number": 14,
+        "weight": 57.0,
+        "jockey": "Ｍ．デム",
+        "final_win_odds": 32.0,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "カズペトシーン",
+        "frame": 7,
+        "number": 13,
+        "weight": 57.0,
+        "jockey": "西村淳也",
+        "final_win_odds": 7.7,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "オメガギネス",
+        "frame": 5,
+        "number": 10,
+        "weight": 57.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 4.0,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "ディープリボーン",
+        "frame": 6,
+        "number": 11,
+        "weight": 57.0,
+        "jockey": "古川吉洋",
+        "final_win_odds": 43.3,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "ニューモニュメント",
+        "frame": 4,
+        "number": 7,
+        "weight": 57.0,
+        "jockey": "酒井学",
+        "final_win_odds": 266.9,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "サンマルパトロール",
+        "frame": 3,
+        "number": 5,
+        "weight": 57.0,
+        "jockey": "田口貫太",
+        "final_win_odds": 66.6,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "ビヨンドザファザー",
+        "frame": 1,
+        "number": 2,
+        "weight": 57.0,
+        "jockey": "北村友一",
+        "final_win_odds": 240.6,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "タマモロック",
+        "frame": 4,
+        "number": 8,
+        "weight": 57.0,
+        "jockey": "幸英明",
+        "final_win_odds": 69.3,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "サトノエピック",
+        "frame": 8,
+        "number": 16,
+        "weight": 56.0,
+        "jockey": "国分優作",
+        "final_win_odds": 53.9,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "フタイテンロック",
+        "frame": 6,
+        "number": 12,
+        "weight": 57.0,
+        "jockey": "小崎綾也",
+        "final_win_odds": 92.2,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "ロコポルティ",
+        "frame": 3,
+        "number": 6,
+        "weight": 57.0,
+        "jockey": "角田大和",
+        "final_win_odds": 34.8,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ペプチドソレイユ",
+        "frame": 8,
+        "number": 15,
+        "weight": 57.0,
+        "jockey": "菱田裕二",
+        "final_win_odds": 241.6,
+        "finish": 16,
+        "finish_status": "16"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202507010911/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:15:40.900851+00:00"
+  },
+  {
+    "race_id": "202510011011",
+    "date": "2025-02-23",
+    "race_name": "第59回小倉大賞典(GIII)",
+    "grade": "G3",
+    "horses": [
+      {
+        "name": "ロングラン",
+        "frame": 2,
+        "number": 2,
+        "weight": 57.0,
+        "jockey": "丹内祐次",
+        "final_win_odds": 6.6,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "ショウナンアデイブ",
+        "frame": 6,
+        "number": 10,
+        "weight": 55.0,
+        "jockey": "丸山元気",
+        "final_win_odds": 12.7,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ラケマーダ",
+        "frame": 5,
+        "number": 8,
+        "weight": 55.0,
+        "jockey": "秋山稔樹",
+        "final_win_odds": 32.0,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "セルバーグ",
+        "frame": 7,
+        "number": 12,
+        "weight": 57.0,
+        "jockey": "和田竜二",
+        "final_win_odds": 26.6,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "エピファニー",
+        "frame": 5,
+        "number": 7,
+        "weight": 58.5,
+        "jockey": "杉原誠人",
+        "final_win_odds": 5.5,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "マテンロウオリオン",
+        "frame": 3,
+        "number": 4,
+        "weight": 56.0,
+        "jockey": "古川吉洋",
+        "final_win_odds": 23.3,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "グランドカリナン",
+        "frame": 4,
+        "number": 6,
+        "weight": 55.0,
+        "jockey": "大野拓弥",
+        "final_win_odds": 17.6,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "シルトホルン",
+        "frame": 3,
+        "number": 3,
+        "weight": 57.0,
+        "jockey": "吉田隼人",
+        "final_win_odds": 4.4,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "コスモブッドレア",
+        "frame": 6,
+        "number": 9,
+        "weight": 55.0,
+        "jockey": "佐々木大",
+        "final_win_odds": 9.1,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "ヤマニンウルス",
+        "frame": 7,
+        "number": 11,
+        "weight": 58.5,
+        "jockey": "藤懸貴志",
+        "final_win_odds": 6.4,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "エアファンディタ",
+        "frame": 8,
+        "number": 14,
+        "weight": 57.5,
+        "jockey": "酒井学",
+        "final_win_odds": 17.9,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "ギャラクシーナイト",
+        "frame": 8,
+        "number": 13,
+        "weight": 56.0,
+        "jockey": "菊沢一樹",
+        "final_win_odds": 32.1,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ホウオウプロサンゲ",
+        "frame": 4,
+        "number": 5,
+        "weight": 55.0,
+        "jockey": "小沢大仁",
+        "final_win_odds": 10.3,
+        "finish": 13,
+        "finish_status": "13"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202510011011/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:15:44.810883+00:00"
+  },
+  {
+    "race_id": "202507020611",
+    "date": "2025-03-30",
+    "race_name": "第55回高松宮記念(GI)",
+    "grade": "G1",
+    "horses": [
+      {
+        "name": "サトノレーヴ",
+        "frame": 5,
+        "number": 10,
+        "weight": 58.0,
+        "jockey": "モレイラ",
+        "final_win_odds": 3.8,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "ナムラクレア",
+        "frame": 7,
+        "number": 14,
+        "weight": 56.0,
+        "jockey": "ルメール",
+        "final_win_odds": 3.5,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ママコチャ",
+        "frame": 7,
+        "number": 15,
+        "weight": 56.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 14.6,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "トウシンマカオ",
+        "frame": 6,
+        "number": 12,
+        "weight": 58.0,
+        "jockey": "横山武史",
+        "final_win_odds": 7.3,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "エイシンフェンサー",
+        "frame": 7,
+        "number": 13,
+        "weight": 56.0,
+        "jockey": "川又賢治",
+        "final_win_odds": 26.1,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "マッドクール",
+        "frame": 1,
+        "number": 1,
+        "weight": 58.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 7.1,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ルガル",
+        "frame": 3,
+        "number": 6,
+        "weight": 58.0,
+        "jockey": "西村淳也",
+        "final_win_odds": 5.7,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "ドロップオブライト",
+        "frame": 8,
+        "number": 17,
+        "weight": 56.0,
+        "jockey": "幸英明",
+        "final_win_odds": 186.4,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "ビッグシーザー",
+        "frame": 2,
+        "number": 3,
+        "weight": 58.0,
+        "jockey": "北村友一",
+        "final_win_odds": 19.7,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "カンチェンジュンガ",
+        "frame": 4,
+        "number": 8,
+        "weight": 58.0,
+        "jockey": "武豊",
+        "final_win_odds": 42.4,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "トゥラヴェスーラ",
+        "frame": 2,
+        "number": 4,
+        "weight": 58.0,
+        "jockey": "丸山元気",
+        "final_win_odds": 171.9,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "バルサムノート",
+        "frame": 8,
+        "number": 16,
+        "weight": 58.0,
+        "jockey": "亀田温心",
+        "final_win_odds": 234.2,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "モズメイメイ",
+        "frame": 4,
+        "number": 7,
+        "weight": 56.0,
+        "jockey": "松若風馬",
+        "final_win_odds": 148.3,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "オフトレイル",
+        "frame": 3,
+        "number": 5,
+        "weight": 58.0,
+        "jockey": "菱田裕二",
+        "final_win_odds": 57.4,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "キタノエクスプレス",
+        "frame": 5,
+        "number": 9,
+        "weight": 58.0,
+        "jockey": "国分恭介",
+        "final_win_odds": 130.5,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ウイングレイテスト",
+        "frame": 1,
+        "number": 2,
+        "weight": 58.0,
+        "jockey": "松岡正海",
+        "final_win_odds": 91.3,
+        "finish": 16,
+        "finish_status": "16"
+      },
+      {
+        "name": "スズハローム",
+        "frame": 6,
+        "number": 11,
+        "weight": 58.0,
+        "jockey": "佐々木大",
+        "final_win_odds": 170.4,
+        "finish": 17,
+        "finish_status": "17"
+      },
+      {
+        "name": "ペアポルックス",
+        "frame": 8,
+        "number": 18,
+        "weight": 58.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 56.5,
+        "finish": 18,
+        "finish_status": "18"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202507020611/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:15:49.234393+00:00"
+  },
+  {
+    "race_id": "202505020211",
+    "date": "2025-04-27",
+    "race_name": "第60回サンスポ賞フローラS(GII)",
+    "grade": "G2",
+    "horses": [
+      {
+        "name": "カムニャック",
+        "frame": 5,
+        "number": 10,
+        "weight": 55.0,
+        "jockey": "シュタル",
+        "final_win_odds": 14.7,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "ヴァルキリーバース",
+        "frame": 6,
+        "number": 12,
+        "weight": 55.0,
+        "jockey": "ルメール",
+        "final_win_odds": 3.1,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "タイセイプランセス",
+        "frame": 3,
+        "number": 5,
+        "weight": 55.0,
+        "jockey": "石橋脩",
+        "final_win_odds": 304.0,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "エストゥペンダ",
+        "frame": 8,
+        "number": 18,
+        "weight": 55.0,
+        "jockey": "三浦皇成",
+        "final_win_odds": 7.8,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "タガノアビー",
+        "frame": 1,
+        "number": 1,
+        "weight": 55.0,
+        "jockey": "藤岡佑介",
+        "final_win_odds": 80.9,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ロートホルン",
+        "frame": 1,
+        "number": 2,
+        "weight": 55.0,
+        "jockey": "横山武史",
+        "final_win_odds": 12.8,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ルクスジニア",
+        "frame": 7,
+        "number": 13,
+        "weight": 55.0,
+        "jockey": "池添謙一",
+        "final_win_odds": 16.2,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "マーゴットレジーナ",
+        "frame": 4,
+        "number": 8,
+        "weight": 55.0,
+        "jockey": "北村宏司",
+        "final_win_odds": 128.6,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "ロンドボス",
+        "frame": 7,
+        "number": 15,
+        "weight": 55.0,
+        "jockey": "西塚洸二",
+        "final_win_odds": 251.2,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "ハギノピアチェーレ",
+        "frame": 8,
+        "number": 17,
+        "weight": 55.0,
+        "jockey": "藤懸貴志",
+        "final_win_odds": 86.0,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "ドーギッド",
+        "frame": 2,
+        "number": 3,
+        "weight": 55.0,
+        "jockey": "吉田豊",
+        "final_win_odds": 131.7,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "ホウオウタイタン",
+        "frame": 6,
+        "number": 11,
+        "weight": 55.0,
+        "jockey": "佐々木大",
+        "final_win_odds": 103.3,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ブラックルビー",
+        "frame": 4,
+        "number": 7,
+        "weight": 55.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 5.7,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "エンジェルブリーズ",
+        "frame": 2,
+        "number": 4,
+        "weight": 55.0,
+        "jockey": "横山典弘",
+        "final_win_odds": 11.9,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "ティラトーレ",
+        "frame": 3,
+        "number": 6,
+        "weight": 55.0,
+        "jockey": "木幡巧也",
+        "final_win_odds": 15.8,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ゴーソーファー",
+        "frame": 5,
+        "number": 9,
+        "weight": 55.0,
+        "jockey": "津村明秀",
+        "final_win_odds": 6.5,
+        "finish": 16,
+        "finish_status": "16"
+      },
+      {
+        "name": "ロジャリーマイン",
+        "frame": 8,
+        "number": 16,
+        "weight": 55.0,
+        "jockey": "菅原明良",
+        "final_win_odds": 21.0,
+        "finish": 17,
+        "finish_status": "17"
+      },
+      {
+        "name": "マイスターヴェルク",
+        "frame": 7,
+        "number": 14,
+        "weight": 55.0,
+        "jockey": "杉原誠人",
+        "final_win_odds": 64.4,
+        "finish": 18,
+        "finish_status": "18"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202505020211/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:15:55.882387+00:00"
+  },
+  {
+    "race_id": "202508020211",
+    "date": "2025-04-27",
+    "race_name": "第56回読売マイラーズC(GII)",
+    "grade": "G2",
+    "horses": [
+      {
+        "name": "ロングラン",
+        "frame": 8,
+        "number": 10,
+        "weight": 57.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 10.2,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "ジュンブロッサム",
+        "frame": 3,
+        "number": 3,
+        "weight": 58.0,
+        "jockey": "武豊",
+        "final_win_odds": 2.1,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "セオ",
+        "frame": 7,
+        "number": 8,
+        "weight": 57.0,
+        "jockey": "岩田望来",
+        "final_win_odds": 4.4,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "ニホンピロキーフ",
+        "frame": 2,
+        "number": 2,
+        "weight": 57.0,
+        "jockey": "田口貫太",
+        "final_win_odds": 4.8,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "グラティアス",
+        "frame": 7,
+        "number": 7,
+        "weight": 57.0,
+        "jockey": "北村友一",
+        "final_win_odds": 41.9,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ホウオウリアリティ",
+        "frame": 1,
+        "number": 1,
+        "weight": 57.0,
+        "jockey": "団野大成",
+        "final_win_odds": 43.4,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "エアファンディタ",
+        "frame": 5,
+        "number": 5,
+        "weight": 57.0,
+        "jockey": "Ｍ．デム",
+        "final_win_odds": 29.0,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "レイベリング",
+        "frame": 8,
+        "number": 9,
+        "weight": 57.0,
+        "jockey": "和田竜二",
+        "final_win_odds": 26.5,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "ビーアストニッシド",
+        "frame": 4,
+        "number": 4,
+        "weight": 57.0,
+        "jockey": "西村太一",
+        "final_win_odds": 35.9,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "ミスタージーティー",
+        "frame": 6,
+        "number": 6,
+        "weight": 57.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 9.7,
+        "finish": 10,
+        "finish_status": "10"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202508020211/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:15:54.011989+00:00"
+  },
+  {
+    "race_id": "202508021111",
+    "date": "2025-05-31",
+    "race_name": "第8回葵S(GIII)",
+    "grade": "G3",
+    "horses": [
+      {
+        "name": "アブキールベイ",
+        "frame": 4,
+        "number": 8,
+        "weight": 55.0,
+        "jockey": "岩田望来",
+        "final_win_odds": 60.5,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "クラスペディア",
+        "frame": 8,
+        "number": 15,
+        "weight": 57.0,
+        "jockey": "小崎綾也",
+        "final_win_odds": 25.6,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "レイピア",
+        "frame": 6,
+        "number": 12,
+        "weight": 57.0,
+        "jockey": "柴田裕一",
+        "final_win_odds": 13.8,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "サウスバンク",
+        "frame": 5,
+        "number": 10,
+        "weight": 55.0,
+        "jockey": "西塚洸二",
+        "final_win_odds": 15.0,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "モジャーリオ",
+        "frame": 4,
+        "number": 7,
+        "weight": 57.0,
+        "jockey": "斎藤新",
+        "final_win_odds": 37.4,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ダンツエラン",
+        "frame": 5,
+        "number": 9,
+        "weight": 55.0,
+        "jockey": "団野大成",
+        "final_win_odds": 10.8,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ベイビーキッス",
+        "frame": 3,
+        "number": 6,
+        "weight": 55.0,
+        "jockey": "菊沢一樹",
+        "final_win_odds": 19.1,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "カンシン",
+        "frame": 6,
+        "number": 11,
+        "weight": 57.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 6.9,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "カワキタマナレア",
+        "frame": 1,
+        "number": 1,
+        "weight": 55.0,
+        "jockey": "鮫島克駿",
+        "final_win_odds": 23.9,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "ワース",
+        "frame": 3,
+        "number": 5,
+        "weight": 57.0,
+        "jockey": "丹内祐次",
+        "final_win_odds": 10.5,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "ニタモノドウシ",
+        "frame": 2,
+        "number": 3,
+        "weight": 57.0,
+        "jockey": "菅原明良",
+        "final_win_odds": 9.7,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "ムイ",
+        "frame": 7,
+        "number": 13,
+        "weight": 55.0,
+        "jockey": "今村聖奈",
+        "final_win_odds": 10.0,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ウイントワイライト",
+        "frame": 1,
+        "number": 2,
+        "weight": 55.0,
+        "jockey": "シュタル",
+        "final_win_odds": 5.6,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "ポッドベイダー",
+        "frame": 7,
+        "number": 14,
+        "weight": 57.0,
+        "jockey": "荻野極",
+        "final_win_odds": 5.8,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "オンザブルースカイ",
+        "frame": 2,
+        "number": 4,
+        "weight": 57.0,
+        "jockey": "菱田裕二",
+        "final_win_odds": 90.2,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ドラゴンウェルズ",
+        "frame": 8,
+        "number": 16,
+        "weight": 57.0,
+        "jockey": "北村友一",
+        "final_win_odds": 22.7,
+        "finish": 16,
+        "finish_status": "16"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202508021111/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:00.112366+00:00"
+  },
+  {
+    "race_id": "202503020211",
+    "date": "2025-06-29",
+    "race_name": "第74回ラジオNIKKEI賞(GIII)",
+    "grade": "G3",
+    "horses": [
+      {
+        "name": "エキサイトバイオ",
+        "frame": 1,
+        "number": 1,
+        "weight": 53.0,
+        "jockey": "荻野極",
+        "final_win_odds": 7.6,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "センツブラッド",
+        "frame": 4,
+        "number": 5,
+        "weight": 56.0,
+        "jockey": "菅原明良",
+        "final_win_odds": 5.7,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "インパクトシー",
+        "frame": 5,
+        "number": 7,
+        "weight": 53.0,
+        "jockey": "横山琉人",
+        "final_win_odds": 14.0,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "ビーオンザカバー",
+        "frame": 4,
+        "number": 6,
+        "weight": 55.0,
+        "jockey": "田辺裕信",
+        "final_win_odds": 8.1,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "ショウナンマクベス",
+        "frame": 8,
+        "number": 14,
+        "weight": 54.0,
+        "jockey": "津村明秀",
+        "final_win_odds": 26.6,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "トレサフィール",
+        "frame": 7,
+        "number": 11,
+        "weight": 55.0,
+        "jockey": "横山典弘",
+        "final_win_odds": 5.0,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "モティスフォント",
+        "frame": 6,
+        "number": 9,
+        "weight": 54.0,
+        "jockey": "ルメール",
+        "final_win_odds": 8.1,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "スナークピカソ",
+        "frame": 3,
+        "number": 3,
+        "weight": 53.0,
+        "jockey": "小沢大仁",
+        "final_win_odds": 15.1,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "レーヴブリリアント",
+        "frame": 3,
+        "number": 4,
+        "weight": 54.0,
+        "jockey": "舟山瑠泉",
+        "final_win_odds": 31.3,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "バズアップビート",
+        "frame": 7,
+        "number": 12,
+        "weight": 55.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 7.4,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "フクノブルーレイク",
+        "frame": 2,
+        "number": 2,
+        "weight": 57.0,
+        "jockey": "松岡正海",
+        "final_win_odds": 8.8,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "チョングク",
+        "frame": 8,
+        "number": 13,
+        "weight": 52.0,
+        "jockey": "丸田恭介",
+        "final_win_odds": 122.1,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "エーオーキング",
+        "frame": 5,
+        "number": 8,
+        "weight": 55.0,
+        "jockey": "大野拓弥",
+        "final_win_odds": 31.8,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "アタラシイカドデニ",
+        "frame": 6,
+        "number": 10,
+        "weight": 53.0,
+        "jockey": "内田博幸",
+        "final_win_odds": 113.5,
+        "finish": 14,
+        "finish_status": "14"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202503020211/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:04.352618+00:00"
+  },
+  {
+    "race_id": "202504020207",
+    "date": "2025-07-27",
+    "race_name": "第60回関屋記念(GIII)",
+    "grade": "G3",
+    "horses": [
+      {
+        "name": "カナテープ",
+        "frame": 7,
+        "number": 14,
+        "weight": 54.0,
+        "jockey": "キング",
+        "final_win_odds": 4.4,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "オフトレイル",
+        "frame": 1,
+        "number": 1,
+        "weight": 57.5,
+        "jockey": "菅原明良",
+        "final_win_odds": 25.3,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ボンドガール",
+        "frame": 6,
+        "number": 11,
+        "weight": 56.0,
+        "jockey": "ルメール",
+        "final_win_odds": 5.4,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "トランキリテ",
+        "frame": 5,
+        "number": 10,
+        "weight": 56.0,
+        "jockey": "荻野極",
+        "final_win_odds": 39.1,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "シヴァース",
+        "frame": 4,
+        "number": 8,
+        "weight": 56.0,
+        "jockey": "内田博幸",
+        "final_win_odds": 8.6,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ニシノスーベニア",
+        "frame": 3,
+        "number": 6,
+        "weight": 56.0,
+        "jockey": "大野拓弥",
+        "final_win_odds": 43.4,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "レガーロデルシエロ",
+        "frame": 2,
+        "number": 4,
+        "weight": 56.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 9.0,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "メイショウシンタケ",
+        "frame": 6,
+        "number": 12,
+        "weight": 55.0,
+        "jockey": "菊沢一樹",
+        "final_win_odds": 96.1,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "フォーチュンタイム",
+        "frame": 8,
+        "number": 16,
+        "weight": 56.5,
+        "jockey": "三浦皇成",
+        "final_win_odds": 6.5,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "シンフォーエバー",
+        "frame": 1,
+        "number": 2,
+        "weight": 53.0,
+        "jockey": "江田照男",
+        "final_win_odds": 16.3,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "イミグラントソング",
+        "frame": 7,
+        "number": 15,
+        "weight": 55.0,
+        "jockey": "石川裕紀",
+        "final_win_odds": 8.7,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "ジョウショーホープ",
+        "frame": 2,
+        "number": 3,
+        "weight": 56.0,
+        "jockey": "西塚洸二",
+        "final_win_odds": 236.5,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ダイシンヤマト",
+        "frame": 8,
+        "number": 18,
+        "weight": 56.0,
+        "jockey": "吉田豊",
+        "final_win_odds": 16.3,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "キョウエイブリッサ",
+        "frame": 5,
+        "number": 9,
+        "weight": 55.0,
+        "jockey": "丸田恭介",
+        "final_win_odds": 67.9,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "アルセナール",
+        "frame": 8,
+        "number": 17,
+        "weight": 53.0,
+        "jockey": "杉原誠人",
+        "final_win_odds": 13.3,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ハクサンバード",
+        "frame": 4,
+        "number": 7,
+        "weight": 54.0,
+        "jockey": "小崎綾也",
+        "final_win_odds": 44.9,
+        "finish": 16,
+        "finish_status": "16"
+      },
+      {
+        "name": "リフレーミング",
+        "frame": 7,
+        "number": 13,
+        "weight": 58.0,
+        "jockey": "石橋脩",
+        "final_win_odds": 147.6,
+        "finish": 17,
+        "finish_status": "17"
+      },
+      {
+        "name": "ゴールデンシロップ",
+        "frame": 3,
+        "number": 5,
+        "weight": 54.0,
+        "jockey": "原優介",
+        "final_win_odds": 223.8,
+        "finish": 18,
+        "finish_status": "18"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202504020207/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:10.523712+00:00"
+  },
+  {
+    "race_id": "202507030207",
+    "date": "2025-07-27",
+    "race_name": "第42回東海S(GIII)",
+    "grade": "G3",
+    "horses": [
+      {
+        "name": "ヤマニンウルス",
+        "frame": 4,
+        "number": 7,
+        "weight": 57.0,
+        "jockey": "武豊",
+        "final_win_odds": 7.5,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "インユアパレス",
+        "frame": 4,
+        "number": 8,
+        "weight": 57.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 6.0,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ビダーヤ",
+        "frame": 1,
+        "number": 2,
+        "weight": 57.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 3.6,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "オメガギネス",
+        "frame": 2,
+        "number": 3,
+        "weight": 57.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 10.5,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "サンライズフレイム",
+        "frame": 8,
+        "number": 16,
+        "weight": 57.0,
+        "jockey": "菱田裕二",
+        "final_win_odds": 4.1,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "コンクイスタ",
+        "frame": 7,
+        "number": 13,
+        "weight": 57.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 11.7,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "リジル",
+        "frame": 8,
+        "number": 15,
+        "weight": 55.0,
+        "jockey": "田口貫太",
+        "final_win_odds": 67.5,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "アルファマム",
+        "frame": 6,
+        "number": 12,
+        "weight": 55.0,
+        "jockey": "団野大成",
+        "final_win_odds": 21.1,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "ダノンスコーピオン",
+        "frame": 3,
+        "number": 6,
+        "weight": 59.0,
+        "jockey": "幸英明",
+        "final_win_odds": 56.0,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "サンライズホーク",
+        "frame": 7,
+        "number": 14,
+        "weight": 57.0,
+        "jockey": "吉村誠之",
+        "final_win_odds": 16.8,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "エートラックス",
+        "frame": 2,
+        "number": 4,
+        "weight": 58.0,
+        "jockey": "バデル",
+        "final_win_odds": 24.1,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "イグザルト",
+        "frame": 3,
+        "number": 5,
+        "weight": 57.0,
+        "jockey": "御神本訓",
+        "final_win_odds": 104.2,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ヴィクティファルス",
+        "frame": 5,
+        "number": 10,
+        "weight": 58.0,
+        "jockey": "亀田温心",
+        "final_win_odds": 217.7,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "ロードエクレール",
+        "frame": 6,
+        "number": 11,
+        "weight": 57.0,
+        "jockey": "高杉吏麒",
+        "final_win_odds": 36.2,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "ライツフォル",
+        "frame": 5,
+        "number": 9,
+        "weight": 57.0,
+        "jockey": "小沢大仁",
+        "final_win_odds": 40.4,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "アドバンスファラオ",
+        "frame": 1,
+        "number": 1,
+        "weight": 57.0,
+        "jockey": "松若風馬",
+        "final_win_odds": 80.4,
+        "finish": 16,
+        "finish_status": "16"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202507030207/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:08.023506+00:00"
+  },
+  {
+    "race_id": "202504030411",
+    "date": "2025-08-31",
+    "race_name": "第61回新潟記念(GIII)",
+    "grade": "G3",
+    "horses": [
+      {
+        "name": "シランケド",
+        "frame": 6,
+        "number": 12,
+        "weight": 55.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 3.4,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "エネルジコ",
+        "frame": 8,
+        "number": 15,
+        "weight": 56.0,
+        "jockey": "ルメール",
+        "final_win_odds": 3.0,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ディープモンスター",
+        "frame": 5,
+        "number": 9,
+        "weight": 57.0,
+        "jockey": "菅原明良",
+        "final_win_odds": 22.8,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "シンリョクカ",
+        "frame": 5,
+        "number": 10,
+        "weight": 56.0,
+        "jockey": "木幡初也",
+        "final_win_odds": 25.6,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "ヴェローチェエラ",
+        "frame": 8,
+        "number": 16,
+        "weight": 58.0,
+        "jockey": "丸山元気",
+        "final_win_odds": 25.8,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ブレイディヴェーグ",
+        "frame": 1,
+        "number": 1,
+        "weight": 56.0,
+        "jockey": "津村明秀",
+        "final_win_odds": 4.7,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "バレエマスター",
+        "frame": 3,
+        "number": 5,
+        "weight": 57.0,
+        "jockey": "菊沢一樹",
+        "final_win_odds": 223.2,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "ナムラエイハブ",
+        "frame": 2,
+        "number": 4,
+        "weight": 57.0,
+        "jockey": "吉田隼人",
+        "final_win_odds": 108.2,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "コスモフリーゲン",
+        "frame": 6,
+        "number": 11,
+        "weight": 58.0,
+        "jockey": "柴田大知",
+        "final_win_odds": 9.4,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "アスクドゥポルテ",
+        "frame": 7,
+        "number": 13,
+        "weight": 57.0,
+        "jockey": "石川裕紀",
+        "final_win_odds": 367.1,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "シェイクユアハート",
+        "frame": 1,
+        "number": 2,
+        "weight": 57.0,
+        "jockey": "古川吉洋",
+        "final_win_odds": 54.3,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "アスクカムオンモア",
+        "frame": 7,
+        "number": 14,
+        "weight": 57.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 14.3,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ダノンベルーガ",
+        "frame": 4,
+        "number": 7,
+        "weight": 57.0,
+        "jockey": "佐々木大",
+        "final_win_odds": 11.5,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "リフレーミング",
+        "frame": 8,
+        "number": 17,
+        "weight": 57.0,
+        "jockey": "石橋脩",
+        "final_win_odds": 258.1,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "グランドカリナン",
+        "frame": 2,
+        "number": 3,
+        "weight": 57.0,
+        "jockey": "大野拓弥",
+        "final_win_odds": 290.1,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "サスツルギ",
+        "frame": 4,
+        "number": 8,
+        "weight": 57.0,
+        "jockey": "野中悠太",
+        "final_win_odds": 429.9,
+        "finish": 16,
+        "finish_status": "16"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202504030411/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:16.775538+00:00"
+  },
+  {
+    "race_id": "202507040411",
+    "date": "2025-08-31",
+    "race_name": "第1回中京2歳S(GIII)",
+    "grade": "G3",
+    "horses": [
+      {
+        "name": "キャンディード",
+        "frame": 4,
+        "number": 4,
+        "weight": 55.0,
+        "jockey": "北村友一",
+        "final_win_odds": 13.2,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "スターアニス",
+        "frame": 5,
+        "number": 7,
+        "weight": 55.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 1.7,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "マイケルバローズ",
+        "frame": 2,
+        "number": 2,
+        "weight": 55.0,
+        "jockey": "岩田望来",
+        "final_win_odds": 7.9,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "タマモイカロス",
+        "frame": 1,
+        "number": 1,
+        "weight": 55.0,
+        "jockey": "田口貫太",
+        "final_win_odds": 12.6,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "パープルガーネット",
+        "frame": 6,
+        "number": 8,
+        "weight": 55.0,
+        "jockey": "吉村誠之",
+        "final_win_odds": 7.1,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "シュテフィ",
+        "frame": 7,
+        "number": 10,
+        "weight": 55.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 65.8,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "コラルリーフ",
+        "frame": 5,
+        "number": 6,
+        "weight": 55.0,
+        "jockey": "西塚洸二",
+        "final_win_odds": 14.4,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "アイルトン",
+        "frame": 3,
+        "number": 3,
+        "weight": 55.0,
+        "jockey": "団野大成",
+        "final_win_odds": 9.9,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "フレンドモナコ",
+        "frame": 8,
+        "number": 12,
+        "weight": 55.0,
+        "jockey": "秋山稔樹",
+        "final_win_odds": 137.1,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "ナムラドロン",
+        "frame": 7,
+        "number": 11,
+        "weight": 55.0,
+        "jockey": "菱田裕二",
+        "final_win_odds": 163.1,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "エンヴィーミー",
+        "frame": 4,
+        "number": 5,
+        "weight": 55.0,
+        "jockey": "松若風馬",
+        "final_win_odds": 36.8,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "ジュジュドール",
+        "frame": 8,
+        "number": 13,
+        "weight": 55.0,
+        "jockey": "高杉吏麒",
+        "final_win_odds": 46.3,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "セイウンアインス",
+        "frame": 6,
+        "number": 9,
+        "weight": 55.0,
+        "jockey": "今村聖奈",
+        "final_win_odds": 98.5,
+        "finish": 13,
+        "finish_status": "13"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202507040411/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:14.892857+00:00"
+  },
+  {
+    "race_id": "202506040911",
+    "date": "2025-09-28",
+    "race_name": "第59回スプリンターズS(GI)",
+    "grade": "G1",
+    "horses": [
+      {
+        "name": "ウインカーネリアン",
+        "frame": 8,
+        "number": 16,
+        "weight": 58.0,
+        "jockey": "三浦皇成",
+        "final_win_odds": 50.0,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "ジューンブレア",
+        "frame": 7,
+        "number": 13,
+        "weight": 56.0,
+        "jockey": "武豊",
+        "final_win_odds": 20.2,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ナムラクレア",
+        "frame": 3,
+        "number": 6,
+        "weight": 56.0,
+        "jockey": "ルメール",
+        "final_win_odds": 5.7,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "サトノレーヴ",
+        "frame": 4,
+        "number": 7,
+        "weight": 58.0,
+        "jockey": "モレイラ",
+        "final_win_odds": 2.2,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "ヨシノイースター",
+        "frame": 1,
+        "number": 2,
+        "weight": 58.0,
+        "jockey": "内田博幸",
+        "final_win_odds": 82.0,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ダノンマッキンリー",
+        "frame": 2,
+        "number": 3,
+        "weight": 58.0,
+        "jockey": "横山典弘",
+        "final_win_odds": 81.5,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ママコチャ",
+        "frame": 2,
+        "number": 4,
+        "weight": 56.0,
+        "jockey": "岩田望来",
+        "final_win_odds": 8.0,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ピューロマジック",
+        "frame": 1,
+        "number": 1,
+        "weight": 56.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 10.5,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "カンチェンジュンガ",
+        "frame": 3,
+        "number": 5,
+        "weight": 58.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 28.3,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "トウシンマカオ",
+        "frame": 6,
+        "number": 11,
+        "weight": 58.0,
+        "jockey": "横山武史",
+        "final_win_odds": 12.4,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "ラッキースワイネス",
+        "frame": 5,
+        "number": 10,
+        "weight": 58.0,
+        "jockey": "リョン",
+        "final_win_odds": 36.6,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "ルガル",
+        "frame": 8,
+        "number": 15,
+        "weight": 58.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 8.2,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ペアポルックス",
+        "frame": 4,
+        "number": 8,
+        "weight": 58.0,
+        "jockey": "松若風馬",
+        "final_win_odds": 52.9,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "ドロップオブライト",
+        "frame": 5,
+        "number": 9,
+        "weight": 56.0,
+        "jockey": "丹内祐次",
+        "final_win_odds": 178.5,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "ヤマニンアルリフラ",
+        "frame": 6,
+        "number": 12,
+        "weight": 58.0,
+        "jockey": "団野大成",
+        "final_win_odds": 140.0,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "カピリナ",
+        "frame": 7,
+        "number": 14,
+        "weight": 56.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 36.4,
+        "finish": 16,
+        "finish_status": "16"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202506040911/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:20.991675+00:00"
+  },
+  {
+    "race_id": "202508030911",
+    "date": "2025-10-26",
+    "race_name": "第86回菊花賞(GI)",
+    "grade": "G1",
+    "horses": [
+      {
+        "name": "エネルジコ",
+        "frame": 5,
+        "number": 9,
+        "weight": 57.0,
+        "jockey": "ルメール",
+        "final_win_odds": 3.8,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "エリキング",
+        "frame": 7,
+        "number": 15,
+        "weight": 57.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 4.3,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "エキサイトバイオ",
+        "frame": 7,
+        "number": 14,
+        "weight": 57.0,
+        "jockey": "荻野極",
+        "final_win_odds": 82.6,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "ゲルチュタール",
+        "frame": 6,
+        "number": 12,
+        "weight": 57.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 9.2,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "レッドバンデ",
+        "frame": 8,
+        "number": 18,
+        "weight": 57.0,
+        "jockey": "佐々木大",
+        "final_win_odds": 17.4,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ミラージュナイト",
+        "frame": 3,
+        "number": 6,
+        "weight": 57.0,
+        "jockey": "藤岡佑介",
+        "final_win_odds": 15.2,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "コーチェラバレー",
+        "frame": 1,
+        "number": 1,
+        "weight": 57.0,
+        "jockey": "西村淳也",
+        "final_win_odds": 107.0,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "ジョバンニ",
+        "frame": 3,
+        "number": 5,
+        "weight": 57.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 11.9,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "レクスノヴァス",
+        "frame": 4,
+        "number": 8,
+        "weight": 57.0,
+        "jockey": "横山和生",
+        "final_win_odds": 20.4,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "アロンディ",
+        "frame": 7,
+        "number": 13,
+        "weight": 57.0,
+        "jockey": "団野大成",
+        "final_win_odds": 214.4,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "アマキヒ",
+        "frame": 1,
+        "number": 2,
+        "weight": 57.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 45.9,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "ライトトラック",
+        "frame": 2,
+        "number": 3,
+        "weight": 57.0,
+        "jockey": "和田竜二",
+        "final_win_odds": 41.9,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "マイユニバース",
+        "frame": 6,
+        "number": 11,
+        "weight": 57.0,
+        "jockey": "武豊",
+        "final_win_odds": 9.1,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "ショウヘイ",
+        "frame": 4,
+        "number": 7,
+        "weight": 57.0,
+        "jockey": "岩田望来",
+        "final_win_odds": 7.9,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "レイヤードレッド",
+        "frame": 8,
+        "number": 17,
+        "weight": 57.0,
+        "jockey": "嶋田純次",
+        "final_win_odds": 265.1,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ヤマニンブークリエ",
+        "frame": 2,
+        "number": 4,
+        "weight": 57.0,
+        "jockey": "横山典弘",
+        "final_win_odds": 14.1,
+        "finish": 16,
+        "finish_status": "16"
+      },
+      {
+        "name": "ラーシャローム",
+        "frame": 8,
+        "number": 16,
+        "weight": 57.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 179.1,
+        "finish": 17,
+        "finish_status": "17"
+      },
+      {
+        "name": "ジーティーアダマン",
+        "frame": 5,
+        "number": 10,
+        "weight": 57.0,
+        "jockey": "北村友一",
+        "final_win_odds": 85.2,
+        "finish": 18,
+        "finish_status": "18"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202508030911/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:25.659270+00:00"
+  },
+  {
+    "race_id": "202505050812",
+    "date": "2025-11-30",
+    "race_name": "第45回ジャパンC(GI)",
+    "grade": "G1",
+    "horses": [
+      {
+        "name": "カランダガン",
+        "frame": 4,
+        "number": 8,
+        "weight": 58.0,
+        "jockey": "バルザロ",
+        "final_win_odds": 6.2,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "マスカレードボール",
+        "frame": 7,
+        "number": 15,
+        "weight": 56.0,
+        "jockey": "ルメール",
+        "final_win_odds": 2.5,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ダノンデサイル",
+        "frame": 7,
+        "number": 14,
+        "weight": 58.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 5.0,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "クロワデュノール",
+        "frame": 1,
+        "number": 2,
+        "weight": 56.0,
+        "jockey": "北村友一",
+        "final_win_odds": 4.6,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "ジャスティンパレス",
+        "frame": 1,
+        "number": 1,
+        "weight": 58.0,
+        "jockey": "Ｃ．デム",
+        "final_win_odds": 12.2,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ブレイディヴェーグ",
+        "frame": 7,
+        "number": 13,
+        "weight": 56.0,
+        "jockey": "マーカン",
+        "final_win_odds": 41.5,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "タスティエーラ",
+        "frame": 8,
+        "number": 18,
+        "weight": 58.0,
+        "jockey": "レーン",
+        "final_win_odds": 17.4,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "シンエンペラー",
+        "frame": 8,
+        "number": 16,
+        "weight": 58.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 28.9,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "コスモキュランダ",
+        "frame": 2,
+        "number": 3,
+        "weight": 58.0,
+        "jockey": "丹内祐次",
+        "final_win_odds": 349.3,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "シュトルーヴェ",
+        "frame": 5,
+        "number": 10,
+        "weight": 58.0,
+        "jockey": "菅原明良",
+        "final_win_odds": 442.0,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "ディープモンスター",
+        "frame": 2,
+        "number": 4,
+        "weight": 58.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 72.4,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "セイウンハーデス",
+        "frame": 5,
+        "number": 9,
+        "weight": 58.0,
+        "jockey": "津村明秀",
+        "final_win_odds": 162.1,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ダノンベルーガ",
+        "frame": 4,
+        "number": 7,
+        "weight": 58.0,
+        "jockey": "佐々木大",
+        "final_win_odds": 274.2,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "ヨーホーレイク",
+        "frame": 6,
+        "number": 12,
+        "weight": 58.0,
+        "jockey": "岩田望来",
+        "final_win_odds": 159.8,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "サンライズアース",
+        "frame": 3,
+        "number": 5,
+        "weight": 58.0,
+        "jockey": "池添謙一",
+        "final_win_odds": 33.4,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ホウオウビスケッツ",
+        "frame": 3,
+        "number": 6,
+        "weight": 58.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 166.8,
+        "finish": 16,
+        "finish_status": "16"
+      },
+      {
+        "name": "アドマイヤテラ",
+        "frame": 6,
+        "number": 11,
+        "weight": 58.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 46.1,
+        "finish": null,
+        "finish_status": "中"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202505050812/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:32.489449+00:00"
+  },
+  {
+    "race_id": "202508040812",
+    "date": "2025-11-30",
+    "race_name": "第70回京阪杯(GIII)",
+    "grade": "G3",
+    "horses": [
+      {
+        "name": "エーティーマクフィ",
+        "frame": 5,
+        "number": 10,
+        "weight": 57.0,
+        "jockey": "富田暁",
+        "final_win_odds": 11.7,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "ルガル",
+        "frame": 1,
+        "number": 1,
+        "weight": 59.0,
+        "jockey": "西村淳也",
+        "final_win_odds": 4.3,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ヨシノイースター",
+        "frame": 2,
+        "number": 4,
+        "weight": 57.0,
+        "jockey": "内田博幸",
+        "final_win_odds": 8.2,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "レイピア",
+        "frame": 3,
+        "number": 6,
+        "weight": 56.0,
+        "jockey": "鮫島克駿",
+        "final_win_odds": 11.4,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "エイシンフェンサー",
+        "frame": 6,
+        "number": 11,
+        "weight": 56.0,
+        "jockey": "川又賢治",
+        "final_win_odds": 7.5,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "アブキールベイ",
+        "frame": 1,
+        "number": 2,
+        "weight": 55.0,
+        "jockey": "吉村誠之",
+        "final_win_odds": 25.0,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ヤマニンアルリフラ",
+        "frame": 8,
+        "number": 16,
+        "weight": 58.0,
+        "jockey": "団野大成",
+        "final_win_odds": 25.4,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "ジャスティンスカイ",
+        "frame": 3,
+        "number": 5,
+        "weight": 57.0,
+        "jockey": "荻野極",
+        "final_win_odds": 21.2,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "モズメイメイ",
+        "frame": 7,
+        "number": 13,
+        "weight": 55.0,
+        "jockey": "国分恭介",
+        "final_win_odds": 130.5,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "メイショウソラフネ",
+        "frame": 4,
+        "number": 8,
+        "weight": 57.0,
+        "jockey": "高杉吏麒",
+        "final_win_odds": 10.4,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "クラスペディア",
+        "frame": 7,
+        "number": 14,
+        "weight": 56.0,
+        "jockey": "小崎綾也",
+        "final_win_odds": 63.0,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "ペアポルックス",
+        "frame": 8,
+        "number": 18,
+        "weight": 57.0,
+        "jockey": "松若風馬",
+        "final_win_odds": 15.8,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ナムラクララ",
+        "frame": 6,
+        "number": 12,
+        "weight": 54.0,
+        "jockey": "武豊",
+        "final_win_odds": 5.1,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "オタルエバー",
+        "frame": 7,
+        "number": 15,
+        "weight": 57.0,
+        "jockey": "荻野琢真",
+        "final_win_odds": 216.5,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "ショウナンザナドゥ",
+        "frame": 2,
+        "number": 3,
+        "weight": 55.0,
+        "jockey": "菱田裕二",
+        "final_win_odds": 61.9,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "カルチャーデイ",
+        "frame": 5,
+        "number": 9,
+        "weight": 55.0,
+        "jockey": "横山典弘",
+        "final_win_odds": 23.3,
+        "finish": 16,
+        "finish_status": "16"
+      },
+      {
+        "name": "テイエムスパーダ",
+        "frame": 8,
+        "number": 17,
+        "weight": 56.0,
+        "jockey": "斎藤新",
+        "final_win_odds": 57.3,
+        "finish": 17,
+        "finish_status": "17"
+      },
+      {
+        "name": "ジャスパークローネ",
+        "frame": 4,
+        "number": 7,
+        "weight": 57.0,
+        "jockey": "丸山元気",
+        "final_win_odds": 141.4,
+        "finish": null,
+        "finish_status": "中"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202508040812/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:30.598661+00:00"
+  },
+  {
+    "race_id": "202506050811",
+    "date": "2025-12-28",
+    "race_name": "第70回有馬記念(GI)",
+    "grade": "G1",
+    "horses": [
+      {
+        "name": "ミュージアムマイル",
+        "frame": 2,
+        "number": 4,
+        "weight": 56.0,
+        "jockey": "Ｃ．デム",
+        "final_win_odds": 3.8,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "コスモキュランダ",
+        "frame": 5,
+        "number": 10,
+        "weight": 58.0,
+        "jockey": "横山武史",
+        "final_win_odds": 111.5,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ダノンデサイル",
+        "frame": 5,
+        "number": 9,
+        "weight": 58.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 3.8,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "レガレイラ",
+        "frame": 3,
+        "number": 5,
+        "weight": 56.0,
+        "jockey": "ルメール",
+        "final_win_odds": 3.3,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "サンライズジパング",
+        "frame": 4,
+        "number": 7,
+        "weight": 58.0,
+        "jockey": "鮫島克駿",
+        "final_win_odds": 122.5,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "タスティエーラ",
+        "frame": 8,
+        "number": 16,
+        "weight": 58.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 35.4,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ジャスティンパレス",
+        "frame": 2,
+        "number": 3,
+        "weight": 58.0,
+        "jockey": "団野大成",
+        "final_win_odds": 12.7,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "エキサイトバイオ",
+        "frame": 1,
+        "number": 1,
+        "weight": 56.0,
+        "jockey": "荻野極",
+        "final_win_odds": 29.7,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "マイネルエンペラー",
+        "frame": 6,
+        "number": 12,
+        "weight": 58.0,
+        "jockey": "丹内祐次",
+        "final_win_odds": 111.5,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "シュヴァリエローズ",
+        "frame": 4,
+        "number": 8,
+        "weight": 58.0,
+        "jockey": "北村友一",
+        "final_win_odds": 154.1,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "アドマイヤテラ",
+        "frame": 7,
+        "number": 13,
+        "weight": 58.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 50.3,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "エルトンバローズ",
+        "frame": 8,
+        "number": 15,
+        "weight": 58.0,
+        "jockey": "西村淳也",
+        "final_win_odds": 180.3,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "メイショウタバル",
+        "frame": 3,
+        "number": 6,
+        "weight": 58.0,
+        "jockey": "武豊",
+        "final_win_odds": 5.8,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "シンエンペラー",
+        "frame": 1,
+        "number": 2,
+        "weight": 58.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 26.6,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "アラタ",
+        "frame": 7,
+        "number": 14,
+        "weight": 58.0,
+        "jockey": "大野拓弥",
+        "final_win_odds": 174.2,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ミステリーウェイ",
+        "frame": 6,
+        "number": 11,
+        "weight": 58.0,
+        "jockey": "松本大輝",
+        "final_win_odds": 53.5,
+        "finish": 16,
+        "finish_status": "16"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202506050811/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2026-12-04T10:16:36.788020+00:00"
+  }
+]

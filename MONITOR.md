@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-04T10:25:54.046106+00:00
+更新 UTC: 2026-12-04T10:27:59.350151+00:00
 
 終了済みレースの統計研究。未計測はゼロと区別する。
 
@@ -14,7 +14,7 @@
 | 評価件数 | 16 |
 | 平均 LogLoss | 2.749509 (n=16) |
 | 平均 Brier Score | 0.935195 (n=16) |
-| 台帳イベント | 13 |
+| 台帳イベント | 14 |
 
 ## 特徴量重み
 
@@ -34,6 +34,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-04T10:27:59.273807+00:00 | 47316077701-1.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T10:25:53.957338+00:00 | 47314186317-2.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T10:16:36.921819+00:00 | 47314186317-1.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T10:11:15.144733+00:00 | 47313386818-1.json | Official data adapter and publication evidence not validated |
@@ -53,5 +54,4 @@
 | 2026-12-04T09:58:48.812938+00:00 | 202608050812 | Incomplete result row |
 | 2026-12-04T09:58:43.825894+00:00 | 202608050812 | Incomplete result row |
 | 2026-12-04T09:58:39.587171+00:00 | 202608050812 | Incomplete result row |
-| 2026-12-04T09:58:35.889694+00:00 | 202608050812 | Incomplete result row |
 
