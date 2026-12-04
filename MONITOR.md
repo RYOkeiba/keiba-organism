@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-04T11:37:19.296514+00:00
+更新 UTC: 2026-12-04T11:39:52.769143+00:00
 
 終了済みレースの統計研究。未計測はゼロと区別する。
 
@@ -9,12 +9,12 @@
 | 指標 | 値 |
 | --- | --- |
 | 世代 | 1 |
-| レース件数 | 109 |
-| 予測件数 | 109 |
-| 評価件数 | 109 |
-| 平均 LogLoss | 2.734240 (n=109) |
-| 平均 Brier Score | 0.934256 (n=109) |
-| 台帳イベント | 19 |
+| レース件数 | 102 |
+| 予測件数 | 127 |
+| 評価件数 | 127 |
+| 平均 LogLoss | 2.728153 (n=127) |
+| 平均 Brier Score | 0.933828 (n=127) |
+| 台帳イベント | 20 |
 
 ## 特徴量重み
 
@@ -34,6 +34,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-04T11:39:52.679604+00:00 | 47326724814-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T10:57:03.282738+00:00 | 47318092301-1.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T10:34:36.816829+00:00 | 47316721139-1.json | Official data adapter and publication evidence not validated |
 | 2026-12-04T10:27:59.273807+00:00 | 47316077701-1.json | Official data adapter and publication evidence not validated |
@@ -53,5 +54,4 @@
 | 2026-12-04T09:59:03.282523+00:00 | 202608050812 | Incomplete result row |
 | 2026-12-04T09:58:58.238484+00:00 | 202608050812 | Incomplete result row |
 | 2026-12-04T09:58:53.795941+00:00 | 202608050812 | Incomplete result row |
-| 2026-12-04T09:58:48.812938+00:00 | 202608050812 | Incomplete result row |
 

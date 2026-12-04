@@ -1,21 +1,21 @@
 {
-  "last_heartbeat": "2026-12-04T11:37:19.191944+00:00",
-  "recorded_runs": 19,
+  "last_heartbeat": "2026-12-04T11:39:52.679604+00:00",
+  "recorded_runs": 20,
   "complete": false,
-  "race_cycle_operational": true,
+  "race_cycle_operational": false,
   "generation": 1,
-  "blocker": "",
+  "blocker": "Historical archive and evaluation coverage incomplete",
   "archive_batch": {
     "scope": [
       2022,
       2025,
       null
     ],
-    "index": 4,
-    "page": 10,
+    "index": 7,
+    "page": 1,
     "requests": 60,
-    "added": 25,
-    "utc": "2026-12-04T11:37:18.954882+00:00"
+    "added": 18,
+    "utc": "2026-12-04T11:39:52.469015+00:00"
   },
   "provenance_warning": "Historical archive is not independently verified; no certified pre-race snapshots"
 }
