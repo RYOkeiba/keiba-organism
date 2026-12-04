@@ -1,8 +1,9 @@
 {
-  "last_heartbeat": "2026-12-04T10:57:03.282738+00:00",
-  "recorded_runs": 16,
+  "last_heartbeat": "2026-12-04T11:05:01.813565+00:00",
+  "recorded_runs": 17,
   "complete": false,
-  "race_cycle_operational": false,
-  "generation": null,
-  "blocker": "Official data adapter and publication evidence not validated"
+  "race_cycle_operational": true,
+  "generation": 1,
+  "blocker": "",
+  "provenance_warning": "Historical archive is not independently verified; no certified pre-race snapshots"
 }
