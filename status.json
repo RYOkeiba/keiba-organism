@@ -1,9 +1,9 @@
 {
-  "last_heartbeat": "2026-12-04T11:58:13.327002+00:00",
-  "recorded_runs": 24,
+  "last_heartbeat": "2026-12-04T12:03:27.063033+00:00",
+  "recorded_runs": 25,
   "complete": false,
   "race_cycle_operational": false,
-  "generation": 1,
+  "generation": 2,
   "blocker": "Historical archive and evaluation coverage incomplete",
   "archive_batch": {
     "scope": [
@@ -11,11 +11,11 @@
       2025,
       null
     ],
-    "index": 16,
-    "page": 3,
+    "index": 18,
+    "page": 14,
     "requests": 60,
-    "added": 26,
-    "utc": "2026-12-04T11:58:13.080532+00:00"
+    "added": 18,
+    "utc": "2026-12-04T12:03:26.832682+00:00"
   },
   "provenance_warning": "Historical archive is not independently verified; no certified pre-race snapshots"
 }

@@ -8,14 +8,14 @@
   "real_money": false,
   "source_status": "unverified",
   "promotion_enabled": true,
-  "generation": 1,
+  "generation": 2,
   "benchmark_mode": "completed_races_only",
   "weights": {
     "frame": 0,
     "number": 0,
-    "weight": 0
+    "weight": 0.05
   },
-  "effective_after_date": null,
+  "effective_after_date": "2025-04-27",
   "excluded_features": [
     "finish",
     "finish_status",
