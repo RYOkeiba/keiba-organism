@@ -64,7 +64,25 @@ def main():
     cutoff=max([policy.get("effective_after_date") or "0000-00-00"]+
                [g["validation_end"] for g in gates])
     lookup={p["race_id"]:p for p in predictions}
-    rows=sorted((e for e in evaluations if e["date"]>cutoff and e["generation"]==policy["generation"]),
+    eligible = []
+    seen_eligible = set()
+    for e in evaluations:
+        rid = e["race_id"]
+        race = races.get(rid)
+        p = lookup.get(rid)
+        if race is None or p is None or rid in seen_eligible:
+            continue
+        if e["date"] != race["date"] or p["date"] != race["date"]:
+            continue
+        if e["prediction_sha256"] != p["sha256"] or e["generation"] != p["generation"]:
+            continue
+        if p.get("kind") != "retrospective_benchmark" or digest(p["features"]) != p["input_sha256"]:
+            continue
+        if set(e["winners"]) != {h["number"] for h in race["horses"] if h.get("finish")==1}:
+            continue
+        eligible.append(e)
+        seen_eligible.add(rid)
+    rows=sorted((e for e in eligible if e["date"]>cutoff and e["generation"]==policy["generation"]),
                 key=lambda e:(e["date"],e["race_id"]))
     minimum=max(101,int(policy["minimum_shadow_races"]))
     if len(rows)<2*minimum:
