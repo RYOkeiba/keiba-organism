@@ -19,6 +19,13 @@ FAILED = Path("ledger/scraper-failed.json")
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "HistoricalSportsStatisticsResearch/1.0"
 TODAY = dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
+CURSOR = Path("ledger/scraper-cursor.json")
+DEADLINE = float("inf")
+REQUESTS = 0
+MAX_REQUESTS = 60
+
+class BatchLimit(Exception):
+    pass
 
 def error(url, exc):
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -29,10 +36,14 @@ def error(url, exc):
     logging.error("%s: %s", url, exc)
 
 def fetch(url, params=None):
+    global REQUESTS
     for attempt in range(2):
+        if REQUESTS >= MAX_REQUESTS or time.monotonic() + 16 >= DEADLINE:
+            raise BatchLimit("Request or time budget reached")
+        REQUESTS += 1
         time.sleep(1.5)
         try:
-            r = SESSION.get(url, params=params, timeout=30)
+            r = SESSION.get(url, params=params, timeout=(4, 10))
             if r.status_code in (401, 403):
                 raise PermissionError("Source denied access")
             r.raise_for_status()
@@ -51,10 +62,10 @@ def grade_of(name):
     m = re.search(r"\(G(III|II|I|[123])\)", norm(name), re.I)
     return None if not m else "G" + {"I":"1","II":"2","III":"3"}.get(m[1].upper(),m[1])
 
-def discover(year, month):
+def discover(year, month, start_page=1):
     seen = set()
     yielded = set()
-    for page in range(1, 101):
+    for page in range(start_page, 101):
         params = [("pid","race_list"),("yf",year),("mf",month),
                   ("yt",year),("mt",month),("sort","date"),
                   ("list",100),("page",page)]
@@ -82,10 +93,11 @@ def discover(year, month):
                 grade = grade_of(a.get_text()) or grade_of(a.parent.get_text()) or grade_of(row.get_text())
                 if grade and date < TODAY and date.year == year and date.month == month and m[1] not in yielded:
                     yielded.add(m[1])
-                    yield m[1], date, grade
+                    yield m[1], date, grade, page
         if not ids or ids <= seen :
             break
         seen.update(ids)
+        yield None, None, None, page + 1
 
 def parse(rid, date, grade):
     if date >= TODAY or grade not in ("G1", "G2", "G3") or not re.fullmatch(r"\d{12}", rid) or not 1 <= int(rid[4:6]) <= 10:
@@ -147,11 +159,16 @@ def parse(rid, date, grade):
             "retrieved_at":dt.datetime.now(dt.timezone.utc).isoformat()}
 
 def main():
+    global DEADLINE, MAX_REQUESTS
     parser = argparse.ArgumentParser()
     parser.add_argument("--year", type=int, default=None)
     parser.add_argument("--start-year", type=int, default=max(1986, TODAY.year-4))
     parser.add_argument("--month", type=int, choices=range(1,13))
+    parser.add_argument("--max-seconds", type=int, default=240)
+    parser.add_argument("--max-requests", type=int, default=60)
     args = parser.parse_args()
+    DEADLINE = time.monotonic() + max(30, min(args.max_seconds, 600))
+    MAX_REQUESTS = max(2, min(args.max_requests, 120))
     first = args.year if args.year is not None else args.start_year
     last = args.year if args.year is not None else TODAY.year-1
     if not 1986 <= first <= last <= TODAY.year:
@@ -174,30 +191,59 @@ def main():
         tmp = FAILED.with_suffix(".tmp")
         tmp.write_text(json.dumps(failed, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(FAILED)
-    for year, month in ((year, month) for year in range(first,last+1) for month in ([args.month] if args.month else range(1,13))):
-        if dt.date(year,month,1) >= TODAY:
-            continue
-        try:
-            for rid,date,grade in discover(year,month):
-                if rid in races or rid in attempted or rid in failed:
-                    continue
-                attempted.add(rid)
-                try:
-                    races[rid] = parse(rid,date,grade)
-                except PermissionError:
-                    raise
-                except (requests.RequestException, ValueError) as exc:
-                    remember_failure(rid,exc)
-        except PermissionError as exc:
-            error(BASE,exc)
-            break
-        except (requests.RequestException, ValueError) as exc:
-            error(f"{year}-{month:02}",exc)
-    DATA.parent.mkdir(parents=True,exist_ok=True)
-    tmp = DATA.with_suffix(".tmp")
-    tmp.write_text(json.dumps(sorted(races.values(),key=lambda r:(r["date"],r["race_id"])),
-                              ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    tmp.replace(DATA)
+    months = [(y,m) for y in range(first,last+1) for m in ([args.month] if args.month else range(1,13)) if dt.date(y,m,1)<TODAY]
+    scope = [first,last,args.month]
+    try:
+        cursor = json.loads(CURSOR.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cursor = {}
+    index = 0
+    page = 1
+    if isinstance(cursor,dict) and cursor.get("scope")==scope and months:
+        index = int(cursor.get("index",0)) % len(months)
+        page = max(1,min(100,int(cursor.get("page",1))))
+    initial = len(races)
+    def persist():
+        DATA.parent.mkdir(parents=True,exist_ok=True)
+        tmp = DATA.with_suffix(".tmp")
+        tmp.write_text(json.dumps(sorted(races.values(),key=lambda r:(r["date"],r["race_id"])),ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        tmp.replace(DATA)
+        CURSOR.parent.mkdir(parents=True,exist_ok=True)
+        temp = CURSOR.with_suffix(".tmp")
+        temp.write_text(json.dumps({"scope":scope,"index":index,"page":page,"requests":REQUESTS,"added":len(races)-initial,"utc":dt.datetime.now(dt.timezone.utc).isoformat()},indent=2)+"\n",encoding="utf-8")
+        temp.replace(CURSOR)
+    try:
+        for _ in range(len(months)):
+            year,month = months[index]
+            try:
+                for rid,date,grade,next_page in discover(year,month,page):
+                    page = min(next_page,100)
+                    if rid is None:
+                        persist()
+                        continue
+                    if rid in races or rid in attempted or rid in failed:
+                        continue
+                    attempted.add(rid)
+                    try:
+                        races[rid] = parse(rid,date,grade)
+                        persist()
+                    except PermissionError:
+                        raise
+                    except (requests.RequestException, ValueError) as exc:
+                        remember_failure(rid,exc)
+            except PermissionError as exc:
+                error(BASE,exc)
+                break
+            except (requests.RequestException, ValueError) as exc:
+                error(f"{year}-{month:02}",exc)
+            index = (index+1)%len(months)
+            page = 1
+            persist()
+    except BatchLimit as exc:
+        logging.info("%s; continuing from month index %s page %s next run",exc,index,page)
+    finally:
+        persist()
+    print(json.dumps({"event":"archive_batch","requests":REQUESTS,"added":len(races)-initial,"total":len(races),"next_month_index":index,"next_page":page}))
     if not races:
         error("archive", "No completed graded races collected; empty archive saved")
         return
