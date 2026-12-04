@@ -1,8 +1,57 @@
-# Research monitor
+# 独立研究モニター
 
-- last_heartbeat: 2026-12-04T10:10:29.361893+00:00
-- recorded_runs: 10
-- complete: False
-- race_cycle_operational: False
-- generation: None
-- blocker: Official data adapter and publication evidence not validated
+更新 UTC: 2026-12-04T10:11:15.228446+00:00
+
+終了済みレースの統計研究。未計測はゼロと区別する。
+
+## 観測指標
+
+| 指標 | 値 |
+| --- | --- |
+| 世代 | 1 |
+| レース件数 | 0 |
+| 予測件数 | 0 |
+| 評価件数 | 0 |
+| 平均 LogLoss | 未計測 |
+| 平均 Brier Score | 未計測 |
+| 台帳イベント | 11 |
+
+## 特徴量重み
+
+| 特徴量 | 重み |
+| --- | --- |
+| frame | 0 |
+| number | 0 |
+| weight | 0 |
+
+## 世代判定履歴
+
+| 世代 | 旧 LogLoss | 候補 LogLoss | 判定 |
+| --- | --- | --- | --- |
+| 記録なし |  |  |  |
+
+## 直近の障害記録
+
+| UTC | 記録元 | 内容 |
+| --- | --- | --- |
+| 2026-12-04T10:11:15.144733+00:00 | 47313386818-1.json | Official data adapter and publication evidence not validated |
+| 2026-12-04T10:11:14.983019+00:00 | archive | No completed graded races collected; empty archive saved |
+| 2026-12-04T10:10:29.361893+00:00 | 47313291352-1.json | Official data adapter and publication evidence not validated |
+| 2026-12-04T10:10:29.194951+00:00 | archive | No completed graded races collected; empty archive saved |
+| 2026-12-04T10:06:22.784475+00:00 | 47312650154-1.json | Official data adapter and publication evidence not validated |
+| 2026-12-04T10:06:22.618876+00:00 | archive | No completed graded races collected; empty archive saved |
+| 2026-12-04T10:01:36.329588+00:00 | 47311803809-1.json | Official data adapter and publication evidence not validated |
+| 2026-12-04T10:01:36.249405+00:00 | archive | No completed graded races collected; empty archive saved |
+| 2026-12-04T10:00:57.267452+00:00 | 47311758038-1.json | Official data adapter and publication evidence not validated |
+| 2026-12-04T10:00:12.742139+00:00 | 47311677769-1.json | Official data adapter and publication evidence not validated |
+| 2026-12-04T09:59:03.357582+00:00 | 47311038741-2.json | Official data adapter and publication evidence not validated |
+| 2026-12-04T09:59:03.282523+00:00 | 202608050812 | Incomplete result row |
+| 2026-12-04T09:58:58.238484+00:00 | 202608050812 | Incomplete result row |
+| 2026-12-04T09:58:53.795941+00:00 | 202608050812 | Incomplete result row |
+| 2026-12-04T09:58:48.812938+00:00 | 202608050812 | Incomplete result row |
+| 2026-12-04T09:58:43.825894+00:00 | 202608050812 | Incomplete result row |
+| 2026-12-04T09:58:39.587171+00:00 | 202608050812 | Incomplete result row |
+| 2026-12-04T09:58:35.889694+00:00 | 202608050812 | Incomplete result row |
+| 2026-12-04T09:58:31.337609+00:00 | 202608050812 | Incomplete result row |
+| 2026-12-04T09:58:27.673103+00:00 | 202608050812 | Incomplete result row |
+
