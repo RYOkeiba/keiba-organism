@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Validate synthetic research primitives
+        run: python3 -m unittest -v research_test
       - name: Record heartbeat
         run: python3 organism.py
       - name: Render public dashboard
