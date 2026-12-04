@@ -68,18 +68,34 @@ def main():
                     issues.append({"utc":"","source":path.name,"error":"Invalid JSONL record"})
         except (OSError, UnicodeError) as exc:
             issues.append({"utc":"","source":path.name,"error":str(exc)})
-    ll,nll=mean(evaluations,"log_loss")
-    bs,nbs=mean(evaluations,"brier_score")
+    def ids(rows):
+        return {r["race_id"] for r in rows if isinstance(r.get("race_id"), str) and r["race_id"]}
+    race_ids, prediction_ids, evaluation_ids = map(ids, (races, predictions, evaluations))
+    common = race_ids & prediction_ids & evaluation_ids
+    discrepancies = [
+        ("取得のみ・予測なし", race_ids - prediction_ids),
+        ("取得なし・予測あり", prediction_ids - race_ids),
+        ("取得なし・評価あり", evaluation_ids - race_ids),
+        ("予測なし・評価あり", evaluation_ids - prediction_ids),
+        ("予測あり・評価なし", prediction_ids - evaluation_ids),
+    ]
+    integrity = (race_ids == prediction_ids == evaluation_ids and
+                 len(races) == len(race_ids) and len(predictions) == len(prediction_ids) and
+                 len(evaluations) == len(evaluation_ids))
+    aligned = [r for r in evaluations if r.get("race_id") in common]
+    ll,nll=mean(aligned,"log_loss")
+    bs,nbs=mean(aligned,"brier_score")
     stamp=dt.datetime.now(dt.timezone.utc).isoformat()
     cards=[("世代",policy.get("generation")),("レース件数",len(races)),
            ("予測件数",len(predictions)),("評価件数",len(evaluations)),
            ("平均 LogLoss",None if ll is None else f"{ll:.6f} (n={nll})"),
            ("平均 Brier Score",None if bs is None else f"{bs:.6f} (n={nbs})"),
-           ("台帳イベント",len(ledger))]
+           ("台帳イベント",len(ledger)),("共通ID件数",len(common)),("ID整合性","一致" if integrity else "不整合")]
     weights=policy.get("weights",{})
     weights=list(sorted(weights.items())) if isinstance(weights,dict) else []
     errors=sorted(issues,key=lambda r:str(r.get("utc") or ""),reverse=True)[:20]
     sections=[("観測指標",["指標","値"],cards),
+              ("ID整合性詳細",["項目","件数","ID"],[[label,len(values),", ".join(sorted(values))] for label,values in discrepancies]+[["取得の重複・無効ID",len(races)-len(race_ids),""],["予測の重複・無効ID",len(predictions)-len(prediction_ids),""],["評価の重複・無効ID",len(evaluations)-len(evaluation_ids),""]]),
               ("特徴量重み",["特徴量","重み"],weights),
               ("世代判定履歴",["世代","旧 LogLoss","候補 LogLoss","判定"],
                [[g.get(k) for k in ("generation","baseline_loss","candidate_loss","decision")] for g in generations[-20:][::-1]]),
