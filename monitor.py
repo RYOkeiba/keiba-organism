@@ -17,6 +17,7 @@ def read(path, default, issues):
             raise ValueError("Unexpected JSON type")
         return value
     except FileNotFoundError:
+        issues.append({"utc":"","source":str(path.relative_to(ROOT)),"error":"ファイル未作成"})
         return default
     except (OSError, ValueError) as exc:
         issues.append({"utc": "", "source": str(path.relative_to(ROOT)), "error": str(exc)})
@@ -65,7 +66,7 @@ def main():
                         issues.append({"utc":event.get("utc",""),"source":event.get("url",path.name),"error":event["error"]})
                 except ValueError:
                     issues.append({"utc":"","source":path.name,"error":"Invalid JSONL record"})
-        except OSError as exc:
+        except (OSError, UnicodeError) as exc:
             issues.append({"utc":"","source":path.name,"error":str(exc)})
     ll,nll=mean(evaluations,"log_loss")
     bs,nbs=mean(evaluations,"brier_score")
