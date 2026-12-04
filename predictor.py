@@ -65,7 +65,22 @@ def main():
     if generation > 1 and not cutoff:
         raise ValueError("Later generations require a training cutoff")
     today = dt.datetime.now(ZoneInfo("Asia/Tokyo")).date()
-    races = sorted(load(DATA), key=lambda r: (r["date"], r["race_id"]))
+    raw = load(DATA) if DATA.exists() else []
+    if not isinstance(raw, list):
+        print(canonical({"event":"invalid_archive","reason":"Expected list"}))
+        raw = []
+    races = []
+    for r in raw:
+        if not isinstance(r, dict) or not isinstance(r.get("race_id"), str) or not isinstance(r.get("date"), str) or not isinstance(r.get("horses"), list) or not all(isinstance(h, dict) for h in r["horses"]):
+            print(canonical({"event":"skip_invalid_race"}))
+            continue
+        try:
+            dt.date.fromisoformat(r["date"])
+        except ValueError:
+            print(canonical({"event":"skip_invalid_date","race_id":r["race_id"]}))
+            continue
+        races.append(r)
+    races.sort(key=lambda r: (r["date"], r["race_id"]))
     records = load(OUTPUT) if OUTPUT.exists() else []
     seen = set()
     for record in records:
@@ -73,15 +88,14 @@ def main():
         if digest(payload) != record.get("sha256") or record["race_id"] in seen:
             raise ValueError("Existing ledger integrity failure")
         seen.add(record["race_id"])
-    if not races:
-        raise ValueError("No archived races")
+    initial_count = len(records)
     errors = []
     for race in races:
         rid = race["race_id"]
         if rid in seen:
             continue
         date = dt.date.fromisoformat(race["date"])
-        if date >= today or race["grade"] not in ("G1","G2","G3"):
+        if date >= today or race.get("grade") not in ("G1","G2","G3"):
             continue
         if not (len(rid)==12 and rid.isdigit() and 1<=int(rid[4:6])<=10):
             continue
@@ -109,8 +123,7 @@ def main():
     save(OUTPUT, records)
     for e in errors:
         print(canonical(e))
-    if not records:
-        raise ValueError("No eligible historical predictions")
+    print(canonical({"event":"historical_replay_complete","processed":len(records)-initial_count,"archive_count":len(races),"skipped_invalid_features":len(errors)}))
 
 if __name__ == "__main__":
     main()
