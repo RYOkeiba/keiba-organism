@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "mode": "research",
+  "minimum_shadow_races": 101,
+  "metric": "multiclass_log_loss",
+  "minimum_improvement": 0.01,
+  "minimum_unattended_days": 14,
+  "real_money": false,
+  "source_status": "unverified",
+  "promotion_enabled": false
+}
