@@ -24,5 +24,25 @@
   "metrics": [
     "log_loss",
     "brier_score"
-  ]
+  ],
+  "promotion_gate": {
+    "minimum_training_races": 101,
+    "minimum_validation_races": 101,
+    "minimum_log_loss_improvement": 0.01,
+    "maximum_brier_increase": 0,
+    "maximum_temporal_leaks": 0,
+    "require_disjoint_dates": true
+  },
+  "rollback": {
+    "enabled": true,
+    "triggers": [
+      "validation_failed",
+      "metric_regression",
+      "json_error",
+      "hash_error"
+    ],
+    "snapshot_path": "ledger/verified-policy.json",
+    "audit_path": "ledger/rollback.jsonl",
+    "scope": "policy_only"
+  }
 }
