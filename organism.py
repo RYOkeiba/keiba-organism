@@ -15,21 +15,44 @@ def main():
     run = os.environ.get("GITHUB_RUN_ID", "local")
     attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "1")
     policy = json.loads(Path("policy.json").read_text())
+    def records(name):
+        try:
+            value = json.loads(Path(name).read_text(encoding="utf-8"))
+            return value if isinstance(value, list) else []
+        except (OSError, ValueError):
+            return []
+    races = records("data/races.json")
+    predictions = records("data/predictions.json")
+    evaluations = records("data/evaluations.json")
+    race_ids = {r.get("race_id") for r in races if isinstance(r, dict)}
+    pred_ids = {r.get("race_id") for r in predictions if isinstance(r, dict)}
+    eval_ids = {r.get("race_id") for r in evaluations if isinstance(r, dict)}
+    operational = bool(race_ids) and race_ids == pred_ids == eval_ids and None not in race_ids
+    blocker = "" if operational else "Historical archive and evaluation coverage incomplete"
     event = {"utc": now, "run": run, "attempt": attempt,
              "commit": os.environ.get("GITHUB_SHA"), "kind": "heartbeat",
-             "source_status": policy["source_status"], "predictions": 0,
-             "evaluations": 0, "generation": None,
-             "blocker": "Official data adapter and publication evidence not validated",
+             "source_status": "historical_archive_not_independently_verified", "predictions": len(predictions),
+             "evaluations": len(evaluations), "generation": policy.get("generation"),
+             "blocker": blocker,
+             "provenance_warning": "Historical archive is not independently verified; no certified pre-race snapshots",
              "policy_sha256": hashlib.sha256(canonical(policy).encode()).hexdigest()}
     path = root / (run + "-" + attempt + ".json")
     if path.exists():
         return
     with path.open("x", encoding="utf-8") as f:
         f.write(json.dumps(event, ensure_ascii=False, indent=2) + "\n")
-    events = [json.loads(p.read_text()) for p in root.glob("*.json")]
+    events = []
+    for p in root.glob("*.json"):
+        try:
+            item = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(item, dict) and item.get("kind") == "heartbeat":
+                events.append(item)
+        except (OSError, ValueError):
+            continue
     status = {"last_heartbeat": now, "recorded_runs": len(events),
-              "complete": False, "race_cycle_operational": False,
-              "generation": None, "blocker": event["blocker"]}
+              "complete": False, "race_cycle_operational": operational,
+              "generation": policy.get("generation"), "blocker": event["blocker"],
+              "provenance_warning": event["provenance_warning"]}
     Path("status.json").write_text(json.dumps(status, indent=2) + "\n")
     Path("MONITOR.md").write_text("# Research monitor\n\n"
         + "\n".join("- " + k + ": " + str(v) for k,v in status.items()) + "\n")
