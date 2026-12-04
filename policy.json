@@ -7,5 +7,22 @@
   "minimum_unattended_days": 14,
   "real_money": false,
   "source_status": "unverified",
-  "promotion_enabled": false
+  "promotion_enabled": true,
+  "generation": 1,
+  "benchmark_mode": "completed_races_only",
+  "weights": {
+    "frame": 0,
+    "number": 0,
+    "weight": 0
+  },
+  "effective_after_date": null,
+  "excluded_features": [
+    "finish",
+    "finish_status",
+    "final_win_odds"
+  ],
+  "metrics": [
+    "log_loss",
+    "brier_score"
+  ]
 }
