@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-04T23:35:54.536968+00:00
+更新 UTC: 2026-12-04T23:42:18.258088+00:00
 
 終了済みレースの統計研究。発走前の公開証跡は未確認。未計測はゼロと区別する。
 
@@ -9,24 +9,24 @@
 | 指標 | 値 |
 | --- | --- |
 | 世代 | 2 |
-| レース件数 | 482 |
-| 予測件数 | 507 |
-| 評価件数 | 507 |
-| 平均 LogLoss | 2.690326 (n=482) |
-| 平均 Brier Score | 0.929807 (n=482) |
-| 台帳イベント | 38 |
-| 共通ID件数 | 482 |
-| 検証済み整合ID | 482 |
-| 適格評価件数 | 482 |
+| レース件数 | 492 |
+| 予測件数 | 517 |
+| 評価件数 | 517 |
+| 平均 LogLoss | 2.691822 (n=492) |
+| 平均 Brier Score | 0.929960 (n=492) |
+| 台帳イベント | 39 |
+| 共通ID件数 | 492 |
+| 検証済み整合ID | 492 |
+| 適格評価件数 | 492 |
 | 孤立ID件数 | 25 |
 | 未予測レース | 0 |
 | ID整合性 | 不整合 |
-| 現世代適格評価件数 | 61 |
-| 現世代平均LogLoss | 2.666903 (n=61) |
-| 現世代平均Brier Score | 0.928883 (n=61) |
+| 現世代適格評価件数 | 71 |
+| 現世代平均LogLoss | 2.680570 (n=71) |
+| 現世代平均Brier Score | 0.930072 (n=71) |
 | 停滞状態 | insufficient_valid_evaluation_cycles |
 | 停滞判定対象サイクル | 0 |
-| 評価推移記録数 | 0 |
+| 評価推移記録数 | 1 |
 | 候補実験件数 | 0 |
 | ロールバック完了件数 | 0 |
 
@@ -88,6 +88,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-04T23:42:17.959005+00:00 | 47448535150-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T23:35:54.086449+00:00 | 47447474649-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T23:33:25.368421+00:00 | 47447379438-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T23:28:31.455290+00:00 | 47446511729-1.json | Historical archive and evaluation coverage incomplete |
@@ -107,5 +108,4 @@
 | 2026-12-04T11:55:57.383332+00:00 | 47329267128-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T11:48:38.969177+00:00 | 47327906065-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T11:46:20.798770+00:00 | 47327848073-1.json | Historical archive and evaluation coverage incomplete |
-| 2026-12-04T11:39:52.679604+00:00 | 47326724814-1.json | Historical archive and evaluation coverage incomplete |
 
