@@ -15,7 +15,7 @@ from integrity import (
 
 from research import (
     load_evaluation_history,
-    detect_stagnation,
+    current_stagnation,
     HISTORY_PATH,
     CANDIDATES_PATH,
 )
@@ -371,7 +371,7 @@ def read_rollback_events():
     return events
 
 
-def collect_status():
+def collect_status(*, include_research=True):
     """
     organism.py・dashboard.py・monitor.py
     共通の読み取り専用集計API。
@@ -442,28 +442,9 @@ def collect_status():
         "brier_score",
     )
 
-    candidates = strict_records(
-        ROOT / CANDIDATES_PATH,
-        optional=True,
-    )
-
-    history = load_evaluation_history(
-        ROOT / HISTORY_PATH
-    )
-
-    # organism.pyと停滞判定条件を統一。
-    current_history = [
-        entry for entry in history
-        if entry.get("generation") == generation
-        and entry.get(
-            "metric_comparison_valid",
-            True,
-        )
-    ]
-
-    stagnation = detect_stagnation(
-        current_history
-    )
+    candidates = strict_records(ROOT / CANDIDATES_PATH, optional=True) if include_research else []
+    history = load_evaluation_history(ROOT / HISTORY_PATH) if include_research else []
+    stagnation = current_stagnation(history, generation)
 
     rollback_events = read_rollback_events()
 

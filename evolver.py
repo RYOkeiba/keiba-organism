@@ -1,4 +1,6 @@
 """Evaluate completed-race replays and gate retrospective model generations."""
+import argparse
+import sys
 import datetime as dt
 import math
 import json
@@ -34,7 +36,7 @@ def checked(path):
 def append(rows, payload):
     rows.append(dict(payload,sha256=digest(payload)))
 
-def run():
+def run(*, evaluate_only=False):
     policy = load(POLICY)
     if policy.get("benchmark_mode")!="completed_races_only" or policy.get("real_money") is not False:
         raise ValueError("Historical benchmark only")
@@ -84,7 +86,7 @@ def run():
     if len(evaluations)!=initial or not EVAL.exists():
         save(EVAL,evaluations)
     report = inspect(archive,predictions,evaluations)
-    if not policy.get("promotion_enabled"):
+    if evaluate_only or not policy.get("promotion_enabled"):
         return
     # Each validation window is consumed once, even when a candidate fails.
     cutoff=max([policy.get("effective_after_date") or "0000-00-00"]+
@@ -169,14 +171,19 @@ def run():
         reason="metric_regression" if new>old or new_brier>old_brier else "validation_failed"
         rollback.restore(reason)
 
-def main():
+def main(argv=()):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--evaluate-only", action="store_true",
+                        help="Record evaluations without mutating formal generation settings.")
+    args = parser.parse_args(argv)
     try:
-        run()
+        run(evaluate_only=args.evaluate_only)
     except (OSError,ValueError,KeyError,TypeError,AttributeError,ArithmeticError) as exc:
         reason="json_error" if isinstance(exc,json.JSONDecodeError) else ("hash_error" if "integrity" in str(exc).lower() or "hash" in str(exc).lower() else "validation_failed")
         rollback.audit({"kind":"evaluation_error","reason":reason,"error":str(exc)})
-        rollback.restore(reason)
+        if not args.evaluate_only:
+            rollback.restore(reason)
         raise
 
 if __name__=="__main__":
-    main()
+    main(sys.argv[1:])

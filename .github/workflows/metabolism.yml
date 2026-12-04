@@ -2,16 +2,34 @@ name: Historical research metabolism
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '17,47 * * * *'
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: research-metabolism
+  group: ${{ github.event_name == 'pull_request' && format('research-metabolism-pr-{0}', github.event.pull_request.number) || 'research-metabolism' }}
   cancel-in-progress: false
 jobs:
+  test-pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+
   retrospective:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -23,32 +41,35 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Gate all updates on unit and integration tests
+        run: python -m unittest discover -s tests -v
       - name: Collect completed historical races
         id: scrape
         timeout-minutes: 6
         run: python scraper.py --max-seconds 240 --max-requests 60
       - name: Replay historical races
         run: python predictor.py
-      - name: Evaluate chronological benchmark
-        run: python evolver.py
-      - name: Record heartbeat
-        if: always()
+      - name: Evaluate chronological benchmark without formal promotion or rollback
+        run: python evolver.py --evaluate-only
+      - name: Record heartbeat and shadow research
         run: python organism.py
-      - name: Render public dashboard
-        if: always()
-        run: python dashboard.py
       - name: Render independent research monitor
-        if: always()
         run: python monitor.py
+      - name: Render public dashboard
+        run: python dashboard.py
       - name: Persist research audit records
-        if: always()
         run: |
+          python verify_ledgers.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in ledger status.json MONITOR.md DASHBOARD.md docs/index.html docs/monitor.html policy.json data/races.json data/predictions.json data/evaluations.json data/generations.json; do
+          for p in ledger status.json MONITOR.md DASHBOARD.md docs/index.html docs/monitor.html data/races.json data/predictions.json data/evaluations.json data/research_candidates.json ledger/evaluation_history.jsonl ledger/rollback.jsonl ledger/incidents.jsonl; do
             if test -e "$p"; then git add -- "$p"; fi
           done
+          if [ -n "$(git diff --cached --name-only --diff-filter=D)" ]; then
+            echo 'Refusing to publish a deletion'
+            exit 1
+          fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record retrospective research cycle"
-          git pull --rebase --autostash origin main
+          # If main moved, fail closed; the next scheduled run retries from main.
           git push origin HEAD:main

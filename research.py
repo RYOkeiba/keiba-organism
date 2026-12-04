@@ -102,15 +102,18 @@ def _atomic_write_json(
     payload: Any,
 ) -> None:
     """同一ディレクトリ内の一時ファイルからアトミック置換する。"""
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-
     serialized = json.dumps(
-        payload,
-        ensure_ascii=False,
-        indent=2,
-        allow_nan=False,
+        payload, ensure_ascii=False, indent=2, allow_nan=False,
     ) + "\n"
+    atomic_write_text(target_path, serialized)
 
+
+def atomic_write_text(target_path: Path, text: str) -> None:
+    _atomic_write_bytes(target_path, text.encode("utf-8"))
+
+
+def _atomic_write_bytes(target_path: Path, content: bytes) -> None:
+    target_path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(
         prefix=f".{target_path.name}.",
         suffix=".tmp",
@@ -120,8 +123,8 @@ def _atomic_write_json(
     temp_path = Path(temp_name)
 
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(serialized)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
 
@@ -196,6 +199,23 @@ def load_evaluation_history(
             records.append(record)
 
     return records
+
+
+def append_evaluation_history(path: Path, row: dict[str, Any]) -> None:
+    """Append with an atomic replacement while preserving every existing byte."""
+    if path.is_symlink():
+        raise ValueError("evaluation_history_symlink_not_allowed")
+    load_evaluation_history(path)
+    previous = path.read_bytes() if path.exists() else b""
+    separator = b"\n" if previous and not previous.endswith(b"\n") else b""
+    _atomic_write_bytes(path, previous + separator + (_canonical(row) + "\n").encode("utf-8"))
+
+
+def current_stagnation(history: list[dict[str, Any]], generation: int) -> dict[str, Any]:
+    return detect_stagnation([
+        entry for entry in history if entry.get("generation") == generation
+        and entry.get("metric_comparison_valid", True) is True
+    ])
 
 
 def detect_stagnation(
