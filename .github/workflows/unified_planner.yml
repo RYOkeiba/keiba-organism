@@ -43,7 +43,7 @@ jobs:
         id: publish
         run: bash unified/persist.sh plan
       - name: Persist incident only
-        if: failure() && !cancelled() && steps.publish.outcome == 'skipped'
+        if: failure() && !cancelled()
         env:
-          FAILED_STEP: ${{ steps.gate.outcome == 'failure' && 'test_failure' || steps.plan.outcome == 'failure' && 'planning_failure' || 'setup_failure' }}
+          FAILED_STEP: ${{ steps.publish.outcome == 'failure' && 'publication_failure' || steps.gate.outcome == 'failure' && 'test_failure' || steps.plan.outcome == 'failure' && 'planning_failure' || 'setup_failure' }}
         run: bash unified/persist.sh failure

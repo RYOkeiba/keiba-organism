@@ -211,12 +211,18 @@ def operate(root, source, fetch, clock):
                                 c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks])
         else:
             prior=old_results.get(version)
+            requested_at=clock()
             if race["cancelled"]:
                 answer={"finish":[],"paper":{"payouts":{k:[] for k in paper.KINDS},
                                               "refunds":{k:[] for k in paper.KINDS},
                                               "void_types":list(paper.KINDS)}}
             else:
                 answer=source[domain].result(fetch,race)
+            # A runner's post-read clock is the conservative availability bound.
+            # Never turn race time, request start, or a reversed clock into proof.
+            observed_at=clock()
+            if observed_at < requested_at or observed_at < c.stamp(race["result_fetch_after"]):
+                raise ValueError("Untrustworthy official result observation time")
             if answer is None:
                 cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=25))
                 changed=True
@@ -226,7 +232,7 @@ def operate(root, source, fetch, clock):
             pay=paper.validate_official(answer["paper"]) if answer.get("paper") is not None else None
             finish=[] if race["cancelled"] and pay else c.validate_finish(answer["finish"])
             if not prior or pay is not None:
-                row=c.signed(c.base_record(race,clock())|{"finish":finish,"paper":pay})
+                row=c.signed(c.base_record(race,observed_at)|{"finish":finish,"paper":pay})
                 c.append_rows(c.partition(root,row,"results"),[row])
                 old_results[version]=row
                 if pay is not None:

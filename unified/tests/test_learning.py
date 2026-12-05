@@ -3,9 +3,11 @@
 from datetime import datetime, timedelta, timezone
 import json
 import math
+from pathlib import Path
 import unittest
+from unittest import mock
 
-from unified.learning import _summarize, build_point_in_time_rows, evaluate
+from unified.learning import DIAGNOSTIC_SHADOW, _summarize, build_point_in_time_rows, evaluate
 
 
 BASE = datetime(2025, 1, 1, 5, tzinfo=timezone.utc)
@@ -43,6 +45,64 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(cards["after-publication"]["features"][0]["horse_starts_log"], math.log(2))
         self.assertEqual(cards["local-card"]["features"][0]["horse_starts_log"], 0)
         self.assertEqual(quality["invalid_snapshot_rows"], 0)
+
+    def test_same_start_and_unconfirmed_or_reconstructed_labels_are_not_history(self):
+        previous = snapshot("previous", 20, 10)
+        same_start = snapshot("same-start", 20, 15)
+        target = snapshot("target", 40, 30)
+        future_result = result("previous", 20, 32)
+        self.assertEqual(build_point_in_time_rows(
+            [previous, same_start, target], [future_result])[0]["JRA"][-1]["features"][0]["horse_starts_log"], 0)
+        for pending in (
+            {"status": "審議中"}, {"final_status": "pending"}, {"official_confirmed": False},
+            {"retrospective_capture": True}, {"backtest_only": True}, {"provisional": True},
+            {"captured_utc": None, "official_published_utc": ts(25)}, {"final_status": []},
+        ):
+            with self.subTest(pending=pending):
+                cards, labels, quality = build_point_in_time_rows(
+                    [previous, same_start, target], [{**result("previous", 20, 25), **pending}])
+                self.assertEqual([r["features"][0]["horse_starts_log"] for r in cards["JRA"]], [0, 0, 0])
+                self.assertFalse(labels)
+                self.assertEqual(quality["invalid_result_rows"], 1)
+        rows, _, quality = build_point_in_time_rows(
+            [{**previous, "backtest_only": True}, target], [result("previous", 20, 25)])
+        self.assertEqual(rows["JRA"][-1]["features"][0]["horse_starts_log"], 0)
+        self.assertEqual(quality["invalid_snapshot_rows"], 1)
+
+    def test_conflicting_result_versions_block_only_as_of_interval(self):
+        cards = [snapshot("history", 20, 10), snapshot("before", 40, 32),
+                 snapshot("on-conflict", 47, 35), snapshot("after-conflict", 49, 37),
+                 snapshot("after-resolution", 52, 43)]
+        outcomes = [result("history", 20, 25, win=1), result("history", 20, 35, win=2),
+                    result("history", 20, 35, win=3), result("history", 20, 42, win=4)]
+        examples, revisions, quality = build_point_in_time_rows(cards, outcomes)
+        f = {r["key"][1]: r["features"][0] for r in examples["JRA"]}
+        self.assertEqual(f["before"]["horse_starts_log"], math.log(2))
+        self.assertEqual(f["on-conflict"]["horse_starts_log"], math.log(2))
+        self.assertEqual(f["after-conflict"]["horse_starts_log"], 0)
+        self.assertEqual(f["after-resolution"]["horse_starts_log"], math.log(2))
+        self.assertEqual(f["after-resolution"]["horse_win_rate"], 1 / 9)
+        self.assertIsNone(revisions[("JRA", "history")][1]["places"])
+        self.assertEqual(quality["conflicting_result_timestamps"], 1)
+        alternate = build_point_in_time_rows(list(reversed(cards)), list(reversed(outcomes)))
+        self.assertEqual((examples, revisions, quality), alternate)
+
+    def test_opt_in_regularized_blend_never_sets_shadow_candidate(self):
+        cards, outcomes = [], []
+        for day in range(4):
+            t = day * 24 * 60
+            cards.append(snapshot(str(day), t, t-8))
+            outcomes.append(result(str(day), t, t+30, win=(day % 4) + 1))
+        report = evaluate(cards, outcomes, min_train_races=1, test_days_per_fold=1,
+                          bootstrap_reps=200, challenger_model=DIAGNOSTIC_SHADOW)
+        self.assertEqual(report["diagnostic_only_challenger"], DIAGNOSTIC_SHADOW)
+        self.assertFalse(report["JRA"]["gate"]["shadow_candidate"])
+        self.assertEqual(report["JRA"]["gate"]["reason"], "diagnostic_only_requires_preregistration")
+        self.assertFalse(report["production_promotion"])
+        self.assertEqual(report["JRA"]["coverage"]["scored_races"], 3)
+        for pred in report["JRA"]["predictions"]:
+            for key in ("baseline_probabilities", "challenger_probabilities"):
+                self.assertAlmostEqual(sum(pred[key].values()), 1.0)
 
     def test_result_revision_removes_prior_contribution(self):
         cards = [snapshot("history", 20, 10), snapshot("before", 32, 29),
@@ -85,6 +145,30 @@ class LearningTests(unittest.TestCase):
         self.assertTrue(gate["shadow_candidate"])
         self.assertFalse(gate["production_promotion"])
         self.assertLess(metrics["brier"]["upper_95"], 0)
+
+    def test_runner_uses_post_read_capture_and_rejects_clock_reversal(self):
+        from unified import core, pipeline
+        row = core.task({"domain":"jra", "venue_code":"05","race_number":1,
+                         "race_id":"race-01","distance":1600,"grade":"listed","surface":"dirt",
+                         "scheduled_start_utc":ts(0),
+                         "scheduled_start_jst":BASE.astimezone(core.JST).isoformat()})
+        before, read_at, after = (BASE + timedelta(minutes=x) for x in (40, 41, 42))
+        state = {"snapshots":[row], "results":[], "paper_tickets":[]}
+        provider = mock.Mock()
+        provider.result.return_value = {"finish":[{"number":1,"place":1}]}
+        with mock.patch.object(core,"validated_plan",return_value={"races":[row]}), \
+             mock.patch.object(core,"inspect",return_value=state), \
+             mock.patch.object(core,"read_json",return_value={}), \
+             mock.patch.object(core,"write_json"), mock.patch.object(pipeline,"new_paper_view",return_value=False), \
+             mock.patch.object(core,"append_rows") as app:
+            with self.assertRaisesRegex(ValueError, "observation time"):
+                pipeline.operate(Path("/tmp/fixture"), {"jra":provider}, None, mock.Mock(side_effect=[before,after,read_at]))
+            app.assert_not_called()
+            pipeline.operate(Path("/tmp/fixture"), {"jra":provider}, None,
+                             mock.Mock(side_effect=[before,read_at,after,after]))
+            target = app.call_args.args[1][0]
+            self.assertEqual(target["captured_utc"], core.iso(after))
+            self.assertNotEqual(target["captured_utc"], core.iso(read_at))
 
     def test_model_walk_forward_finite_probabilities_and_receipts(self):
         cards, outcomes = [], []

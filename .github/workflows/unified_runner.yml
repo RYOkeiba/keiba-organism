@@ -3,14 +3,50 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Historical research metabolism']
+    types: [completed]
+    branches: [main]
 permissions:
-  contents: write
-concurrency:
-  group: independent-unified-race-research
-  cancel-in-progress: false
+  contents: read
 jobs:
+  scheduler:
+    if: github.repository == 'RYOkeiba/keiba-organism' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      allowed: ${{ steps.gate.outputs.allowed }}
+      source: ${{ steps.gate.outputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Classify native, manual, or bounded historical-workflow pulse
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -m unified.scheduler_health gate
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: unified-scheduler-gate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/unified-scheduler-gate.json
+          retention-days: 14
+          if-no-files-found: error
   runner:
-    if: github.ref == 'refs/heads/main'
+    needs: scheduler
+    if: needs.scheduler.outputs.allowed == 'yes'
+    permissions:
+      contents: write
+    concurrency:
+      group: independent-unified-race-research
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 14
     env:
@@ -57,7 +93,25 @@ jobs:
             '[Paper dashboard Markdown](https://github.com/RYOkeiba/keiba-organism/blob/main/unified/UNIFIED_TIPS_ROI.md)' \
             '[Paper HTML source](https://github.com/RYOkeiba/keiba-organism/blob/main/unified/docs/unified_tips_roi.html)' >> "$GITHUB_STEP_SUMMARY"
       - name: Persist incident only
-        if: failure() && !cancelled() && steps.publish.outcome == 'skipped'
+        if: failure() && !cancelled()
         env:
-          FAILED_STEP: ${{ steps.gate.outcome == 'failure' && 'test_failure' || steps.due.outcome == 'failure' && 'audit_failure' || steps.runner.outcome == 'failure' && 'dispatch_failure' || 'setup_failure' }}
+          FAILED_STEP: ${{ steps.publish.outcome == 'failure' && 'publication_failure' || steps.gate.outcome == 'failure' && 'test_failure' || steps.due.outcome == 'failure' && 'audit_failure' || steps.runner.outcome == 'failure' && 'dispatch_failure' || 'setup_failure' }}
         run: bash unified/persist.sh failure
+      - name: Record due and publication outcomes without writing main
+        if: always()
+        id: pulse
+        continue-on-error: true
+        env:
+          PULSE_SOURCE: ${{ needs.scheduler.outputs.source }}
+          PULSE_DUE: ${{ steps.due.outputs.ready || 'unknown' }}
+          PULSE_RUNTIME: ${{ steps.runner.outcome || 'unknown' }}
+          PULSE_PUBLISH: ${{ steps.publish.outcome || 'unknown' }}
+        run: python3 -m unified.scheduler_health finish
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.pulse.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: unified-scheduler-outcome-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/unified-scheduler-finish.json
+          retention-days: 14
+          if-no-files-found: error
