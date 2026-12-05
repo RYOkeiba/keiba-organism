@@ -220,7 +220,7 @@ def row_identity(day, venue, meeting, meeting_day, n):
     return venue, day.year, meeting, meeting_day, n, key_day(day)
 
 
-def meeting_rows(fetch, day, venue, token, expected):
+def meeting_rows(fetch, day, venue, token, expected, *, headcounts=None):
     m = CNAME_MEET.fullmatch(token)
     if not m or (m[1], int(m[2]), m[5]) != (venue, day.year, key_day(day)):
         raise SourceError("Unqualified JRA venue selection")
@@ -257,6 +257,11 @@ def meeting_rows(fetch, day, venue, token, expected):
         if card is None:
             raise SourceError("Missing exact JRA card URL within live timetable")
         current["card_url"] = card
+        if headcounts is not None:
+            count = re.fullmatch(r"([1-9][0-9]?)頭", txt(tr.select_one("td.dist .num")))
+            if not count or not 2 <= int(count[1]) <= 30:
+                raise SourceError("Official JRA field count not published")
+            headcounts[n] = int(count[1])
         a = tr.select_one("td.result a[href]")
         result = locator(a.get("href") if a else None, S, identity)
         if a and not result and a.get("href") == "#":
@@ -328,7 +333,7 @@ def race_context(race):
     return day, m[2], int(m[3]), int(m[4]), int(m[5]), start_jst
 
 
-def current_timetable(fetch, race, card_html=None):
+def current_timetable(fetch, race, card_html=None, *, headcounts=None):
     day, venue, meeting, meeting_day, n, _ = race_context(race)
     token = None
     if card_html:
@@ -347,7 +352,7 @@ def current_timetable(fetch, race, card_html=None):
     if venue not in all_venues:
         raise SourceError("JRA calendar no longer attests this meeting")
     expected = expected_program(fetch(program(day)), day, all_venues)[venue]
-    return meeting_rows(fetch, day, venue, token, expected).get(n)
+    return meeting_rows(fetch, day, venue, token, expected, headcounts=headcounts).get(n)
 
 
 def verify_page(soup, race, table_selector, page_type):
@@ -386,7 +391,7 @@ def skipped(node):
     return bool(re.fullmatch(r"(?:取消|出走取消|競走除外|除外|競走中止|中止|失格|競走失格)", txt(node)))
 
 
-def runner_rows(table):
+def runner_rows(table, declared_count=None):
     out, seen = [], set()
     for tr in table.select(":scope > tbody > tr"):
         n = txt(tr.select_one(":scope > td.num"))
@@ -406,14 +411,15 @@ def runner_rows(table):
         if not frame or not w:
             raise SourceError("JRA declarations not numbered or partial")
         body = horse.select_one(".result_line .horse_weight, .result_line .h_weight, .result_line .weight")
-        measure = re.fullmatch(r"(\d{3})(?:kg)?(?:\(([+-]?\d+)\))?", txt(body))
+        measure = re.fullmatch(r"(\d{3})(?:kg)?(?:\(([+-]?\d+|前計不|計不|-{1,2}|初出走)\))?", txt(body))
         out.append({"number": n, "frame": int(frame[1]), "weight_carried": float(w[1]),
                     "horse_weight": int(measure[1]) if measure else None,
-                    "horse_weight_diff": int(measure[2]) if measure and measure[2] is not None else None,
+                    "horse_weight_diff": int(measure[2]) if measure and re.fullmatch(r"[+-]?\d+", measure[2] or "") else None,
                     "horse_id": entity(horse.select_one(".name_line .name"), r"pw01dud\d{2}(\d{10})/"),
                     "jockey_id": entity(jockey.select_one("p.jockey"), r"pw04kmk\d{2}(\d{4})/"),
                     "trainer_id": entity(horse.select_one("p.trainer"), r"pw05cmk\d{2}(\d{4})/")})
-    if len(out) < 2 or seen != set(range(1, max(seen, default=0) + 1)):
+    if (len(out) < 2 or seen != set(range(1, max(seen, default=0) + 1)) or
+            declared_count is not None and declared_count not in (len(seen), len(out))):
         raise SourceError("Incomplete JRA active or numbered runner field")
     return out
 
@@ -428,7 +434,15 @@ def snapshot(fetch, race):
         card = live["card_url"]
     if not locator(card, D, row_identity(day, venue, meeting, meeting_day, n)):
         raise SourceError("Untrusted JRA card URL")
-    return runner_rows(verify_page(dom(fetch(card)), race, "#syutsuba > table", "出馬表"))
+    page = dom(fetch(card))
+    table = verify_page(page, race, "#syutsuba > table", "出馬表")
+    heads = {}
+    live = current_timetable(fetch, race, page, headcounts=heads)
+    if not live or live.get("cancelled"):
+        return None
+    if live.get("card_url") != card or live["scheduled_start_jst"] != race["scheduled_start_jst"]:
+        raise SourceError("JRA card changed before runner snapshot")
+    return runner_rows(table, heads[n])
 
 
 def result(fetch, race):

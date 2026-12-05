@@ -136,6 +136,18 @@ class TestJra(unittest.TestCase):
         with self.assertRaisesRegex(SourceError, "revision"):
             jra.snapshot(f, {**first, "scheduled_start_jst":"2026-12-05T10:10:00+09:00"})
 
+    def test_truncated_but_contiguous_card_is_rejected(self):
+        f = Fetch()
+        first = jra.plan(f, [DAY])[0]
+
+        class Incomplete(Fetch):
+            def post_form(self, url, params):
+                page = super().post_form(url, params)
+                return page.replace('class="num">2頭', 'class="num">3頭')
+
+        with self.assertRaisesRegex(SourceError, "Incomplete JRA active or numbered"):
+            jra.snapshot(Incomplete(), first)
+
     def test_result_follows_published_link_only(self):
         first = jra.plan(Fetch(), [DAY])[0]
         self.assertIsNone(jra.result(Fetch(), first))
