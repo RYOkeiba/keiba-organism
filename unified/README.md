@@ -51,7 +51,7 @@ the allocator, train from payout evidence, fund a bet, or promote a model.
 
 The budget's efficiency ROI is net profit divided by stake less refunds;
 break-even is 0%. Torigami uses at-risk rows whose positive dividends fall
-below stake net of refunds. Missing samples remain unavailable. At least 30
+below nominal stake. Analysis separately counts net-of-refund shortfalls. Missing samples remain unavailable. At least 30
 at-risk races and 8 JST race days are needed for day-block bootstrap
 intervals. Cross-policy ranking uses identical model, races and dates, and
 prefers risk-adjusted returns; only positive and adjusted paired ROI evidence

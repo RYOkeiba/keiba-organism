@@ -30,7 +30,8 @@ class BudgetMetricsTest(unittest.TestCase):
                fixture(2,stake=0),fixture(3,refund=100)]
         status=evaluate(pairs)
         row=next(r for r in status["metrics"] if key(r) and r["strategy_id"]==STRATEGIES[0])
-        self.assertEqual((row["eligible_races"],row["at_risk_races"],row["torigami_races"],row["skip_rate_pct"]),(4,2,1,25))
+        self.assertEqual((row["eligible_races"],row["at_risk_races"],row["torigami_races"],row["skip_rate_pct"]),(4,2,2,25))
+        self.assertEqual(row["torigami_after_refund_races"],1)
         self.assertEqual((row["net_profit_jpy"],row["max_drawdown_jpy"]),( -10,20))
         self.assertIsNone(row["roi_ci95_pct"])
         self.assertIsNotNone(row["return_volatility"])

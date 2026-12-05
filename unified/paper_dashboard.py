@@ -42,7 +42,7 @@ def read_num(row,*keys):
 
 
 def budget_tables(src,budget):
-    src.extend(["## 1万円枠・戦略別効率","仮想。ROIは純損益÷実質投資。トリガミは払戻が実質投資未満の的中で、分母は実質投資レース。見送りは損失に含めない。"
+    src.extend(["## 1万円枠・戦略別効率","仮想。ROIは純損益÷実質投資。トリガミは公式払戻が投資額未満の的中。自律考察では返還後も赤字の件数を区別。見送りは損失に含めない。"
                 "同一モデル・レースを比較。95%区間はJST開催日単位の再標本化。",""])
     rows=[]
     for m in budget["metrics"]:
@@ -91,7 +91,7 @@ def publish_paper(root,plan,state):
     display=[]
     for race in plan["races"]:
         v=c.race_version(race)
-        possible=[t for t in by_version.get(v,[]) if t.get("strategy_id","fixed100") in ("fixed100","S5_adaptive_allocator")]
+        possible=[t for t in by_version.get(v,[]) if t.get("strategy_id","fixed100") in ("fixed100","S1_equal_5types","S5_adaptive_allocator")]
         when=race["scheduled_start_jst"][5:16].replace("T"," ")
         label=f"{race['domain'].upper()} {race['venue_code']} / {race['race_number']}R"
         if not possible:
@@ -101,11 +101,11 @@ def publish_paper(root,plan,state):
         for ticket in possible:
             status="精算済" if ticket["sha256"] in settled_ticket else "発走前ロック"
             detail=amounts(ticket) if "strategy_id" in ticket else "固定100円版（別集計）"
-            display.append((when,label,status,ticket["model_id"],marks(ticket),detail))
+            display.append((when,label,status,ticket["model_id"]+" / "+ticket.get("strategy_id","固定100円"),marks(ticket),detail))
     title="# 仮想売買・予想カード"
     src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。","",
          "## 当日・今後の予想（JST）"]
-    table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率","S5の仮想配分・理由"),display)
+    table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率","S5の仮想配分・理由／S1の対照"),display)
     budget_tables(src,strategy)
     src.extend(["## 固定100円版の累計（1万円戦略とは別）",
                 "基準と候補が両方精算された同一レースだけを比較。基準のみの参考成績は別集計。",

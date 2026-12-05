@@ -110,7 +110,8 @@ def _mix(rows):
 def _metric(rows,ci=True):
     at_risk=[r for r in rows if r["risk"]>0]
     hits=[r for r in at_risk if r["hits"]>0]
-    torigami=sum(0<r["payout"]<r["risk"] for r in at_risk)
+    torigami=sum(0<r["payout"]<r["stake"] for r in at_risk)
+    torigami_net=sum(0<r["payout"]<r["risk"] for r in at_risk)
     returns=[r["profit"]/r["risk"] for r in at_risk]
     sd=statistics.stdev(returns) if len(returns)>=2 else None
     balance=peak=drawdown=0
@@ -127,6 +128,8 @@ def _metric(rows,ci=True):
             "skip_rate_pct":100*(len(rows)-bets)/len(rows) if rows else None,
             "hit_races":len(hits),"hit_rate_pct":100*len(hits)/len(at_risk) if at_risk else None,
             "torigami_races":torigami,"torigami_rate_pct":100*torigami/len(at_risk) if at_risk else None,
+            "torigami_after_refund_races":torigami_net,
+            "torigami_after_refund_rate_pct":100*torigami_net/len(at_risk) if at_risk else None,
             "net_stake_jpy":risk,"net_profit_jpy":balance,"roi_pct":100*balance/risk if risk else None,
             "roi_ci95_pct":_bounds([a[0] for a in sims]),"max_drawdown_jpy":drawdown,
             "return_volatility":100*sd if sd is not None else None,
@@ -167,7 +170,7 @@ def _recommend(groups,regime):
             else "リスク調整順位は参考。区間では優位未確定")
     best_kind=gain["kind"] if gain and gain["net_profit_jpy"]>0 else None
     worst_kind=leak["kind"] if leak and leak["net_profit_jpy"]<0 else None
-    torigami=stats[lead]["torigami_races"]
+    torigami=stats[lead]["torigami_after_refund_races"]
     risk_count=stats[lead]["at_risk_races"]
     return {**base,"best_strategy_id":STRATEGIES[lead] if good else None,"status":status,
             "descriptive_first_strategy_id":STRATEGIES[lead],"reason":reason,
