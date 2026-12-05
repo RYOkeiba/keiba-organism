@@ -127,8 +127,8 @@ function ticket(parent,p) {
 }
 function horseNumber(item) {
   const framed=Number.isInteger(item.frame)&&item.frame>=1&&item.frame<=8;
-  const badge=node("span",item.number==null?"—":item.number+"番",framed?"gate horse-number g"+item.frame:"horse-number");
-  if(framed)badge.setAttribute("aria-label",item.number+"番、"+item.frame+"枠の色");
+  const badge=node("span",item.number==null?"—":item.number,framed?"gate horse-number g"+item.frame:"horse-number");
+  if(item.number!=null)badge.setAttribute("aria-label",item.number+"番"+(framed?"、"+item.frame+"枠の色":""));
   return badge;
 }
 function horse(parent,item) {
@@ -247,7 +247,7 @@ function live() {
     box.append(button);
     const forecast=predictionTiming(r,now());
     desc(box,modeToShow==="upcoming"?hhmm(Date.parse(getStart(r)))+"発走 · "+forecast.label+" "+forecast.detail:
-      (array(r.top_finish).map(x=>x.place+"着 "+x.number+"番").join(" ／ ")||"公式結果あり")+" · "+when(getStart(r)));
+      (array(r.top_finish).map(x=>x.place+"着 "+x.number).join(" ／ ")||"公式結果あり")+" · "+when(getStart(r)));
   }
   function jumpTo(r) {
     const target=$("live-race-"+races.indexOf(r));
