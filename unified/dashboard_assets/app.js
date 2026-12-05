@@ -57,8 +57,11 @@ function choices(parent, title, values, changed, selected=null) {
 }
 const read = id => $("panel-"+id).querySelector(".body");
 const races = data.races.slice().sort(ordered);
-const strategyIDs = [...new Set([...races.flatMap(r => array(r.portfolios).map(sid)), ...data.strategies.map(sid)])].sort();
-const strategyChoices = [...new Set(["fixed100",...strategyIDs])].map(x=>[x,short(x)]);
+const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
+  "S4_trio_leverage","S5_adaptive_allocator"];
+const mainChoices = mainStrategies.map(x=>[x,short(x)]);
+const comparisonChoices = [...mainChoices,["fixed100","固定100円（比較用）"]];
+const defaultStrategy = "S5_adaptive_allocator";
 function ticket(parent,p) {
   if (!p) return desc(parent,"この戦略の予想は未記録");
   const withheld=p.forecast_status==="withheld_uniform";
@@ -124,14 +127,15 @@ function card(out,r, pick) {
   const byRole=div(article,"grid");
   for (const role of [...new Set(portfolios.map(x=>x.model_role))]) {
     const ps=portfolios.filter(x=>x.model_role===role);
-    const primary=ps.find(x=>sid(x)===pick);
+    const shown=ps.filter(x=>sid(x)!=="fixed100");
+    const primary=shown.find(x=>sid(x)===pick);
     const base=primary || ps.find(x=>sid(x)==="fixed100") || ps[0], col=div(byRole,"");
     col.append(node("h4",(roles[role]||clean(role))+" · "+clean(base.model_id)));
     if(base.forecast_status==="withheld_uniform") col.append(node("p","予想保留：全頭同率","badge"));
     else marks(col,base.marks);
     if (base.captured_utc) desc(col,"ロック "+when(base.captured_utc));
     ticket(col,primary);
-    const other=ps.filter(x=>x!==primary);
+    const other=shown.filter(x=>x!==primary);
     if(other.length) {
       const d=node("details");d.append(node("summary","その他の戦略（"+other.length+"）"));
       for(const p of other){d.append(node("h4",short(sid(p))));ticket(d,p);} col.append(d);
@@ -145,7 +149,7 @@ function live() {
   const date=choices(f,"開催日（JST）",[["","全日"],...dates.map(d=>[d,d])],draw,dates.includes(today)?today:"");
   const domain=choices(f,"区分",[["","すべて"],["jra","JRA"],["nar","NAR"]],draw);
   const state=choices(f,"状態",[["","すべて"],...Object.entries(status)],draw);
-  const strategy=choices(f,"表示戦略",strategyChoices,draw,strategyIDs.find(x=>x.startsWith("S5_"))||"fixed100");
+  const strategy=choices(f,"表示戦略",mainChoices,draw,defaultStrategy);
   function draw() {
     out.replaceChildren();
     const shown=races.filter(r=>(!date.value||day(getStart(r))===date.value)&&
@@ -240,7 +244,7 @@ function returns() {
  const model=choices(f,"モデルID",[["","全モデル（参考）"],...modelIDs.map(i=>[i,i])],draw,modelIDs.includes("race_relative_calibrated_v4")?"race_relative_calibrated_v4":"");
  const versions=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.allocation_version||"legacy")))];
  const version=choices(f,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
- const strategy=choices(f,"戦略",strategyChoices,draw);
+ const strategy=choices(f,"戦略",comparisonChoices,draw,defaultStrategy);
  function draw() {
    out.replaceChildren(); const rows=[];
    for(const r of races) {
@@ -278,6 +282,7 @@ function returns() {
       (!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&(!version.value||m.allocation_version===version.value));
    table(group(out,"配分分析（参考・自動変更なし）"),["確信度","モデル","配分版","状態","次の検証"],recs.map(m=>[m.regime,m.model_id,m.allocation_version,m.status,m.next_hypothesis||m.next_rule_hypothesis||m.suggestion]));
    if(strategy.value==="fixed100") {
+       desc(out,"同じ予想で配分の効果を比較する研究用の対照です。実購入ではありません。");
        const summary=array(data.fixed100).filter(m=>clean(m.scope).toLowerCase()===(domain.value||"total")&&m.model_role===role.value);
        table(group(out,"固定100円・券種別の台帳集計"),["分析対象","券種","件数","投資","返還","払戻","純損益","ROI"],summary.map(m=>[m.model_id,names[m.kind]||m.kind,m.eligible_races,yen(m.total_stake_jpy),yen(m.total_refund_jpy),yen(m.total_payout_jpy),signed(m.net_profit_jpy),pct(m.roi_pct)]));
    }

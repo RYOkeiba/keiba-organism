@@ -53,3 +53,13 @@ class DashboardAppTests(unittest.TestCase):
         self.assertEqual(json.loads(escaped),payload)
         with self.assertRaises(ValueError):
             app.embed_json({"bad":float("nan")})
+
+    def test_fixed_100_is_only_a_returns_comparison(self):
+        js = (app._ASSETS/"app.js").read_text()
+        live = js.split("function live()", 1)[1].split("function settlement", 1)[0]
+        performance = js.split("function returns()", 1)[1].split("function brain()", 1)[0]
+        self.assertIn('mainChoices,draw,defaultStrategy', live)
+        self.assertNotIn('comparisonChoices', live)
+        self.assertIn('comparisonChoices,draw,defaultStrategy', performance)
+        self.assertIn('固定100円（比較用）', js)
+        self.assertIn('ps.filter(x=>sid(x)!=="fixed100")', js)

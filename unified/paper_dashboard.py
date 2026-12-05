@@ -137,13 +137,19 @@ def publish_paper(root,plan,state,*,write_summary=True):
     display=[]
     for race in plan["races"]:
         v=c.race_version(race)
-        possible=[t for t in by_version.get(v,[]) if t.get("strategy_id","fixed100") in ("fixed100","S1_equal_5types","S5_adaptive_allocator")]
+        lock_rows=by_version.get(v,[])
+        possible=[t for t in lock_rows if t.get("strategy_id") in ("S1_equal_5types","S5_adaptive_allocator")]
         when=race["scheduled_start_jst"][5:16].replace("T"," ")
         label=f"{race['domain'].upper()} {race['venue_code']} / {race['race_number']}R"
         if not possible:
             status=("取消" if race["cancelled"] else "窓を逃した" if v in missed else
                     "出馬表のみ" if v in captured else "未確定" if race.get("status")=="unconfirmed" else "未ロック")
-            display.append((when,label,status,"―","―","―"))
+            own_marks={t["model_id"]:t for t in lock_rows}
+            if own_marks:
+                for model,t in own_marks.items():
+                    display.append((when,label,status,model,marks(t),"―"))
+            else:
+                display.append((when,label,status,"―","―","―"))
         for ticket in possible:
             status="精算済" if ticket["sha256"] in settled_ticket else "発走前ロック"
             detail="—" if is_uniform(ticket) else amounts(ticket) if "strategy_id" in ticket else "固定100円版（別集計）"
@@ -156,7 +162,7 @@ def publish_paper(root,plan,state,*,write_summary=True):
          "## 当日・今後の予想（JST）"]
     table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率","S5の仮想配分・理由／S1の対照"),display)
     budget_tables(src,strategy)
-    src.extend(["## 固定100円版の累計（1万円戦略とは別）",
+    src.extend(["## 固定100円の比較用集計（1万円戦略とは別）",
                 "公開対象に残ったモデル別の仮想成績。モデルごとに対象レース数が異なります。",
                 "ROI＝純損益÷（投資−返還）。的中率は全額返還レースを除く。払戻と返還は別表示。",""])
     rows=[]
@@ -169,11 +175,11 @@ def publish_paper(root,plan,state,*,write_summary=True):
     src.extend(["## 直近の精算（20レースまで）",""])
     by_sha={t["sha256"]:t for t in tickets}
     result_for={r["sha256"]:r for r in state["results"]}
-    latest=sorted({c.race_version(s) for s in settlements},key=lambda v:(c.stamp(v[2]),v[:2]),reverse=True)[:20]
+    latest=sorted({c.race_version(s) for s in settlements if "strategy_id" in s},key=lambda v:(c.stamp(v[2]),v[:2]),reverse=True)[:20]
     recent=[]
     for version in latest:
         for item in settlements:
-            if c.race_version(item)!=version:
+            if c.race_version(item)!=version or "strategy_id" not in item:
                 continue
             labels=result_for[item["result_sha256"]]["finish"]
             when=c.stamp(version[2]).astimezone(c.JST).strftime("%m-%d %H:%M")
