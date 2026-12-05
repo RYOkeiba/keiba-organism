@@ -1,14 +1,8 @@
 name: Publish unified research dashboards
 on:
   workflow_dispatch:
-  pull_request:
-    types: [closed]
-    branches: [main]
-    paths:
-      - 'unified/docs/**'
-      - 'unified/mobile_view.py'
-      - 'unified/paper_dashboard.py'
-      - '.github/workflows/unified_pages.yml'
+  issue_comment:
+    types: [created]
   workflow_run:
     workflows: ["Unified due flat-race dispatcher", "Unified weekly flat-race planner"]
     types: [completed]
@@ -27,9 +21,10 @@ jobs:
     if: >-
       github.repository == 'RYOkeiba/keiba-organism' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-       (github.event_name == 'pull_request' && github.ref == 'refs/heads/main' && github.event.pull_request.merged == true &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        startsWith(github.event.pull_request.head.ref, 'ui-')) ||
+       (github.event_name == 'issue_comment' && github.ref == 'refs/heads/main' &&
+        github.actor == github.repository_owner && github.event.comment.user.login == github.repository_owner &&
+        github.event.comment.author_association == 'OWNER' && github.event.issue.pull_request != null &&
+        github.event.comment.body == '/publish-unified-pages') ||
        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
