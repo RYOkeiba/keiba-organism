@@ -1,22 +1,33 @@
 #!/usr/bin/env bash
 set -eu
 mode="${1:?plan, runner or failure}"
-# Protect files from this job's working tree; other workflows can advance main separately.
-git diff --quiet HEAD -- data/races.json data/predictions.json data/evaluations.json data/generations.json policy.json ledger legacy_orphans.json .github/workflows/metabolism.yml
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
 if [ "$mode" = failure ]; then
+  # The failed job may already have committed a candidate publication or be
+  # mid-rebase. Never publish that branch when recording the failure.
+  root="$(git rev-parse --show-toplevel)"
+  scratch="$(mktemp -d)"
+  cleanup() {
+    git -C "$root" worktree remove --force "$scratch/checkout" >/dev/null 2>&1 || true
+    rmdir "$scratch" >/dev/null 2>&1 || true
+  }
+  trap cleanup EXIT
+  git fetch --no-tags origin refs/heads/main
+  git worktree add --detach "$scratch/checkout" FETCH_HEAD
+  cd "$scratch/checkout"
   path='unified/ledger/incidents.jsonl'
-  if [ ! -f "$path" ] || git diff --quiet HEAD -- "$path" && git ls-files --error-unmatch "$path" >/dev/null 2>&1; then
-    python -m unified.incident "$path" "${UNIFIED_STAGE:-workflow}" "${FAILED_STEP:-workflow_failure}"
-  fi
+  python -m unified.incident "$path" "${UNIFIED_STAGE:-workflow}" "${FAILED_STEP:-workflow_failure}"
   git add -- "$path"
   git diff --cached --quiet -- . ':!unified/ledger/incidents.jsonl'
 else
+  # Protect this job's checkout, not independent changes made by other jobs.
+  git diff --quiet HEAD -- data/races.json data/predictions.json data/evaluations.json data/generations.json policy.json ledger legacy_orphans.json .github/workflows/metabolism.yml
   for path in unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html; do
     if [ -e "$path" ]; then git add -- "$path"; fi
   done
-  git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger'     ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md'     ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html'
+  git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md' ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html'
 fi
 if [ -n "$(git diff --cached --name-only --diff-filter=D)" ]; then
   echo 'refusing deletions'
@@ -27,5 +38,10 @@ python -m unified.check_append
 git commit -m "Unified research: ${mode} [skip ci]"
 # Merge unrelated committed work without force; conflicts abort.
 git pull --rebase origin main
-python -m unified.paper_publish
+python -m unified.check_append --committed
+if [ "$mode" = failure ]; then
+  git diff --quiet HEAD^ HEAD -- . ':!unified/ledger/incidents.jsonl'
+else
+  python -m unified.paper_publish
+fi
 git push origin HEAD:main

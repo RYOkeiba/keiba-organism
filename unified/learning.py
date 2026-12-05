@@ -17,6 +17,10 @@ UTC = timezone.utc
 JST = timezone(timedelta(hours=9))
 DOMAINS = ("JRA", "NAR")
 EPS = 1e-12
+FINAL_STATES = frozenset(("final", "official", "confirmed", "確定"))
+NONLIVE_FLAGS = ("backtest_only", "retrospective_capture")
+LIVE_SHADOW = "hist_gradient_boosting_shadow_v1"
+DIAGNOSTIC_SHADOW = "regularized_blend_shadow_v2"
 
 
 def _datetime(value):
@@ -59,7 +63,8 @@ def _key(record):
 
 
 def _snapshot(value):
-    if not isinstance(value, dict) or value.get("pre_race_valid") is not True:
+    if (not isinstance(value, dict) or value.get("pre_race_valid") is not True or
+            any(value.get(flag) is True for flag in NONLIVE_FLAGS)):
         return None
     key = _key(value)
     start, capture = map(_datetime, (value.get("scheduled_start_utc"), value.get("captured_utc")))
@@ -97,6 +102,14 @@ def _result(value):
     if any(str(key).lower() in {"paper","payout","payouts","odds","final_odds","refunds",
                                "return_yen","payout_jpy","refunded_jpy","settlement"} for key in value):
         raise ValueError("label-only result schema required; payout evidence is not a label")
+    # The trusted live caller projects only official result rows from core.inspect.
+    # Explicitly marked retrospective, pending, cancelled, or provisional records
+    # from a direct evaluator call must not masquerade as captured official labels.
+    if (any(value.get(flag) is True for flag in NONLIVE_FLAGS) or value.get("official_confirmed") is False
+            or value.get("provisional") is True or value.get("cancelled") is True
+            or any(field in value and (not isinstance(value[field], str) or value[field] not in FINAL_STATES)
+                   for field in ("status", "final_status"))):
+        return None
     key = _key(value)
     start, capture = map(_datetime, (value.get("scheduled_start_utc"), value.get("captured_utc")))
     if key is None or start is None or capture is None or not start < capture:
@@ -116,6 +129,8 @@ def _result(value):
         places[number] = place
     if not any(place == 1 for place in places.values()):
         return None
+    # Capture is the conservative availability bound, never the scheduled
+    # start, estimated finish, or an unverified provider publication string.
     return {"key": key, "start": start, "publication": capture, "places": places}
 
 
@@ -137,7 +152,7 @@ def _unambiguous(rows, normalize, time_key):
 
 
 def _history_facts(card, result):
-    if card is None or card["start"] != result["start"]:
+    if card is None or result.get("places") is None or card["start"] != result["start"]:
         return ()
     out = []
     for runner in card["runners"]:
@@ -185,7 +200,9 @@ def build_point_in_time_rows(snapshots, results):
 
     Historical outcome revisions take effect strictly after their publication
     timestamp. A result also needs an identified pre-race card and a strictly
-    previous scheduled start before it may affect participant history.
+    previous scheduled start before it may affect participant history. A
+    conflicting simultaneous revision invalidates only the affected as-of
+    interval, from that capture until a later unambiguous observation.
     """
     cards, invalid_cards = _unambiguous(snapshots, _snapshot, "cutoff")
     finalized, invalid_results = _unambiguous(results, _result, "publication")
@@ -195,10 +212,18 @@ def build_point_in_time_rows(snapshots, results):
         if card is not None and len({v["start"] for v in revisions.values() if v is not None}) == 1:
             selected[key] = card
     result_rows = {}
+    conflicted_results = 0
     for key, revisions in finalized.items():
         if key not in selected:
             continue
-        events = [r for _, r in sorted(revisions.items()) if r is not None and r["start"] == selected[key]["start"]]
+        events = []
+        for available, r in sorted(revisions.items()):
+            if r is None:
+                conflicted_results += 1
+                events.append({"key": key, "start": selected[key]["start"],
+                               "publication": available, "places": None})
+            elif r["start"] == selected[key]["start"]:
+                events.append(r)
         if events:
             result_rows[key] = events
     rows = {domain: [] for domain in DOMAINS}
@@ -227,11 +252,12 @@ def build_point_in_time_rows(snapshots, results):
             rows[domain].append({**card, "features": values, "day": card["start"].astimezone(JST).date(),
                                  "history_available_through": events[offset - 1][0] if offset else None})
     return rows, result_rows, {"invalid_snapshot_rows": invalid_cards, "invalid_result_rows": invalid_results,
-                               "ambiguous_snapshot_races": len(cards) - len(selected)}
+                               "ambiguous_snapshot_races": len(cards) - len(selected),
+                               "conflicting_result_timestamps": conflicted_results}
 
 
 def _winner(result, card):
-    if result is None:
+    if result is None or result.get("places") is None:
         return None
     winners = [n for n, place in result["places"].items() if place == 1]
     field = {r["number"] for r in card["runners"]}
@@ -280,7 +306,7 @@ def _paired_bootstrap(scored, *, count, length, seed):
     return [sorted(items)[min(count - 1, math.ceil((count - 1) * 0.95))] for items in samples]
 
 
-def _fit_fold(train, tests, seed):
+def _fit_fold(train, tests, seed, *, challenger_model=LIVE_SHADOW):
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.feature_extraction import DictVectorizer
     from sklearn.linear_model import LogisticRegression
@@ -295,7 +321,13 @@ def _fit_fold(train, tests, seed):
     scaler = StandardScaler()
     xs = scaler.fit_transform(x)
     logistic = LogisticRegression(max_iter=400, random_state=seed)
-    tree = HistGradientBoostingClassifier(max_iter=100, min_samples_leaf=12, early_stopping=False, random_state=seed)
+    if challenger_model == DIAGNOSTIC_SHADOW:
+        tree = HistGradientBoostingClassifier(max_iter=100, learning_rate=0.04, max_leaf_nodes=7,
+                                              min_samples_leaf=45, l2_regularization=3.0,
+                                              early_stopping=False, random_state=seed)
+    else:
+        tree = HistGradientBoostingClassifier(max_iter=100, min_samples_leaf=12,
+                                              early_stopping=False, random_state=seed)
     all_tests = [f for card in tests for f in card["features"]]
     xt = vec.transform(all_tests)
     with threadpool_limits(limits=1):
@@ -306,7 +338,13 @@ def _fit_fold(train, tests, seed):
     offset = 0
     for card in tests:
         size = len(card["runners"])
-        yield _probabilities(base[offset:offset + size]), _probabilities(challenger[offset:offset + size])
+        b = _probabilities(base[offset:offset + size])
+        c = _probabilities(challenger[offset:offset + size])
+        if challenger_model == DIAGNOSTIC_SHADOW:
+            # Fixed conservative mixture on already normalized same-race vectors;
+            # never optimized on holdout results and not the live paper model.
+            c = [0.75 * base_p + 0.25 * tree_p for base_p, tree_p in zip(b, c, strict=True)]
+        yield b, c
         offset += size
 
 
@@ -334,11 +372,16 @@ def _summarize(scored, *, min_gate_races, bootstrap_reps, bootstrap_block_days, 
 
 
 def evaluate(snapshots, results, *, seed=20261205, min_train_races=50, test_days_per_fold=14,
-             min_gate_races=300, bootstrap_reps=1000, bootstrap_block_days=5):
+             min_gate_races=300, bootstrap_reps=1000, bootstrap_block_days=5,
+             challenger_model=LIVE_SHADOW):
     """Evaluate isolated domains (JRA, NAR). Labels in each train fit must be
     finalized before the first held-out snapshot. Tied/missing winners are not
-    scored. The 300-race minimum cannot be lowered. No external writes.
+    scored. The 300-race minimum cannot be lowered. The opt-in regularized
+    blend is descriptive-only and cannot offer a promotion recommendation.
+    No external writes.
     """
+    if challenger_model not in (LIVE_SHADOW, DIAGNOSTIC_SHADOW):
+        raise ValueError("unsupported shadow candidate")
     settings = (seed, min_train_races, test_days_per_fold, min_gate_races, bootstrap_reps, bootstrap_block_days)
     if any(type(v) is not int for v in settings) or not 0 <= seed <= 2**32 - 1 or min(settings[1:]) < 1:
         raise ValueError("invalid walk-forward configuration")
@@ -347,6 +390,8 @@ def evaluate(snapshots, results, *, seed=20261205, min_train_races=50, test_days
     min_gate_races = max(300, min_gate_races)
     rows, results_as_of, quality = build_point_in_time_rows(snapshots, results)
     report = {"schema_version": 1, "input_quality": quality, "production_promotion": False}
+    if challenger_model == DIAGNOSTIC_SHADOW:
+        report["diagnostic_only_challenger"] = challenger_model
     for domain in DOMAINS:
         cards = rows[domain]
         days = sorted({x["day"] for x in cards})
@@ -371,7 +416,7 @@ def evaluate(snapshots, results, *, seed=20261205, min_train_races=50, test_days
                 warmup += len(test)
                 continue
             folds += 1
-            for card, (b, c) in zip(test, _fit_fold(train, test, seed), strict=True):
+            for card, (b, c) in zip(test, _fit_fold(train, test, seed, challenger_model=challenger_model), strict=True):
                 versions = results_as_of.get(card["key"], [])
                 final = versions[-1] if versions else None
                 winner = _winner(final, card)
@@ -392,6 +437,9 @@ def evaluate(snapshots, results, *, seed=20261205, min_train_races=50, test_days
                     scored.append((card["day"], _score(b, idx), _score(c, idx)))
         metrics, gate = _summarize(scored, min_gate_races=min_gate_races, bootstrap_reps=bootstrap_reps,
                                    bootstrap_block_days=bootstrap_block_days, seed=seed)
+        if challenger_model == DIAGNOSTIC_SHADOW:
+            gate["unregistered_diagnostic_threshold_met"] = gate["shadow_candidate"]
+            gate.update(shadow_candidate=False, reason="diagnostic_only_requires_preregistration")
         report[domain] = {"status": "evaluated" if scored else "insufficient_data",
                           "coverage": {"pre_race_cards": len(cards), "predicted_races": len(predictions),
                                        "scored_races": len(scored), "warmup_races": warmup, "folds": folds},
