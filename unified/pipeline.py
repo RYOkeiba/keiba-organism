@@ -11,7 +11,7 @@ from importlib import import_module
 from pathlib import Path
 
 from . import core as c
-from . import incident, paper
+from . import incident, paper, autonomous
 from .source import Fetch
 
 CURSOR=Path("ledger/cursor.json")
@@ -26,10 +26,10 @@ MAX_TASKS=75
 def policy():
     path=Path(__file__).with_name("policy.json")
     result=c.read_json(path)
-    if not isinstance(result,dict) or result.get("auto_promote") is not False or (
+    if not isinstance(result,dict) or result.get("auto_promote") not in (False,"gated") or (
         result.get("research_only") is not True or result.get("min_paired_races_per_domain",0)<300
     ):
-        raise ValueError("Unified research must not be configured to auto-promote")
+        raise ValueError("Unified research requires an explicit hardened promotion policy")
     return result
 
 
@@ -125,7 +125,7 @@ def new_paper_view(root):
 def due(root, at):
     plan=c.validated_plan(root)
     state=c.inspect(root)
-    if plan["races"] and new_paper_view(root):
+    if plan["races"] and (new_paper_view(root) or autonomous.previous(root) is None):
         return True
     snaps={c.race_version(r) for r in state["snapshots"]}
     results={c.race_version(r) for r in state["results"]}
@@ -155,6 +155,8 @@ def due(root, at):
 def operate(root, source, fetch, clock):
     plan=c.validated_plan(root)
     old=c.inspect(root)
+    previous=autonomous.previous(root)
+    boot=autonomous.bootstrap(old)
     old_snapshots={c.race_version(r) for r in old["snapshots"]}
     old_results={c.race_version(r):r for r in old["results"]}
     ticketed={}
@@ -181,7 +183,7 @@ def operate(root, source, fetch, clock):
         pending.append(row)
     order={"snapshot":0,"missed":1,"result":2}
     tasks.sort(key=lambda item:(order[item[1]],item[0]["scheduled_start_utc"],*c.race_key(item[0])))
-    changed=bool(plan["races"]) and new_paper_view(root)
+    changed=bool(plan["races"]) and (new_paper_view(root) or previous is None)
     for race,kind in tasks[:MAX_TASKS]:
         domain=race["domain"]
         version=c.race_version(race)
@@ -195,9 +197,8 @@ def operate(root, source, fetch, clock):
                 c.append_rows(c.partition(root,row,"snapshots"),[row])
                 changed=True
                 if row["pre_race_valid"] and all(r.get("horse_name") for r in row["runners"]):
-                    from .learning import predict_live
-                    models=predict_live(row,old["snapshots"],old["result_labels"])
-                    locked_at=clock()
+                    models,evidence=autonomous.infer(row,boot,previous,clock)
+                    locked_at=c.stamp(evidence["captured_utc"]) if evidence else clock()
                     # Reserve time for the final audit and transport; a second check is made at push.
                     if locked_at < c.stamp(row["scheduled_start_utc"])-dt.timedelta(seconds=45):
                         for role, model in models.items():
@@ -209,6 +210,8 @@ def operate(root, source, fetch, clock):
                                                      model["training_count"],locked_at)
                             if fixed is not None:
                                 c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks])
+                        if evidence:
+                            c.append_rows(c.partition(root,evidence,autonomous.FORECAST),[evidence])
         else:
             prior=old_results.get(version)
             requested_at=clock()
@@ -261,7 +264,7 @@ def operate(root, source, fetch, clock):
         eligible=selected_eligible(rows)
         keys={c.race_version(row) for row in eligible}
         report=evaluate(eligible,[row for row in rows["result_labels"] if c.race_version(row) in keys],
-                        min_gate_races=policy()["min_paired_races_per_domain"])
+                        min_train_races=autonomous.WARMUP, min_gate_races=policy()["min_paired_races_per_domain"])
         report_domains={domain:report.pop(domain.upper()) for domain in c.DOMAINS}
         report["domains"]=report_domains
         by_id={c.race_key(r):r for r in eligible}
@@ -288,6 +291,8 @@ def operate(root, source, fetch, clock):
         pending_keys={":".join(c.race_version(r)) for r in pending}
         cursor={k:v for k,v in cursor.items() if k in pending_keys or k=="trained_days"}
         c.write_json(root/CURSOR,cursor)
+    if changed:
+        autonomous.refresh(root,c.inspect(root),clock(),enabled=policy()["auto_promote"]=="gated")
     return changed
 
 
@@ -299,7 +304,7 @@ def publish(root):
     results={c.race_version(row) for row in state["results"]}
     report=c.read_rows(root/c.EVALUATIONS)
     incidents=c.read_rows(root/c.INCIDENTS)
-    head=["# 統合競馬研究モニター","研究専用。正式モデルの自動切替・実購入なし。",
+    head=["# 統合競馬研究モニター","研究専用。条件付き切替はこの統合版の仮想予想のみ。実購入なし。",
           f"番組 {plan.get('horizon_start_jst','未取得')} ～ {plan.get('horizon_end_jst','未取得')}（JST）",
           "|区分|予定|発走前取得|結果取得|除外・未確認|取消|累計適格|",
           "|---|---:|---:|---:|---:|---:|---:|"]
@@ -327,6 +332,7 @@ def publish(root):
             return f"{a:.6f}／{b:.6f}" if isinstance(a,(int,float)) and isinstance(b,(int,float)) else "未計測"
         n=gate.get("scored_races",0)
         head.append(f"|{domain.upper()}|{n}|{metric('log_loss')}|{metric('brier')}|{'審査可能' if gate.get('promotion_ready') is True else '保留'}|")
+    head+=autonomous.monitor_lines(root)
     head+=["","## 障害",f"直近の記録: {incidents[-1]['captured_utc']} {incidents[-1]['stage']}" if incidents else "記録なし"]
     from .paper_dashboard import publish_paper
     publish_paper(root,plan,state)

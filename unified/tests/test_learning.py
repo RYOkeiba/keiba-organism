@@ -160,12 +160,15 @@ class LearningTests(unittest.TestCase):
              mock.patch.object(core,"inspect",return_value=state), \
              mock.patch.object(core,"read_json",return_value={}), \
              mock.patch.object(core,"write_json"), mock.patch.object(pipeline,"new_paper_view",return_value=False), \
+             mock.patch("unified.autonomous.previous",return_value=None), \
+             mock.patch("unified.autonomous.bootstrap",return_value=([],[])), \
+             mock.patch("unified.autonomous.refresh"), mock.patch.object(pipeline,"policy",return_value={"auto_promote":"gated"}), \
              mock.patch.object(core,"append_rows") as app:
             with self.assertRaisesRegex(ValueError, "observation time"):
                 pipeline.operate(Path("/tmp/fixture"), {"jra":provider}, None, mock.Mock(side_effect=[before,after,read_at]))
             app.assert_not_called()
             pipeline.operate(Path("/tmp/fixture"), {"jra":provider}, None,
-                             mock.Mock(side_effect=[before,read_at,after,after]))
+                             mock.Mock(side_effect=[before,read_at,after,after,after]))
             target = app.call_args.args[1][0]
             self.assertEqual(target["captured_utc"], core.iso(after))
             self.assertNotEqual(target["captured_utc"], core.iso(read_at))

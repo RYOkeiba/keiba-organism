@@ -132,9 +132,9 @@ class PaperWorld(unittest.TestCase):
     def test_paired_cohort_keeps_both_models_distinct(self):
         self.run_at("plan",self.before)
         p={str(n):0.2 for n in range(1,6)}
-        with patch("unified.learning.predict_live",return_value={
+        with patch("unified.autonomous.infer",return_value=({
             "baseline":{"model_id":"base","training_count":50,"probabilities":p},
-            "shadow":{"model_id":"candidate","training_count":50,"probabilities":p}}):
+            "shadow":{"model_id":"candidate","training_count":50,"probabilities":p}},None)):
             self.run_at("run",self.before)
         for prov in self.sources.values():
             prov.result=lambda _f,_r:{"finish":FINISH,"paper":EVIDENCE}
