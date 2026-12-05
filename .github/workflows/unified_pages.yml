@@ -1,0 +1,81 @@
+name: Publish unified research dashboards
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Unified due flat-race dispatcher", "Unified weekly flat-race planner"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: unified-research-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: >-
+      github.repository == 'RYOkeiba/keiba-organism' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.select.outputs.ready }}
+    steps:
+      - name: Require successful publishing step, not a no-due run
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          ready=yes
+          if [ "$EVENT" = workflow_run ]; then
+            completed=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --jq               '.jobs[].steps[] | select(.conclusion == "success" and (.name == "Publish changed partitions and both research monitors" or .name == "Publish plan and monitor, outside legacy paths only")) | .name')
+            if [ -z "$completed" ]; then ready=no; fi
+          fi
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.select.outputs.ready == 'yes'
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Package exactly the two public research views
+        if: steps.select.outputs.ready == 'yes'
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/unified-pages"
+          for f in unified_monitor.html unified_tips_roi.html; do
+            test -f "unified/docs/$f" && test ! -L "unified/docs/$f"
+            cp "unified/docs/$f" "$RUNNER_TEMP/unified-pages/$f"
+          done
+          cd "$RUNNER_TEMP/unified-pages"
+          cp unified_monitor.html index.html
+          touch .nojekyll
+          sha256sum unified_monitor.html unified_tips_roi.html > SHA256SUMS
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.select.outputs.ready == 'yes'
+        with:
+          path: ${{ runner.temp }}/unified-pages
+
+  deploy:
+    if: needs.package.outputs.ready == 'yes'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy already-public dashboards only
+        id: deployment
+        uses: actions/deploy-pages@v4
