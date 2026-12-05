@@ -9,7 +9,7 @@ from pathlib import Path
 from . import core as c, paper, autonomous, study_view
 from .budget_metrics import evaluate_budget
 from .mobile_view import enhance_paper
-from .dashboard_data import WITHHELD, build_dashboard_data, is_uniform
+from .dashboard_data import WITHHELD, build_dashboard_data, fixed_public_summary, is_uniform, public_paper_records
 
 MD=Path("UNIFIED_TIPS_ROI.md")
 HTML=Path("docs/unified_tips_roi.html")
@@ -90,7 +90,7 @@ def _budget_recommendation_table(src,recommendations,*,cohort=False):
 
 
 def budget_tables(src,budget):
-    src.extend(["## 1万円枠・戦略別効率","累計は全配分版・全モデルの仮想精算を合算した参考値です。"
+    src.extend(["## 1万円枠・戦略別効率","累計は公開対象の仮想精算だけを集計します。"
                 "新規ロックは全戦略で1万円を配分し、旧版の見送りは変更しません。"
                 "ROIは純損益÷実質投資。見送りは損失に含めません。単一のモデル・配分版の95%区間はJST開催日単位の再標本化。",""])
     _budget_metric_table(src,budget["metrics"])
@@ -116,17 +116,18 @@ def input_commit(ref="HEAD"):
 
 
 def publish_paper(root,plan,state,*,write_summary=True):
-    tickets=state["paper_tickets"]
-    settlements=state["paper_settlements"]
-    summary=paper.summary(tickets,settlements)
+    tickets,settlements=public_paper_records(state)
+    summary=fixed_public_summary(tickets,settlements)
     strategy=evaluate_budget(tickets,settlements)
     dashboard=build_dashboard_data(root,plan=plan,state=state,source_commit=input_commit("HEAD" if write_summary else "origin/main"),
                                    budget_summary=strategy,fixed_summary=summary)
     payload=json.dumps(dashboard,ensure_ascii=False,allow_nan=False,separators=(",",":"))
     if write_summary:
+        actual_tickets,actual_settlements=state["paper_tickets"],state["paper_settlements"]
         c.write_json(root/SUMMARY,c.signed({"schema_version":2,"paper_only":True,"roi_diagnostic_only":True,
                                        "net_roi_denominator":"stake_minus_refund",
-                                       "by_market":summary,"budget_efficiency":strategy}))
+                                       "by_market":paper.summary(actual_tickets,actual_settlements),
+                                       "budget_efficiency":evaluate_budget(actual_tickets,actual_settlements)}))
     by_version={}
     for t in tickets:
         by_version.setdefault(c.race_version(t),[]).append(t)
@@ -150,19 +151,21 @@ def publish_paper(root,plan,state,*,write_summary=True):
     title="# 仮想売買・予想カード"
     src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。",
          "[公開5タブモニター](https://ryokeiba.github.io/keiba-organism/unified_tips_roi.html) ｜ [表示用JSON](docs/dashboard_data.json)","",
-         *autonomous.monitor_lines(root),"## 当日・今後の予想（JST）"]
+         "予想と収支は、発走前に差が出たモデルの仮想記録だけを表示します。","",
+         *[line.replace("uniform_no_training_v1","非公開の研究対照") for line in autonomous.monitor_lines(root)],
+         "## 当日・今後の予想（JST）"]
     table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率","S5の仮想配分・理由／S1の対照"),display)
     budget_tables(src,strategy)
     src.extend(["## 固定100円版の累計（1万円戦略とは別）",
-                "基準と候補が両方精算された同一レースだけを比較。基準のみの参考成績は別集計。",
+                "公開対象に残ったモデル別の仮想成績。モデルごとに対象レース数が異なります。",
                 "ROI＝純損益÷（投資−返還）。的中率は全額返還レースを除く。払戻と返還は別表示。",""])
     rows=[]
     for r in summary:
-        rows.append((r["scope"].upper(),"比較" if r["cohort"]=="paired" else "基準のみ・参考",
-                     r["model_role"],paper.LABELS[r["kind"]],r["eligible_races"],r["hit_count"],pct(r["hit_rate_pct"]),
+        rows.append((r["scope"].upper(),r["model_role"],
+                     r["model_id"],paper.LABELS[r["kind"]],r["eligible_races"],r["hit_count"],pct(r["hit_rate_pct"]),
                      r["total_stake_jpy"],r["total_refund_jpy"],r["total_payout_jpy"],r["net_profit_jpy"],pct(r["roi_pct"]),
                      r["max_drawdown_jpy"]))
-    table(src,("区分","集計","モデル","券種","件数","的中","的中率","投資","返還","払戻","純損益","ROI","最大DD"),rows)
+    table(src,("区分","役割","モデル","券種","件数","的中","的中率","投資","返還","払戻","純損益","ROI","最大DD"),rows)
     src.extend(["## 直近の精算（20レースまで）",""])
     by_sha={t["sha256"]:t for t in tickets}
     result_for={r["sha256"]:r for r in state["results"]}

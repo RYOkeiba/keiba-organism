@@ -90,34 +90,36 @@ class DashboardDataTests(unittest.TestCase):
         self.assertNotIn("message", public)
         self.assertNotIn("url", public)
 
-    def test_summary_cohorts_unmixed_and_malformed_summary_rejected(self):
-        path = self.root / "ledger/paper_roi_summary.json"
-        split = {"allocation_version": "full_budget_v2", "model_id": "uniform",
-                 "strategy_id": "S5_adaptive_allocator", "roi_pct": None}
-        combined = {"strategy_id": "S5_adaptive_allocator", "mixed_cohorts": True, "roi_pct": 1}
-        summary = {"budget_efficiency": {"cohort_metrics": [split], "metrics": [combined]}}
-        core.write_json(path, core.signed(summary))
-        result = self.project()
-        self.assertEqual(result["strategies"], [split])
-        self.assertEqual(result["strategy_totals"], [combined])
-        core.write_json(path, summary)
-        with self.assertRaisesRegex(ValueError, "SHA-256"):
-            self.project()
-
-    def test_uniform_ranking_and_stakes_stay_off_public_payload(self):
+    def test_public_finance_excludes_uniform_even_if_internal_summary_has_it(self):
         self.set_snapshot(True)
         self.set_ticket()
-        row=self.state["paper_tickets"][0]
-        row["model_id"]="uniform_no_training_v1"
-        row["allocation_reason"]="Do not show a horse-number order as a recommendation"
+        baseline=self.state["paper_tickets"][0]
+        baseline["model_id"]="uniform_no_training_v1"
+        shadow=baseline | {"sha256":"f"*64,"model_role":"shadow","model_id":"race_relative_calibrated_v4",
+                           "probabilities":{"1":0.8,"2":0.2}}
+        self.state["paper_tickets"].append(shadow)
+        outcome={"kind":"win","stake_jpy":100,"refund_jpy":0,"payout_jpy":300,"hits":1}
+        self.state["paper_settlements"]=[
+            {**self.version,"ticket_sha256":row["sha256"],"captured_utc":"2026-12-06T01:05:00+00:00",
+             "result_sha256":"e"*64,"sha256":code*64,"outcomes":[outcome | {"payout_jpy":amount}]}
+            for row,code,amount in [(baseline,"a",1200),(shadow,"b",300)]]
+        core.write_json(self.root/"ledger/paper_roi_summary.json",core.signed(
+            {"budget_efficiency":{"metrics":[{"model_id":"uniform_no_training_v1","net_profit_jpy":1100}]}}))
         view=self.project()
-        public=view["races"][0]["portfolios"][0]
-        self.assertEqual(public["forecast_status"],"withheld_uniform")
-        self.assertEqual(public["marks"],[])
-        self.assertEqual(public["tickets"],[])
-        self.assertIsNone(public["allocation_reason"])
+        actual=view["races"][0]["portfolios"]
+        self.assertEqual([x["model_id"] for x in actual],["race_relative_calibrated_v4"])
+        self.assertEqual(actual[0]["marks"][0]["number"],1)
+        public_total=next(x for x in view["fixed100"] if x["scope"]=="total")
+        self.assertEqual((public_total["model_role"],public_total["net_profit_jpy"]),("shadow",200))
+        points=next(x["points"] for x in view["analytics"] if x["scope"]=="total")
+        self.assertEqual(points[-1]["equity_jpy"],200)
+        self.assertNotIn("uniform_no_training_v1",json.dumps(view))
+        self.assertEqual(len(self.state["paper_settlements"]),2)
         self.assertEqual(self.state["paper_tickets"][0]["tickets"][0]["numbers"],[1])
-        # A non-uniform model is not hidden merely because its first pick is #1.
-        row.update(model_id="race_relative_calibrated_v4",model_role="shadow",
-                   probabilities={"1":0.65,"2":0.35})
-        self.assertEqual(self.project()["races"][0]["portfolios"][0]["marks"][0]["number"],1)
+
+    def test_equal_probabilities_of_any_model_are_not_a_public_ranking(self):
+        self.set_snapshot(True)
+        self.set_ticket()
+        self.state["paper_tickets"][0]["probabilities"]={"1":0.5,"2":0.5}
+        self.assertEqual(self.project()["races"][0]["portfolios"],[])
+        self.assertEqual(self.project()["operations"]["captured_races"],1)

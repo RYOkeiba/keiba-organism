@@ -87,6 +87,8 @@ def _race(race, snapshots, results, by_version, settlements, capture):
         status = "cancelled"
     elif portfolios:
         status = "settled" if all(row["settlement"] is not None for row in portfolios) else "locked"
+    elif result:
+        status = "result_only"
     elif snapshot.get("pre_race_valid") is True:
         status = "captured_incomplete"
     elif snapshot.get("pre_race_valid") is False:
@@ -107,6 +109,7 @@ def _race(race, snapshots, results, by_version, settlements, capture):
         "scheduled_start_jst": c.stamp(race["scheduled_start_utc"]).astimezone(c.JST).isoformat(),
         "status": status,
         "captured_utc": snapshot.get("captured_utc"),
+        "pre_race_valid": snapshot.get("pre_race_valid"),
         "locked_utc": primary.get("captured_utc"),
         "snapshot_sha256": snapshot.get("sha256"),
         "result_captured_utc": result.get("captured_utc"),
@@ -245,6 +248,46 @@ def _sealed_calibration(state, model_info):
     return out
 
 
+def public_paper_records(state):
+    """Display only: remove the uniform control portfolios and their accounting rows."""
+    tickets = [t for t in state["paper_tickets"] if not is_uniform(t)]
+    allowed = {t["sha256"] for t in tickets}
+    return tickets, [s for s in state["paper_settlements"] if s["ticket_sha256"] in allowed]
+
+
+def fixed_public_summary(tickets, settlements):
+    from .paper import KINDS
+    fixed = {row["sha256"]: row for row in tickets if "strategy_id" not in row}
+    groups = defaultdict(list)
+    for settlement in settlements:
+        ticket = fixed.get(settlement["ticket_sha256"])
+        if not ticket:
+            continue
+        for scope in ("total", ticket["domain"]):
+            for item in settlement["outcomes"]:
+                if item["kind"] in KINDS:
+                    groups[(scope, ticket["model_id"], ticket["model_role"], item["kind"])].append((ticket, item))
+    out = []
+    for (scope, model, role, kind), rows in sorted(groups.items()):
+        outcomes = [o for t,o in sorted(rows, key=lambda x: (c.stamp(x[0]["scheduled_start_utc"]), x[0]["race_id"]))]
+        stake, refund, payout = (sum(x[k] for x in outcomes) for k in ("stake_jpy","refund_jpy","payout_jpy"))
+        risk = stake-refund
+        at_risk = sum(x["stake_jpy"] > x["refund_jpy"] for x in outcomes)
+        hits = sum(bool(x["hits"]) for x in outcomes)
+        balance = peak = drawdown = 0
+        for x in outcomes:
+            balance += x["payout_jpy"]+x["refund_jpy"]-x["stake_jpy"]
+            peak = max(peak, balance)
+            drawdown = max(drawdown, peak-balance)
+        out.append({"scope":scope,"model_id":model,"model_role":role,"cohort":"非同率のみ",
+                    "kind":kind,"eligible_races":len(outcomes),"hit_count":hits,
+                    "hit_rate_pct":100*hits/at_risk if at_risk else None,
+                    "total_stake_jpy":stake,"total_refund_jpy":refund,"total_payout_jpy":payout,
+                    "net_profit_jpy":balance,"roi_pct":100*balance/risk if risk else None,
+                    "max_drawdown_jpy":drawdown})
+    return out
+
+
 def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit=None,
                          budget_summary=None, fixed_summary=None):
     """Build JSON values only; callers own output, transactions and deploys."""
@@ -255,9 +298,10 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
     snapshots = {c.race_version(row): row for row in state["snapshots"]}
     results = {c.race_version(row): row for row in sorted(
         state["results"], key=lambda row: c.stamp(row["captured_utc"]))}
-    settlements = {row["ticket_sha256"]: row for row in state["paper_settlements"]}
+    tickets, settled = public_paper_records(state)
+    settlements = {row["ticket_sha256"]: row for row in settled}
     by_version = defaultdict(list)
-    for row in state["paper_tickets"]:
+    for row in tickets:
         by_version[c.race_version(row)].append(row)
     capture = {}
     for row in sorted(c.read_rows(root / "ledger/capture_status.jsonl"),
@@ -272,16 +316,23 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
     race_rows = [_race(row, snapshots, results, by_version, settlements, capture)
                  for row in sorted(races.values(), key=lambda row: (c.stamp(row["scheduled_start_utc"]),
                                                                     row["domain"], row["race_id"]))]
-    if budget_summary is None or fixed_summary is None:
-        published = _verified(root, "paper_roi_summary")
-        if budget_summary is None:
-            budget_summary = published.get("budget_efficiency", {})
-        if fixed_summary is None:
-            fixed_summary = published.get("by_market", [])
+    if budget_summary is None:
+        from .budget_metrics import evaluate_budget
+        budget_summary = evaluate_budget(tickets, settled)
+    if fixed_summary is None:
+        fixed_summary = fixed_public_summary(tickets, settled)
     learning = _verified(root, "autonomous_learning")
     models = {domain: _project(learning.get("domains", {}).get(domain, {}), (
         "active_model", "candidate_model", "eligible_settled", "training_ready", "evaluation", "drift",
-        "trials", "promotion_utc")) for domain in c.DOMAINS}
+        "promotion_utc")) for domain in c.DOMAINS}
+    for m in models.values():
+        if m.get("active_model") == "uniform_no_training_v1":
+            m["active_model"] = None
+        if "evaluation" in m:
+            e = m["evaluation"]
+            comparisons = {k:v for k,v in e.get("comparisons", {}).items()
+                           if k != "uniform" and (k != "active" or m.get("active_model"))}
+            m["evaluation"] = {**e,"comparisons":comparisons}
     study = _verified(root, "study_report")
     incidents = sorted(c.read_rows(root / c.INCIDENTS), key=lambda row: c.stamp(row["captured_utc"]))
     generated = c.stamp(c.iso(now if now is not None else c.now()))
@@ -305,7 +356,7 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
                                   "study_only")),
         "operations": {
             "coverage": plan.get("coverage", {}),
-            "captured_races": sum(row["status"] in ("captured_incomplete","locked","settled") for row in race_rows),
+            "captured_races": sum(row["pre_race_valid"] is True for row in race_rows),
             "settled_races": sum(row["status"] == "settled" for row in race_rows),
             "horizon_start_jst": plan.get("horizon_start_jst"),
             "horizon_end_jst": plan.get("horizon_end_jst"),
