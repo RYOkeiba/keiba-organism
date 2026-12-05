@@ -7,12 +7,14 @@ import hashlib
 from pathlib import Path
 
 
-def record(path, stage, code):
+def record(path, stage, code, *, race=None):
     if path.is_symlink():
         raise ValueError("Incident ledger must not be a symlink")
     path.parent.mkdir(parents=True,exist_ok=True)
     value={"stage":stage,"type":code,"captured_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
            "run_id":os.getenv("GITHUB_RUN_ID","local"),"attempt":os.getenv("GITHUB_RUN_ATTEMPT","1")}
+    if race is not None:
+        value.update({k:race[k] for k in ("domain","venue_code","race_id","scheduled_start_utc")})
     serial=lambda obj:json.dumps(obj,sort_keys=True,ensure_ascii=False,separators=(",",":"))
     value["sha256"]=hashlib.sha256(serial(value).encode()).hexdigest()
     needs_newline=False

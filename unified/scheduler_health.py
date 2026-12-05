@@ -91,6 +91,30 @@ def rate_gate(decision, history, now, run_number, entered_runner):
     return {**decision, "reason": "fallback_authorized"}
 
 
+def overlap_peer(decision, history, now, run_number):
+    """Identify overlapping origins; the serialized writer must recheck due work.
+
+    A peer's success is not proof that a newly due capture was handled. Never
+    suppress a whole pulse here, especially while that peer may still fail.
+    """
+    events={"native_schedule":"workflow_dispatch","manual_dispatch":"schedule"}
+    alternate=events.get(decision.get("source"))
+    if not decision.get("allowed") or alternate is None or not isinstance(history,list):
+        return None
+    eligible=[]
+    for row in history:
+        if (not isinstance(row,dict) or row.get("path")!=RUNNER or row.get("head_branch")!="main"
+                or row.get("event")!=alternate or row.get("run_attempt")!=1
+                or not positive_id(row.get("run_number")) or row["run_number"]>=run_number
+                or not positive_id(row.get("id"))):
+            continue
+        created=stamp(row.get("created_at"))
+        if (created is not None and timedelta(0)<=now-created<=timedelta(minutes=6)
+                and (row.get("status") in ACTIVE or row.get("conclusion")=="success")):
+            eligible.append((created,row["id"]))
+    return max(eligible)[1] if eligible else None
+
+
 def gh_json(endpoint):
     out = subprocess.run(["gh", "api", endpoint], check=True, capture_output=True, timeout=12)
     return json.loads(out.stdout)
@@ -115,23 +139,31 @@ def main():
             raise ValueError("pulse is not running on the trusted default branch")
         payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
         decision = source_gate(os.environ["GITHUB_EVENT_NAME"], payload, attempt, now)
-        if decision["allowed"] and decision["source"] == "workflow_run_fallback":
-            history = None
+        history = None
+        if decision["allowed"] and decision["source"] in {"workflow_run_fallback","native_schedule","manual_dispatch"}:
             try:
                 doc = gh_json(f"repos/{REPO}/actions/workflows/unified_runner.yml/runs?branch=main&per_page=80")
                 history = doc.get("workflow_runs") if isinstance(doc, dict) else None
             except (OSError, ValueError, subprocess.SubprocessError):
                 pass
             decision = rate_gate(decision, history, now, number, entered_runner)
-        record = {"schema_version": 1, "github_event": os.environ["GITHUB_EVENT_NAME"], **decision}
-        lines = ("allowed=" + ("yes" if decision["allowed"] else "no"), "source=" + decision["source"])
+        peer=overlap_peer(decision,history,now,number)
+        record = {"schema_version": 1, "github_event": os.environ["GITHUB_EVENT_NAME"], **decision,"overlap_peer_id":peer}
+        lines = ["allowed=" + ("yes" if decision["allowed"] else "no"), "source=" + decision["source"]]
+        if peer:
+            lines.append(f"overlap={peer}")
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:
             out.write("\n".join(lines) + "\n")
     elif mode == "finish":
         record = {"schema_version": 1, "github_event": os.environ["GITHUB_EVENT_NAME"],
                   "source": os.environ["PULSE_SOURCE"], "due": os.environ["PULSE_DUE"],
                   "runtime_step": os.environ["PULSE_RUNTIME"],
-                  "publish_step": os.environ["PULSE_PUBLISH"]}
+                  "publish_step": os.environ["PULSE_PUBLISH"],
+                  "capture_push_sha": os.getenv("CAPTURE_PUSH_SHA") or None,
+                  "capture_push_confirmed_utc": os.getenv("CAPTURE_PUSH_CONFIRMED_UTC") or None,
+                  "settle_push_sha": os.getenv("SETTLE_PUSH_SHA") or None,
+                  "overlap_peer_id": os.getenv("OVERLAP_PEER") or None,
+                  "redundant_overlap": os.getenv("REDUNDANT_OVERLAP") == "yes"}
     else:
         raise ValueError("usage: python -m unified.scheduler_health gate|finish")
     record |= {"run_id": runid, "attempt": attempt, "recorded_utc": now.isoformat()}

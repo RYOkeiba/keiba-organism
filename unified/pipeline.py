@@ -1,18 +1,21 @@
 """Weekly planning and due-task dispatch for independent, paper-only research."""
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
 from importlib import import_module
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 
 from . import core as c
 from . import incident, paper, autonomous
-from .source import Fetch
+from .source import Fetch, SourceError
 
 CURSOR=Path("ledger/cursor.json")
 MONITOR=Path("UNIFIED_MONITOR.md")
@@ -21,6 +24,9 @@ PAPER_MD=Path("UNIFIED_TIPS_ROI.md")
 PAPER_SUMMARY=Path("ledger/paper_roi_summary.json")
 HORIZON=7
 MAX_TASKS=75
+CAPTURE_WORK_SECONDS=75
+CAPTURE_STATUS=Path("ledger/capture_status.jsonl")
+CAPTURE_VIEW=Path("ledger/capture_view.json")
 
 
 def policy():
@@ -117,15 +123,24 @@ def coverage_complete(plan, day):
     return all(status in {"published","no_meeting"} for status in statuses)
 
 
+def capture_digest(root):
+    path=root/CAPTURE_STATUS
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
 def new_paper_view(root):
     summary=c.read_json(root/PAPER_SUMMARY)
-    return summary is None or c.verify(summary).get("schema_version")!=2 or not (root/PAPER_MD).is_file()
+    if summary is None or c.verify(summary).get("schema_version")!=2 or not (root/PAPER_MD).is_file():
+        return True
+    current=capture_digest(root)
+    receipt=c.read_json(root/CAPTURE_VIEW)
+    return current is not None and (receipt is None or c.verify(receipt).get("capture_status_sha256")!=current)
 
 
-def due(root, at):
+def due(root, at, *, phase="run"):
     plan=c.validated_plan(root)
     state=c.inspect(root)
-    if plan["races"] and (new_paper_view(root) or autonomous.previous(root) is None):
+    if phase!="capture" and plan["races"] and (new_paper_view(root) or autonomous.previous(root) is None):
         return True
     snaps={c.race_version(r) for r in state["snapshots"]}
     results={c.race_version(r) for r in state["results"]}
@@ -139,24 +154,41 @@ def due(root, at):
         v=c.race_version(row)
         if row.get("status")=="unconfirmed" or row["cancelled"] and (v not in ticketed or v in paid):
             continue
-        if not row["cancelled"] and v not in snaps and at>=c.stamp(row["pre_race_snapshot_window"][0]):
+        if phase!="settle" and not row["cancelled"] and v not in snaps and at>=c.stamp(row["pre_race_snapshot_window"][0]):
             return True
         key=":".join(v)
-        if (v not in results or v in ticketed and v not in paid) and at>=c.stamp(row["result_fetch_after"]) and (
+        if phase!="capture" and (v not in results or v in ticketed and v not in paid) and at>=c.stamp(row["result_fetch_after"]) and (
             key not in cursor or at>=c.stamp(cursor[key])
         ):
             return True
         day=c.stamp(row["scheduled_start_utc"]).astimezone(c.JST).date().isoformat()
         eligible_days.setdefault(day,[]).append(v)
-    return any(day not in cursor.get("trained_days",[]) and coverage_complete(plan,day) and set(versions)<=results
+    return phase!="capture" and any(day not in cursor.get("trained_days",[]) and coverage_complete(plan,day) and set(versions)<=results
                for day,versions in eligible_days.items())
 
 
-def operate(root, source, fetch, clock):
+def record_capture(root, race, captured, status, *, snapshot=None):
+    row=c.base_record(race,captured)|{"status":status,"run_id":os.environ.get("GITHUB_RUN_ID","local"),
+                                    "attempt":os.environ.get("GITHUB_RUN_ATTEMPT","1"),
+                                    "snapshot_sha256":snapshot["sha256"] if snapshot else None}
+    c.append_rows(root/CAPTURE_STATUS,[row])
+
+
+def official_failure(root, phase, race, error):
+    # Adapter failures are operational; ledger, model and clock validations
+    # remain outside this boundary and still fail the transaction closed.
+    match=re.search(r"\bHTTP ([45][0-9]{2})\b",str(error))
+    code=(f"http_{error.code}" if isinstance(error,HTTPError) else
+          "http_"+match[1] if match else "source_parse_or_transport")
+    incident.record(root/c.INCIDENTS,phase,code,race=race)
+    return code
+
+
+def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
     plan=c.validated_plan(root)
     old=c.inspect(root)
     previous=autonomous.previous(root)
-    boot=autonomous.bootstrap(old)
+    boot=autonomous.bootstrap(old) if phase!="settle" else None
     old_snapshots={c.race_version(r) for r in old["snapshots"]}
     old_results={c.race_version(r):r for r in old["results"]}
     ticketed={}
@@ -174,29 +206,60 @@ def operate(root, source, fetch, clock):
         if row.get("status")=="unconfirmed" or row["cancelled"] and (v not in ticketed or prior.get("paper") is not None):
             continue
         open_at,close_at=map(c.stamp,row["pre_race_snapshot_window"])
-        if not row["cancelled"] and v not in old_snapshots and at>=open_at:
+        if phase!="settle" and not row["cancelled"] and v not in old_snapshots and at>=open_at:
             tasks.append((row,"snapshot" if at<=close_at else "missed"))
-        if (v not in old_results or v in ticketed and prior.get("paper") is None) and at>=c.stamp(row["result_fetch_after"]):
+        if phase!="capture" and (v not in old_results or v in ticketed and prior.get("paper") is None) and at>=c.stamp(row["result_fetch_after"]):
             key=":".join(v)
             if key not in cursor or at>=c.stamp(cursor[key]):
                 tasks.append((row,"result"))
         pending.append(row)
     order={"snapshot":0,"missed":1,"result":2}
-    tasks.sort(key=lambda item:(order[item[1]],item[0]["scheduled_start_utc"],*c.race_key(item[0])))
-    changed=bool(plan["races"]) and (new_paper_view(root) or previous is None)
+    # Live capture is nearest deadline first, before synthetic missed rows or settlement.
+    tasks.sort(key=lambda item:(order[item[1]],c.stamp(item[0]["pre_race_snapshot_window"][1]),*c.race_key(item[0])))
+    changed=phase!="capture" and bool(plan["races"]) and (refresh_view or new_paper_view(root) or previous is None)
+    limited_venues=set()
     for race,kind in tasks[:MAX_TASKS]:
         domain=race["domain"]
+        venue=(domain,race["venue_code"])
         version=c.race_version(race)
+        if kind=="snapshot" and phase=="capture" and (clock()-at).total_seconds()>=CAPTURE_WORK_SECONDS:
+            continue  # Preserve already-valid locks' push margin.
         if kind in ("snapshot","missed"):
             close=c.stamp(race["pre_race_snapshot_window"][1])
             tick=clock()
-            features=source[domain].snapshot(fetch,race) if kind=="snapshot" and tick<=close else None
+            features=None
+            if kind=="snapshot" and tick<=close:
+                if venue in limited_venues:
+                    continue
+                try:
+                    features=source[domain].snapshot(fetch,race)
+                except (SourceError, ValueError, URLError, TimeoutError) as error:
+                    if phase=="run":
+                        raise  # Preserve compatibility for the legacy combined CLI.
+                    code=official_failure(root,phase,race,error)
+                    if code=="http_429":
+                        limited_venues.add(venue)
+                    if "horse_name" in str(error):
+                        record_capture(root,race,clock(),"captured_incomplete")
+                    changed=True
+                    continue
+                if (phase=="capture" and features is not None and isinstance(features,(tuple,list))
+                        and any(isinstance(horse,dict) and not str(horse.get("horse_name") or "").strip()
+                                for horse in features)):
+                    record_capture(root,race,clock(),"captured_incomplete")
+                    incident.record(root/c.INCIDENTS,phase,"incomplete_horse_names",race=race)
+                    changed=True
+                    continue  # Do not freeze an incomplete snapshot; a later pass may retry.
             row=c.snapshot_record(race,clock(),features)
             if row is not None:
                 row=c.signed(row)
                 c.append_rows(c.partition(root,row,"snapshots"),[row])
                 changed=True
-                if row["pre_race_valid"] and all(r.get("horse_name") for r in row["runners"]):
+                if not row["pre_race_valid"]:
+                    record_capture(root,race,clock(),"missed_window",snapshot=row)
+                    continue
+                locked=False
+                if all(r.get("horse_name") for r in row["runners"]):
                     models,evidence=autonomous.infer(row,boot,previous,clock)
                     locked_at=c.stamp(evidence["captured_utc"]) if evidence else clock()
                     # Reserve time for the final audit and transport; a second check is made at push.
@@ -210,8 +273,10 @@ def operate(root, source, fetch, clock):
                                                      model["training_count"],locked_at)
                             if fixed is not None:
                                 c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks])
+                                locked=True
                         if evidence:
                             c.append_rows(c.partition(root,evidence,autonomous.FORECAST),[evidence])
+                record_capture(root,race,clock(),"captured_with_tickets" if locked else "captured_incomplete",snapshot=row)
         else:
             prior=old_results.get(version)
             requested_at=clock()
@@ -220,7 +285,19 @@ def operate(root, source, fetch, clock):
                                               "refunds":{k:[] for k in paper.KINDS},
                                               "void_types":list(paper.KINDS)}}
             else:
-                answer=source[domain].result(fetch,race)
+                if venue in limited_venues:
+                    continue
+                try:
+                    answer=source[domain].result(fetch,race)
+                except (SourceError, ValueError, URLError, TimeoutError) as error:
+                    if phase=="run":
+                        raise
+                    code=official_failure(root,phase,race,error)
+                    if code=="http_429":
+                        limited_venues.add(venue)
+                    cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=2))
+                    changed=True
+                    continue
             # A runner's post-read clock is the conservative availability bound.
             # Never turn race time, request start, or a reversed clock into proof.
             observed_at=clock()
@@ -232,8 +309,16 @@ def operate(root, source, fetch, clock):
                 continue
             if not isinstance(answer,dict) or set(answer) not in ({"finish"},{"finish","paper"}):
                 raise ValueError("Result adapter emitted unknown fields")
-            pay=paper.validate_official(answer["paper"]) if answer.get("paper") is not None else None
-            finish=[] if race["cancelled"] and pay else c.validate_finish(answer["finish"])
+            try:
+                pay=paper.validate_official(answer["paper"]) if answer.get("paper") is not None else None
+                finish=[] if race["cancelled"] and pay else c.validate_finish(answer["finish"])
+            except ValueError as error:
+                if phase=="run":
+                    raise
+                official_failure(root,phase,race,error)
+                cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=2))
+                changed=True
+                continue
             if not prior or pay is not None:
                 row=c.signed(c.base_record(race,observed_at)|{"finish":finish,"paper":pay})
                 c.append_rows(c.partition(root,row,"results"),[row])
@@ -248,6 +333,8 @@ def operate(root, source, fetch, clock):
                 changed=True
             else:
                 cursor.pop(":".join(version),None)
+    if phase=="capture":
+        return changed
     available_days={}
     for row in pending:
         day=c.stamp(row["scheduled_start_utc"]).astimezone(c.JST).date().isoformat()
@@ -365,7 +452,7 @@ def publish(root):
     c.atomic(root/HTML,enhance("\n".join(page)+"\n").encode("utf-8"))
 
 
-def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False):
+def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False, refresh_view=False):
     """Keep the original workspace untouched until all checks and rendering pass."""
     with tempfile.TemporaryDirectory() as temporary:
         staged=Path(temporary)
@@ -376,20 +463,30 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False):
                     if src.is_symlink() or any(p.is_symlink() for p in src.rglob("*")):
                         raise ValueError("Symlink in pipeline output paths")
                     shutil.copytree(src,staged/directory)
+            for output in (PAPER_MD,MONITOR):
+                path=root/output
+                if path.is_symlink():
+                    raise ValueError("Symlink in pipeline output paths")
+                if path.is_file():
+                    shutil.copyfile(path,staged/output)
             policy()
             c.inspect(staged)
             if mode=="plan":
                 planned(staged,source,fetch,clock())
                 changed=True
-            elif mode=="run":
-                changed=operate(staged,source,fetch,clock)
+            elif mode in {"run","capture","settle"}:
+                changed=operate(staged,source,fetch,clock,phase=mode,refresh_view=refresh_view)
             else:
                 raise ValueError("Unknown pipeline stage")
             if not changed:
                 print("No due work; zero writes")
                 return True
             c.inspect(staged)
-            publish(staged)
+            if mode!="capture":
+                publish(staged)
+                digest=capture_digest(staged)
+                if digest is not None:
+                    c.write_json(staged/CAPTURE_VIEW,c.signed({"capture_status_sha256":digest}))
             for p in staged.rglob("*"):
                 if p.is_file():
                     destination=root/p.relative_to(staged)
@@ -398,7 +495,7 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False):
                         c.atomic(destination,raw)
             return True
         except (Exception,) as error:
-            stage=mode if mode in {"plan","run"} else "unknown"
+            stage=mode if mode in {"plan","run","capture","settle"} else "unknown"
             incident.record(root/c.INCIDENTS,stage,type(error).__name__)
             if raise_errors:
                 raise
@@ -408,14 +505,16 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False):
 
 def main():
     a=argparse.ArgumentParser()
-    a.add_argument("stage",choices=("plan","run","due"))
+    a.add_argument("stage",choices=("plan","run","due","capture","settle"))
     a.add_argument("--root",type=Path,default=Path("unified"))
+    a.add_argument("--phase",choices=("run","capture","settle"),default="run")
+    a.add_argument("--refresh-view",action="store_true")
     v=a.parse_args()
     if v.stage=="due":
-        print("yes" if due(v.root,c.now()) else "no")
+        print("yes" if due(v.root,c.now(),phase=v.phase) else "no")
         return
     source=providers()
-    raise SystemExit(0 if transaction(v.root,v.stage,source,Fetch()) else 1)
+    raise SystemExit(0 if transaction(v.root,v.stage,source,Fetch(),refresh_view=v.refresh_view) else 1)
 
 
 if __name__=="__main__":

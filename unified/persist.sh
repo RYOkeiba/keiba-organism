@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -eu
-mode="${1:?plan, runner or failure}"
+mode="${1:?plan, runner, capture, settle or failure}"
+case "$mode" in plan|runner|capture|settle|failure) ;; *) exit 2 ;; esac
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
@@ -24,7 +25,12 @@ if [ "$mode" = failure ]; then
 else
   # Protect this job's checkout, not independent changes made by other jobs.
   git diff --quiet HEAD -- data/races.json data/predictions.json data/evaluations.json data/generations.json policy.json ledger legacy_orphans.json .github/workflows/metabolism.yml
-  for path in unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html; do
+  if [ "$mode" = capture ]; then
+    paths='unified/data unified/ledger/capture_status.jsonl unified/ledger/incidents.jsonl'
+  else
+    paths='unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html'
+  fi
+  for path in $paths; do
     if [ -e "$path" ]; then git add -- "$path"; fi
   done
   git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md' ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html'

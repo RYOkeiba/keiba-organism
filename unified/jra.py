@@ -445,7 +445,10 @@ def snapshot(fetch, race):
         return None
     if live.get("card_url") != card or live["scheduled_start_jst"] != race["scheduled_start_jst"]:
         raise SourceError("JRA card changed before runner snapshot")
-    return runner_rows(table, heads[n])
+    runners = runner_rows(table, heads[n])
+    if any(not row.get("horse_name") for row in runners):
+        raise SourceError("Missing horse_name in live JRA card")
+    return runners
 
 
 # Exact JRA result labels in the race-local final payout unit, not odds.

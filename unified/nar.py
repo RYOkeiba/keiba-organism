@@ -7,6 +7,8 @@ import unicodedata
 from urllib.parse import parse_qs, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
+from .source import SourceError
+
 HOST = "www.keiba.go.jp"
 BASE = f"https://{HOST}/KeibaWeb/TodayRaceInfo/"
 JST = ZoneInfo("Asia/Tokyo")
@@ -396,6 +398,8 @@ def snapshot(fetch, race):
             order.append(current)
     if len(order)<2:
         raise ValueError("too few verified NAR declarations")
+    if any(not row.get("horse_name") for row in order):
+        raise SourceError("Missing horse_name in live NAR card")
     return sorted(order,key=lambda x:x["number"])
 
 
