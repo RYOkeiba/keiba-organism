@@ -64,10 +64,10 @@ SCRIPT = r"""
   const tips=document.title.includes("予想カード");
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
   const headings=[...main.querySelectorAll("h2")];
-  const ids=tips?["predictions","performance","analysis","fixed","settlements"]:["coverage","models","incidents"];
-  headings.forEach((h,i)=>{if(ids[i])h.id=ids[i]});
+  const ids=[["当日・今後の予想","predictions"],["1万円枠・戦略別効率","performance"],["配分分析","analysis"],["固定100円版","fixed"],["直近の精算","settlements"],["公式番組","coverage"],["シャドー比較","models"],["事前封印","live-scores"],["自律学習","live-scores"],["事後の定量診断研究","study"],["障害","incidents"]];
+  headings.forEach(h=>{const hit=ids.find(([prefix])=>h.textContent.startsWith(prefix));if(hit)h.id=hit[1]});
   const nav=el("nav","mobile-nav");nav.setAttribute("aria-label","研究メニュー");
-  const links=tips?[["予想","#predictions"],["成績","#performance"],["自律考察","#analysis"],["精算","#settlements"],["稼働状況","unified_monitor.html"]]:[["予想","unified_tips_roi.html#predictions"],["成績","unified_tips_roi.html#performance"],["自律考察","unified_tips_roi.html#analysis"],["稼働状況","#top"]];
+  const links=tips?[["予想","#predictions"],["成績","#performance"],["配分分析","#analysis"],["研究","#study"],["精算","#settlements"],["稼働状況","unified_monitor.html"]]:[["予想","unified_tips_roi.html#predictions"],["成績","unified_tips_roi.html#performance"],["配分分析","unified_tips_roi.html#analysis"],["研究","#study"],["稼働状況","#top"]];
   main.id="top";
   for(const [name,url] of links){const a=el("a",null,name);a.href=url;nav.append(a)}
   document.body.append(nav);

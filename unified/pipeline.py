@@ -14,7 +14,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from . import core as c
-from . import incident, paper, autonomous
+from . import incident, paper, autonomous, study_view
+from .study import is_reserved
 from .source import Fetch, SourceError
 
 CURSOR=Path("ledger/cursor.json")
@@ -132,7 +133,7 @@ def new_paper_view(root):
     summary=c.read_json(root/PAPER_SUMMARY)
     if (summary is None or c.verify(summary).get("schema_version")!=2
             or "cohort_metrics" not in summary.get("budget_efficiency",{})
-            or not (root/PAPER_MD).is_file()):
+            or not (root/PAPER_MD).is_file() or study_view.stale(root,root/PAPER_MD)):
         return True
     current=capture_digest(root)
     receipt=c.read_json(root/CAPTURE_VIEW)
@@ -276,7 +277,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                             if fixed is not None:
                                 c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks])
                                 locked=True
-                        if evidence:
+                        if evidence and not is_reserved(row):
                             c.append_rows(c.partition(root,evidence,autonomous.FORECAST),[evidence])
                 record_capture(root,race,clock(),"captured_with_tickets" if locked else "captured_incomplete",snapshot=row)
         else:
@@ -422,6 +423,7 @@ def publish(root):
         n=gate.get("scored_races",0)
         head.append(f"|{domain.upper()}|{n}|{metric('log_loss')}|{metric('brier')}|{'審査可能' if gate.get('promotion_ready') is True else '保留'}|")
     head+=autonomous.monitor_lines(root)
+    head+=study_view.lines(root)
     head+=["","## 障害",f"直近の記録: {incidents[-1]['captured_utc']} {incidents[-1]['stage']}" if incidents else "記録なし"]
     from .paper_dashboard import publish_paper
     publish_paper(root,plan,state)

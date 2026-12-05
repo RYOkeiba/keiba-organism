@@ -422,7 +422,7 @@ def monitor_lines(root):
     reasons={"insufficient_paired_races":"比較件数不足","insufficient_race_days":"開催日数不足",
              "paired_improvement_not_established":"改善未証明・見送り","promotion_gate_passed":"昇格条件合格",
              "no_new_registered_challenger":"新候補なし","promotion_disabled":"昇格無効"}
-    out=["","## 自律学習・昇格判定（仮想予想のみ）",
+    out=["","## 事前封印の実測採点（自律学習・昇格判定）",
          f"学習開始: 分野ごとに確定{WARMUP}件。昇格: 事前ロックした同一レース{MIN_SCORED}件・10開催日以上。"]
     for domain,d in report["domains"].items():
         e=d["evaluation"]

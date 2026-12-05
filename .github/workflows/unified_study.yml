@@ -1,0 +1,124 @@
+name: Unified independent post-race study
+on:
+  workflow_run:
+    workflows: ['Unified due flat-race dispatcher']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '15 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: independent-unified-study
+  cancel-in-progress: false
+
+jobs:
+  study:
+    if: >-
+      github.repository == 'RYOkeiba/keiba-organism' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            unified/requirements.txt
+      - name: Compare only settled study sample, independently of the capture queue
+        id: digest
+        shell: bash
+        run: |
+          set -eu
+          digest="$(python -m unified.study --root unified --digest-only)"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          path=unified/ledger/study_report.json
+          previous=""
+          if [[ -f "$path" ]]; then
+            previous="$(jq -er '.settled_dataset_sha256 | select(test("^[0-9a-f]{64}$"))' "$path")"
+          fi
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ "$digest" == "$previous" ]]; then
+            echo 'ready=no' >> "$GITHUB_OUTPUT"
+            echo 'Settled study sample unchanged; zero writes.'
+          else
+            echo 'ready=yes' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install pinned study dependencies
+        if: steps.digest.outputs.ready == 'yes'
+        run: python -m pip install -r requirements.txt -r unified/requirements.txt
+      - name: Test study and all preserved modules
+        if: steps.digest.outputs.ready == 'yes'
+        shell: bash
+        run: |
+          set -eu
+          python -m unittest discover -s tests -v
+          (cd unified && PYTHONPATH=.. python -m unittest discover -s tests -v)
+          python -m unittest discover -s unified/backtest/tests -v
+      - name: Score only the independent chronological cohort
+        if: steps.digest.outputs.ready == 'yes'
+        env:
+          SOURCE_SHA: ${{ steps.digest.outputs.source_sha }}
+          PREVIOUS: ${{ steps.digest.outputs.previous }}
+        shell: bash
+        run: |
+          set -eu
+          args=()
+          if [[ -n "$PREVIOUS" ]]; then args=(--previous-digest "$PREVIOUS"); fi
+          python -m unified.study --root unified --output "$RUNNER_TEMP/study" --source-sha "$SOURCE_SHA" "${args[@]}"
+      - name: Preserve the study report and source receipt
+        if: steps.digest.outputs.ready == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-study-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/study/
+          if-no-files-found: error
+      - name: Publish only the two independent study reports
+        if: steps.digest.outputs.ready == 'yes'
+        env:
+          BEFORE: ${{ steps.digest.outputs.previous }}
+        shell: bash
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Start again from current main. Its live locks/settlements are never edited.
+          git pull --ff-only origin main
+          path=unified/ledger/study_report.json
+          current=""
+          if [[ -f "$path" ]]; then current="$(jq -er .settled_dataset_sha256 "$path")"; fi
+          if [[ "$current" != "$BEFORE" ]]; then
+            echo 'A newer study has already been published; preserve it.'
+            exit 0
+          fi
+          cmp -s "$RUNNER_TEMP/study/ledger/study_report.json" "$path" &&
+            cmp -s "$RUNNER_TEMP/study/STUDY_REPORT.md" unified/STUDY_REPORT.md && exit 0
+          cp "$RUNNER_TEMP/study/ledger/study_report.json" "$path"
+          cp "$RUNNER_TEMP/study/STUDY_REPORT.md" unified/STUDY_REPORT.md
+          git add -- "$path" unified/STUDY_REPORT.md
+          git diff --cached --quiet -- . ":(exclude)$path" ':(exclude)unified/STUDY_REPORT.md'
+          git commit -m 'Unified research: independent study [skip ci]'
+          git pull --rebase origin main
+          git diff --quiet HEAD^ HEAD -- . ":(exclude)$path" ':(exclude)unified/STUDY_REPORT.md'
+          git push origin HEAD:main

@@ -2,7 +2,7 @@
 import html
 from pathlib import Path
 
-from . import core as c, paper, autonomous
+from . import core as c, paper, autonomous, study_view
 from .budget_metrics import evaluate_budget
 from .mobile_view import enhance
 
@@ -87,7 +87,7 @@ def budget_tables(src,budget):
     if budget.get("cohort_metrics"):
         src.extend(["モデルID・配分版別の精算。legacyは配分版の記載がない旧記録です。",""])
         _budget_metric_table(src,budget["cohort_metrics"],cohort=True)
-    src.extend(["## 自律考察","標本不足なら勝者なし。異なるモデル・配分版は混ぜて推奨せず、運用中の配分は自動変更しません。",""])
+    src.extend(["## 配分分析（budget_metrics）","標本不足なら勝者なし。異なるモデル・配分版は混ぜて推奨せず、運用中の配分は自動変更しません。",""])
     _budget_recommendation_table(src,budget["recommendations"])
     if budget.get("cohort_recommendations"):
         src.extend(["モデルID・配分版別の比較は、全戦略が精算された同一レースだけを対象にします。",""])
@@ -158,6 +158,7 @@ def publish_paper(root,plan,state):
     table(src,("発走","レース","モデル","戦略","印","確定上位","的中券種","投資","返還","払戻","純損益"),recent)
     if not recent:
         src.append("精算済みの仮想買い目はまだありません。")
+    src.extend(study_view.lines(root))
     src.extend(["","[統合研究モニターへ戻る](UNIFIED_MONITOR.md)"])
     c.atomic(root/MD,("\n".join(src)+"\n").encode())
     output=['<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',

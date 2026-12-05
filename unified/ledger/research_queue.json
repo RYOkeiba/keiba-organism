@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "hypotheses": [
+    {
+      "id": "distance_course",
+      "category": "racing",
+      "source": "Official JRA/NAR pre-race card, prior date and distance/surface/venue-qualified form only.",
+      "slice": {},
+      "registered_at": "2026-12-05T09:34:22+00:00",
+      "assessment_period": ["2026-12-06", "2027-01-17"],
+      "replication_period": ["2027-01-18", "2027-02-28"],
+      "expected": {"log_loss": "lower", "brier": "lower"},
+      "rejection": "Reject unless both paired metrics reach minimum improvement and their multiplicity-adjusted upper bounds are negative in both independent date windows.",
+      "min_effect": {"log_loss": 0.001, "brier": 0.001}
+    },
+    {
+      "id": "temperature",
+      "category": "ml",
+      "source": "Past-only predictions from isolated official pre-race card features and their point-in-time label receipts.",
+      "slice": {},
+      "registered_at": "2026-12-05T09:34:22+00:00",
+      "assessment_period": ["2026-12-06", "2027-01-17"],
+      "replication_period": ["2027-01-18", "2027-02-28"],
+      "expected": {"log_loss": "lower", "brier": "lower"},
+      "rejection": "Reject if either metric fails the corrected paired criterion in either window; a calibration-only fit without future-fold gain is insufficient.",
+      "min_effect": {"log_loss": 0.001, "brier": 0.001}
+    },
+    {
+      "id": "draw_surface_distance",
+      "category": "racing",
+      "source": "Official pre-race card's declared number, surface and distance.",
+      "slice": {"surface": "turf"},
+      "registered_at": "2026-12-05T09:34:22+00:00",
+      "assessment_period": ["2026-12-06", "2027-01-17"],
+      "replication_period": ["2027-01-18", "2027-02-28"],
+      "expected": {"log_loss": "lower", "brier": "lower"},
+      "rejection": "Reject unless both adjusted paired comparisons show their required gain in both windows; empty slices are inconclusive.",
+      "min_effect": {"log_loss": 0.001, "brier": 0.001}
+    },
+    {
+      "id": "conditional_choice",
+      "category": "ml",
+      "source": "Same official pre-race runner features as isolated control; replace the training objective only.",
+      "slice": {},
+      "registered_at": "2026-12-05T09:34:22+00:00",
+      "assessment_period": ["2026-12-06", "2027-01-17"],
+      "replication_period": ["2027-01-18", "2027-02-28"],
+      "expected": {"log_loss": "lower", "brier": "lower"},
+      "rejection": "Reject if the within-race choice likelihood does not reproduce improvement versus weighted runner-logistic control in both metrics and windows.",
+      "min_effect": {"log_loss": 0.001, "brier": 0.001}
+    },
+    {
+      "id": "rest_interval",
+      "category": "racing",
+      "source": "Official pre-race card form display with authenticated prior JST dates only.",
+      "slice": {},
+      "registered_at": "2026-12-05T09:34:22+00:00",
+      "assessment_period": ["2026-12-06", "2027-01-17"],
+      "replication_period": ["2027-01-18", "2027-02-28"],
+      "expected": {"log_loss": "lower", "brier": "lower"},
+      "rejection": "Reject if the log-rest term fails the required gain or cannot be replicated; missing past form is inconclusive.",
+      "min_effect": {"log_loss": 0.001, "brier": 0.001}
+    },
+    {
+      "id": "stronger_shrinkage",
+      "category": "ml",
+      "source": "Point-in-time official race receipts prior to prediction cutoff; no target race label or payout.",
+      "slice": {},
+      "registered_at": "2026-12-05T09:34:22+00:00",
+      "assessment_period": ["2026-12-06", "2027-01-17"],
+      "replication_period": ["2027-01-18", "2027-02-28"],
+      "expected": {"log_loss": "lower", "brier": "lower"},
+      "rejection": "Reject if stronger prior shrinkage fails paired corrected bounds and minimum effects in either window.",
+      "min_effect": {"log_loss": 0.001, "brier": 0.001}
+    }
+  ]
+}
