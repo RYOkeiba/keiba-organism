@@ -2,7 +2,7 @@
 import html
 from pathlib import Path
 
-from . import core as c, paper
+from . import core as c, paper, autonomous
 from .budget_metrics import evaluate_budget
 from .mobile_view import enhance
 
@@ -105,7 +105,7 @@ def publish_paper(root,plan,state):
             display.append((when,label,status,ticket["model_id"]+" / "+ticket.get("strategy_id","固定100円"),marks(ticket),detail))
     title="# 仮想売買・予想カード"
     src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。","",
-         "## 当日・今後の予想（JST）"]
+         *autonomous.monitor_lines(root),"## 当日・今後の予想（JST）"]
     table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率","S5の仮想配分・理由／S1の対照"),display)
     budget_tables(src,strategy)
     src.extend(["## 固定100円版の累計（1万円戦略とは別）",

@@ -29,7 +29,7 @@ RACE_FIELDS = frozenset(("domain","venue_code","race_number","race_id","grade","
 PLAN = Path("ledger/weekly_plan.json")
 INCIDENTS = Path("ledger/incidents.jsonl")
 EVALUATIONS = Path("ledger/shadow_eval.jsonl")
-PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements"))
+PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements", "learning_forecasts"))
 
 
 def stamp(value):

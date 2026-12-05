@@ -281,7 +281,7 @@ def _score(probs, win):
     return -math.log(probs[win]), math.fsum((p - int(i == win)) ** 2 for i, p in enumerate(probs))
 
 
-def _paired_bootstrap(scored, *, count, length, seed):
+def _paired_bootstrap(scored, *, count, length, seed, upper_quantile=0.95):
     # All races on a date move together. Resample contiguous blocks of race days,
     # with wrap-around; sampling retains race-weighted paired differences.
     by_day = defaultdict(list)
@@ -303,10 +303,10 @@ def _paired_bootstrap(scored, *, count, length, seed):
         for i in range(2):
             samples[i].append(math.fsum(row[i + 1] for row in picked) / n)
     # Deliberately choose the higher empirical quantile.
-    return [sorted(items)[min(count - 1, math.ceil((count - 1) * 0.95))] for items in samples]
+    return [sorted(items)[min(count - 1, math.ceil((count - 1) * upper_quantile))] for items in samples]
 
 
-def _fit_fold(train, tests, seed, *, challenger_model=LIVE_SHADOW):
+def _fit_fold(train, tests, seed, *, challenger_model=LIVE_SHADOW, regularization=1.0):
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.feature_extraction import DictVectorizer
     from sklearn.linear_model import LogisticRegression
@@ -320,7 +320,7 @@ def _fit_fold(train, tests, seed, *, challenger_model=LIVE_SHADOW):
     x = vec.fit_transform(all_train)
     scaler = StandardScaler()
     xs = scaler.fit_transform(x)
-    logistic = LogisticRegression(max_iter=400, random_state=seed)
+    logistic = LogisticRegression(C=regularization, max_iter=400, random_state=seed)
     if challenger_model == DIAGNOSTIC_SHADOW:
         tree = HistGradientBoostingClassifier(max_iter=100, learning_rate=0.04, max_leaf_nodes=7,
                                               min_samples_leaf=45, l2_regularization=3.0,
@@ -447,8 +447,8 @@ def evaluate(snapshots, results, *, seed=20261205, min_train_races=50, test_days
     return report
 
 
-def predict_live(snapshot, snapshots, label_results, *, seed=20261205):
-    """Paper-only inference from a verified card and strictly earlier finalized labels."""
+def live_training(snapshot, snapshots, label_results, *, seed=20261205, frozen_at=None):
+    """Build a point-in-time training fold from independently verified inputs."""
     if type(seed) is not int or not 0 <= seed <= 2**32 - 1:
         raise ValueError("invalid live prediction seed")
     target = _snapshot(snapshot)
@@ -480,9 +480,16 @@ def predict_live(snapshot, snapshots, label_results, *, seed=20261205):
     live=by_key.pop(target["key"])
     train=[]
     for card in sorted(by_key.values(),key=lambda row:(row["start"],row["key"])):
-        winner=_winner(_as_of(versions.get(card["key"],[]),live["cutoff"]),card)
-        if winner is not None:
+        cutoff=min(live["cutoff"],frozen_at) if frozen_at is not None else live["cutoff"]
+        winner=_winner(_as_of(versions.get(card["key"],[]),cutoff),card)
+        if winner is not None and card["start"]<cutoff and card["cutoff"]<cutoff:
             train.append((card,winner))
+    return train, live
+
+
+def predict_live(snapshot, snapshots, label_results, *, seed=20261205):
+    """Legacy research comparison; unified autonomous inference is separate."""
+    train,live=live_training(snapshot,snapshots,label_results,seed=seed)
     numbers=[str(row["number"]) for row in live["runners"]]
     def model(identifier,values,count):
         return {"model_id":identifier,"probabilities":dict(zip(numbers,values,strict=True)),

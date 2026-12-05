@@ -12,3 +12,25 @@
 
 1. GitHub の `schedule`／`workflow_run`／`workflow_dispatch` を分けて、起動だけでなく NAR 窓内取得、台帳追記、公開まで確認する。両方の定期起動が止まれば補助経路も完全の保証にはならない。
 2. 元の 648件の原データは Git 管理外で、公開コミットに母集団のバイト列・取得時点の証跡がない。同一標本の再採点結果は未計測。診断用固定ブレンドは本番に入れず、再現用の生データと時点証跡が揃った段階で、同一レース・同一fold・2026-12-04以前のロックボックス上で全候補を比較する。結果公表の証跡を確認できない過去データでは少なくともJST日跨ぎの保守的な embargo を置き、発走前の取得が証明できない特徴量は落とす。LogLoss・Brierのペア差、開催日ブロック・ブートストラップ、全候補×両指標にHolm補正を使う。改善を確認するまでモデルや配分を選ばない。
+
+### Unified paper prediction: safe autonomous learning
+
+* Start fitting each domain after ten distinct eligible race cards have
+  authoritative settled matches. Bootstrap across sealed monthly partitions;
+  never manufacture a pre-race snapshot from an archive or a current result page.
+  A training label/version must have been observed before the target snapshot
+  (strict inequality, stronger than before race start). No payout values pass
+  the label projection. The historical pre-race locks are never re-issued.
+* Strong logistic (C=0.10) is the fixed tabular reference. The single registered
+  challenger is the fixed 75% logistic / 25% regularized HGB blend. Every scored
+  challenger prediction and its three simultaneous references are sealed before
+  the race and checked against the paper locks. The first sample with 300
+  distinct paired races and 10 JST race dates is the promotion holdout; the
+  same candidate does not retest on an opportunistically extended sample.
+* All six paired differences (LogLoss and multiclass Brier against active,
+  uniform and logistic) must be negative with negative Bonferroni-adjusted
+  upper bounds from the five-race-day block bootstrap. Fit-readiness alone
+  cannot replace uniform. On a pass, only unified virtual prediction switches
+  on the next eligible card; the active training fold is frozen at promotion
+  time, retained unless a future distinct candidate earns the gate. The
+  imported legacy production and the S1–S5 allocation rules are independent.

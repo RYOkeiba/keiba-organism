@@ -12,7 +12,7 @@ def git(*args):
 def main():
     changed=git("diff","--name-only","-z","HEAD^","HEAD").decode().split("\0")
     for path in changed:
-        if not path.startswith("unified/data/") or not path.endswith("/paper_tickets.jsonl"):
+        if not path.startswith("unified/data/") or not path.endswith(("/paper_tickets.jsonl","/learning_forecasts.jsonl")):
             continue
         old=subprocess.run(["git","show","HEAD^:"+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
         before=old.stdout if old.returncode==0 else b""

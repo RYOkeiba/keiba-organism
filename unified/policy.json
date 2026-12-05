@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "auto_promote": false,
+  "auto_promote": "gated",
   "research_only": true,
   "min_paired_races_per_domain": 300,
   "both_metrics_required": true,
   "confidence_level": 0.95,
   "bootstrap_unit": "blocks_of_JST_race_days",
-  "baseline": "logistic_regression",
-  "shadow_registry": ["hist_gradient_boosting"]
+  "baseline": "strong_logistic_c010_v2",
+  "shadow_registry": ["regularized_blend_challenger_v3"]
 }
