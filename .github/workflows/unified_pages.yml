@@ -1,95 +1,37 @@
-name: Publish unified research dashboards
+name: Retire the old GitHub Pages monitor
 on:
   push:
     branches: [main]
-    paths: [unified/public_predictions.py]
+    paths: [.github/workflows/unified_pages.yml]
   workflow_dispatch:
-  issue_comment:
-    types: [created]
-  workflow_run:
-    workflows: ["Unified due flat-race dispatcher", "Unified weekly flat-race planner"]
-    types: [completed]
-    branches: [main]
-
 permissions:
-  actions: read
   contents: read
-
 concurrency:
   group: unified-research-pages
   cancel-in-progress: false
-
 jobs:
   package:
-    if: >-
-      github.repository == 'RYOkeiba/keiba-organism' &&
-      (((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main') ||
-       (github.event_name == 'issue_comment' && github.ref == 'refs/heads/main' &&
-        github.actor == github.repository_owner && github.event.comment.user.login == github.repository_owner &&
-        github.event.comment.author_association == 'OWNER' && github.event.issue.pull_request != null &&
-        github.event.comment.body == '/publish-unified-pages') ||
-       (github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure') &&
-        github.event.workflow_run.head_repository.full_name == github.repository))
+    if: github.repository == 'RYOkeiba/keiba-organism' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      ready: ${{ steps.select.outputs.ready }}
-      artifact_name: ${{ steps.select.outputs.artifact_name }}
     steps:
-      - name: Require successful publishing step, not a no-due run
-        id: select
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-        run: |
-          ready=yes
-          if [ "$EVENT" = workflow_run ]; then
-            completed=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --jq               '.jobs[].steps[] | select(.conclusion == "success" and (.name == "Publish newly locked predictions before settlement" or .name == "Publish changed partitions and both research monitors" or .name == "Publish plan and monitor, outside legacy paths only")) | .name')
-            if [ -z "$completed" ]; then ready=no; fi
-          fi
-          echo "ready=$ready" >> "$GITHUB_OUTPUT"
-          echo "artifact_name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
-        if: steps.select.outputs.ready == 'yes'
-        with:
-          ref: main
-          persist-credentials: false
-      - name: Package the research views and separate public forecast page
-        if: steps.select.outputs.ready == 'yes'
+      - name: Package only a neutral retirement notice
         run: |
           set -eu
-          mkdir "$RUNNER_TEMP/unified-pages"
-          for f in unified_monitor.html unified_tips_roi.html race-live.html; do
-            test -f "unified/docs/$f" && test ! -L "unified/docs/$f" || exit 1
-            cp "unified/docs/$f" "$RUNNER_TEMP/unified-pages/$f"
-          done
-          cd "$RUNNER_TEMP/unified-pages"
-          cp unified_monitor.html index.html
-          touch .nojekyll
-          sha256sum unified_monitor.html unified_tips_roi.html race-live.html > SHA256SUMS
+          mkdir -p "$RUNNER_TEMP/retired-site"
+          printf '%s\n' '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公開終了</title><h1>このページの公開は終了しました</h1></html>' > "$RUNNER_TEMP/retired-site/index.html"
+          cp "$RUNNER_TEMP/retired-site/index.html" "$RUNNER_TEMP/retired-site/404.html"
       - uses: actions/upload-pages-artifact@v3
-        if: steps.select.outputs.ready == 'yes'
         with:
-          path: ${{ runner.temp }}/unified-pages
-          name: ${{ steps.select.outputs.artifact_name }}
-
+          path: ${{ runner.temp }}/retired-site
   deploy:
-    if: needs.package.outputs.ready == 'yes'
     needs: package
     runs-on: ubuntu-latest
-    timeout-minutes: 8
     permissions:
-      pages: write
       id-token: write
+      pages: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy already-public dashboards only
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: ${{ needs.package.outputs.artifact_name }}
