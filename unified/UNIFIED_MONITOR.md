@@ -4,8 +4,8 @@
 |区分|予定|発走前取得|結果取得|除外・未確認|取消|累計適格|
 |---|---:|---:|---:|---:|---:|---:|
 |JRA|70|14|35|21|0|14|
-|NAR|71|14|13|3|0|10|
-|TOTAL|141|28|48|24|0|24|
+|NAR|71|15|14|3|0|11|
+|TOTAL|141|29|49|24|0|25|
 
 ## 公式番組の公表範囲
 |日付（JST）|JRA|NAR|
@@ -28,7 +28,7 @@
 学習開始: 分野ごとに確定10件。昇格: 事前ロックした同一レース300件・10開催日以上。
 JRA: 稼働モデル uniform_no_training_v1。適格学習 14件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
 前の試験: regularized_blend_challenger_v3 対 uniform_no_training_v1、2件。
-NAR: 稼働モデル uniform_no_training_v1。適格学習 10件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
+NAR: 稼働モデル uniform_no_training_v1。適格学習 11件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
 
 
 ## 事後の定量診断研究（Layer A/B）
