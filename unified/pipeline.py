@@ -355,7 +355,8 @@ def publish(root):
         elif line:
             page.append("<p>"+html.escape(line)+"</p>")
     page.append('<p><a href="unified_tips_roi.html">仮想売買・予想カード</a></p></main></html>')
-    c.atomic(root/HTML,("\n".join(page)+"\n").encode("utf-8"))
+    from .mobile_view import enhance
+    c.atomic(root/HTML,enhance("\n".join(page)+"\n").encode("utf-8"))
 
 
 def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False):
