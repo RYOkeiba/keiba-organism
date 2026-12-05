@@ -115,11 +115,11 @@ def input_commit(ref="HEAD"):
     return raw if re.fullmatch(r"[0-9a-f]{40}", raw) else None
 
 
-def publish_paper(root,plan,state,*,write_summary=True):
+def publish_paper(root,plan,state,*,write_summary=True,source_ref=None):
     tickets,settlements=public_paper_records(state)
     summary=fixed_public_summary(tickets,settlements)
     strategy=evaluate_budget(tickets,settlements)
-    dashboard=build_dashboard_data(root,plan=plan,state=state,source_commit=input_commit("HEAD" if write_summary else "origin/main"),
+    dashboard=build_dashboard_data(root,plan=plan,state=state,source_commit=input_commit(source_ref or ("HEAD" if write_summary else "origin/main")),
                                    budget_summary=strategy,fixed_summary=summary)
     payload=json.dumps(dashboard,ensure_ascii=False,allow_nan=False,separators=(",",":"))
     if write_summary:

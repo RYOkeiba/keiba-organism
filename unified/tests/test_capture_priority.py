@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -62,6 +63,31 @@ class CapturePriorityTest(unittest.TestCase):
                 self.run_phase("settle",START+38*MIN)
         self.assertEqual(c.all_rows(self.root,"paper_tickets"),tickets)
 
+    def test_capture_view_exposes_marks_before_failing_settlement(self):
+        self.nar.rows=[]
+        self.run_phase("plan",START-3*60*MIN)
+        with patch.object(p.autonomous,"infer",return_value=({"shadow":{
+            "model_id":"fixture_nonuniform","training_count":10,
+            "probabilities":{"1":0.6,"2":0.4},
+        }},None)):
+            self.run_phase("capture",START-12*MIN)
+        summary=(self.root/p.PAPER_SUMMARY).read_bytes()
+        old_view=(self.root/"docs/dashboard_data.json").read_bytes()
+        with patch.object(p,"operate",side_effect=AssertionError("publication must not settle or train")):
+            self.run_phase("capture-view",START-12*MIN)
+            published=(self.root/"docs/dashboard_data.json").read_bytes()
+            self.run_phase("capture-view",START-11*MIN)
+        self.assertNotEqual(old_view,published)
+        self.assertEqual(published,(self.root/"docs/dashboard_data.json").read_bytes())
+        self.assertEqual(summary,(self.root/p.PAPER_SUMMARY).read_bytes())
+        card=next(r for r in json.loads(published)["races"] if r["race_id"]=="jra1")
+        self.assertEqual((card["status"],card["portfolios"][0]["marks"][0]["number"]),("locked",1))
+        self.assertEqual(c.all_rows(self.root,"results"),[])
+        with patch.object(p.autonomous,"refresh",side_effect=ValueError("late settlement failed")):
+            with self.assertRaisesRegex(ValueError,"late settlement failed"):
+                self.run_phase("settle",START+38*MIN)
+        self.assertEqual(published,(self.root/"docs/dashboard_data.json").read_bytes())
+
     def test_retry_incomplete_race_before_deadline(self):
         self.nar.rows=[]
         self.run_phase("plan",START-3*60*MIN)
@@ -107,8 +133,9 @@ class CapturePriorityTest(unittest.TestCase):
 
     def test_workflow_orders_capture_push_before_settle(self):
         yml=(Path(__file__).resolve().parents[2]/".github/workflows/unified_runner.yml").read_text()
-        a,b,cidx=[yml.index(x) for x in ("pipeline capture","persist.sh capture","pipeline settle")]
+        a,b,view,cidx=[yml.index(x) for x in ("pipeline capture","persist.sh capture","persist.sh capture-view","pipeline settle")]
         self.assertLess(a,b)
-        self.assertLess(b,cidx)
+        self.assertLess(b,view)
+        self.assertLess(view,cidx)
         self.assertIn("cache: pip",yml)
         self.assertIn("Publish changed partitions and both research monitors",yml)

@@ -107,9 +107,16 @@ jobs:
           if [ "$before" != "$after" ]; then
             printf 'sha=%s\nconfirmed_utc=%s\n' "$after" "$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
           fi
+      - name: Publish newly locked predictions before settlement
+        id: early_view
+        if: steps.capture_push.outputs.sha != '' || steps.due.outputs.settle == 'yes'
+        timeout-minutes: 2
+        run: |
+          python -m unified.pipeline capture-view
+          bash unified/persist.sh capture-view
       - name: Settle official outcomes and run complete-day shadow evaluation
         id: runner
-        if: steps.due.outputs.settle == 'yes' || steps.capture_push.outputs.sha != ''
+        if: steps.due.outputs.settle == 'yes'
         timeout-minutes: 8
         env:
           CAPTURE_PUSH_SHA: ${{ steps.capture_push.outputs.sha }}
@@ -134,7 +141,7 @@ jobs:
       - name: Persist incident only
         if: failure() && !cancelled()
         env:
-          FAILED_STEP: ${{ (steps.publish.outcome == 'failure' || steps.capture_push.outcome == 'failure') && 'publication_failure' || steps.gate.outcome == 'failure' && 'test_failure' || steps.due.outcome == 'failure' && 'audit_failure' || (steps.runner.outcome == 'failure' || steps.capture.outcome == 'failure') && 'dispatch_failure' || 'setup_failure' }}
+          FAILED_STEP: ${{ (steps.publish.outcome == 'failure' || steps.capture_push.outcome == 'failure' || steps.early_view.outcome == 'failure') && 'publication_failure' || steps.gate.outcome == 'failure' && 'test_failure' || steps.due.outcome == 'failure' && 'audit_failure' || (steps.runner.outcome == 'failure' || steps.capture.outcome == 'failure') && 'dispatch_failure' || 'setup_failure' }}
         run: bash unified/persist.sh failure
       - name: Record due and publication outcomes without writing main
         if: always()

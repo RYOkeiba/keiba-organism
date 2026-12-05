@@ -386,7 +386,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
     return changed
 
 
-def publish(root):
+def publish(root, *, write_summary=True):
     plan=c.validated_plan(root)
     state=c.inspect(root)
     eligible=selected_eligible(state)
@@ -426,7 +426,7 @@ def publish(root):
     head+=study_view.lines(root)
     head+=["","## 障害",f"直近の記録: {incidents[-1]['captured_utc']} {incidents[-1]['stage']}" if incidents else "記録なし"]
     from .paper_dashboard import publish_paper
-    publish_paper(root,plan,state)
+    publish_paper(root,plan,state,write_summary=write_summary,source_ref="HEAD")
     head+=["","[仮想売買・予想カード](UNIFIED_TIPS_ROI.md)"]
     raw=("\n".join(head)+"\n")
     c.atomic(root/MONITOR,raw.encode("utf-8"))
@@ -480,6 +480,10 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False, r
                 changed=True
             elif mode in {"run","capture","settle"}:
                 changed=operate(staged,source,fetch,clock,phase=mode,refresh_view=refresh_view)
+            elif mode=="capture-view":
+                digest=capture_digest(staged)
+                receipt=c.read_json(staged/CAPTURE_VIEW)
+                changed=digest is not None and (receipt is None or c.verify(receipt).get("capture_status_sha256")!=digest)
             else:
                 raise ValueError("Unknown pipeline stage")
             if not changed:
@@ -487,7 +491,7 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False, r
                 return True
             c.inspect(staged)
             if mode!="capture":
-                publish(staged)
+                publish(staged,write_summary=mode!="capture-view")
                 digest=capture_digest(staged)
                 if digest is not None:
                     c.write_json(staged/CAPTURE_VIEW,c.signed({"capture_status_sha256":digest}))
@@ -499,7 +503,7 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False, r
                         c.atomic(destination,raw)
             return True
         except (Exception,) as error:
-            stage=mode if mode in {"plan","run","capture","settle"} else "unknown"
+            stage=mode if mode in {"plan","run","capture","capture-view","settle"} else "unknown"
             incident.record(root/c.INCIDENTS,stage,type(error).__name__)
             if raise_errors:
                 raise
@@ -509,7 +513,7 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False, r
 
 def main():
     a=argparse.ArgumentParser()
-    a.add_argument("stage",choices=("plan","run","due","capture","settle"))
+    a.add_argument("stage",choices=("plan","run","due","capture","capture-view","settle"))
     a.add_argument("--root",type=Path,default=Path("unified"))
     a.add_argument("--phase",choices=("run","capture","settle"),default="run")
     a.add_argument("--refresh-view",action="store_true")
