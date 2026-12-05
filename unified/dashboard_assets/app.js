@@ -62,6 +62,37 @@ const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wi
 const mainChoices = mainStrategies.map(x=>[x,short(x)]);
 const comparisonChoices = [...mainChoices,["fixed100","固定100円（比較用）"]];
 const defaultStrategy = "S5_adaptive_allocator";
+const policy = {
+ S1_equal_5types:"バランス型：単勝・複勝・馬連・ワイド・三連複に均等配分",
+ S2_core_low_variance:"複勝重視：本命の複勝を厚く、単勝とワイドを組み合わせる",
+ S3_quinella_wide_focus:"2頭重視：馬連とワイドに絞り、確率が高い組を厚く",
+ S4_trio_leverage:"三連複重視：三連複を中心に、本命の単勝も組み合わせる",
+ S5_adaptive_allocator:"レースに合わせる：本命が抜けていれば単勝など、拮抗なら馬連・ワイドを厚く"
+};
+const publishedAt = Date.parse(data.generated_at||data.generated_utc);
+const now = () => Math.max(Date.now(), Number.isFinite(publishedAt)?publishedAt:0);
+const clockJst = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+const hhmm = x=>clockJst.format(new Date(x));
+const forecastRows = r=>array(r.portfolios).filter(x=>x.forecast_status!=="withheld_uniform"&&array(x.marks).length);
+const hasOfficialResult = r=>!!r.result_captured_utc||array(r.top_finish).length>0||["settled","result_only"].includes(r.status);
+const isUpcoming = (r,at)=>Date.parse(getStart(r))>at&&r.status!=="cancelled"&&!hasOfficialResult(r);
+function predictionTiming(r,at) {
+  if(r.status==="cancelled") return {label:"開催取消",detail:""};
+  const earliest=forecastRows(r).map(row=>Date.parse(row.captured_utc)).filter(Number.isFinite).sort((a,b)=>a-b)[0];
+  if(earliest!==undefined) return {label:"予想掲載済み",detail:"発走前の記録 "+hhmm(earliest)+" JST"};
+  if(forecastRows(r).length) return {label:"予想掲載済み",detail:""};
+  if(r.status==="missed_window"||!isUpcoming(r,at)) return {label:"この画面に公開予想なし",detail:""};
+  if(r.status==="unconfirmed") return {label:"公開時刻未定",detail:"発走時刻が未確定です"};
+  const [open,close]=array(r.pre_race_snapshot_window).map(x=>Date.parse(x));
+  if(!Number.isFinite(open)||!Number.isFinite(close)||open>=close)
+    return {label:"公開時刻未定",detail:"受付時間が記録されていません"};
+  const interval=hhmm(open)+"〜"+hhmm(close)+"ごろ JST";
+  if(at>close) return {label:"目安を経過・掲載未確認",detail:interval+"（取得枠。掲載は配信後）"};
+  return {label:"予想公開の目安",detail:interval+"（取得枠。掲載は配信後）"};
+}
+function strategyLine(parent,id) {
+  if(policy[id]) parent.append(node("p",short(id)+"｜"+policy[id],"strategy-line"));
+}
 function ticket(parent,p) {
   if (!p) return desc(parent,"この戦略の予想は未記録");
   const withheld=p.forecast_status==="withheld_uniform";
@@ -103,9 +134,11 @@ function marks(parent, m) {
   }
   parent.append(list);
 }
-function card(out,r, pick) {
+function card(out,r,pick,{compact=false,at=now()}={}) {
   const article=node("article",null,"race"), row=div(article,"row");
-  row.append(node("h3",raceLabel(r)),node("span",status[r.status]||clean(r.status),"badge"));
+  article.id="live-race-"+races.indexOf(r); article.tabIndex=-1;
+  const pastLabel=compact&&!hasOfficialResult(r)&&r.status!=="cancelled"?"結果未取得":null;
+  row.append(node("h3",raceLabel(r)),node("span",pastLabel||status[r.status]||clean(r.status),"badge"));
   desc(article,when(getStart(r))+" · "+[r.surface,num(r.distance)?r.distance+"m":null,r.grade].filter(Boolean).join(" · "));
   if (num(r.entropy)) row.append(node("span","荒れ度 "+pct(r.entropy*100)+" · "+
      ({dominant:"有力馬に集中",balanced:"拮抗",uniform_or_flat:"一様・平坦",high_entropy:"分散",no_bet:"旧版見送り"}[r.regime]||clean(r.regime)),"badge"));
@@ -119,18 +152,39 @@ function card(out,r, pick) {
       horse(line,item);
     }
   }
-  const portfolios=array(r.portfolios);
-  if (!portfolios.length) {
-     if (array(r.marks).length) marks(article,r.marks);
-     else desc(article,"公開対象の発走前予想はありません。");
+  if(!compact){
+    const timing=predictionTiming(r,at), badge=div(article,"forecast-time");
+    badge.append(node("strong",timing.label));
+    if(timing.detail) badge.append(node("span",timing.detail));
   }
-  const byRole=div(article,"grid");
+  const portfolios=array(r.portfolios);
+  const body=compact?node("details"):article;
+  if(compact){
+    strategyLine(article,pick);
+    const chosen=portfolios.filter(p=>sid(p)===pick);
+    for(const p of chosen){
+      const z=settlement(p), line=div(article,"race-result-line");
+      const label=(roles[p.model_role]||clean(p.model_role))+" · "+clean(p.model_id);
+      if(!z){line.append(node("span",label+"：未精算"));continue;}
+      const detail=z.hits?"的中":z.stake===z.refund?"返還・投資なし":"不的中";
+      line.append(node("span",label+"： "+detail+" · "),node("strong",(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
+    }
+    if(!chosen.length) desc(article,"この戦略の仮想精算対象なし");
+    if(!portfolios.length&&!array(r.marks).length){out.append(article);return;}
+    body.append(node("summary","予想・買い目・払戻の内訳"));article.append(body);
+  }
+  if (!portfolios.length) {
+     if (array(r.marks).length) marks(body,r.marks);
+     else if(compact) desc(body,"公開対象の発走前予想はありません。");
+  }
+  const byRole=div(body,"grid");
   for (const role of [...new Set(portfolios.map(x=>x.model_role))]) {
     const ps=portfolios.filter(x=>x.model_role===role);
     const shown=ps.filter(x=>sid(x)!=="fixed100");
     const primary=shown.find(x=>sid(x)===pick);
     const base=primary || ps.find(x=>sid(x)==="fixed100") || ps[0], col=div(byRole,"");
     col.append(node("h4",(roles[role]||clean(role))+" · "+clean(base.model_id)));
+    strategyLine(col,pick);
     if(base.forecast_status==="withheld_uniform") col.append(node("p","予想保留：全頭同率","badge"));
     else marks(col,base.marks);
     if (base.captured_utc) desc(col,"ロック "+when(base.captured_utc));
@@ -138,40 +192,78 @@ function card(out,r, pick) {
     const other=shown.filter(x=>x!==primary);
     if(other.length) {
       const d=node("details");d.append(node("summary","その他の戦略（"+other.length+"）"));
-      for(const p of other){d.append(node("h4",short(sid(p))));ticket(d,p);} col.append(d);
+      for(const p of other){d.append(node("h4",short(sid(p))));strategyLine(d,sid(p));ticket(d,p);} col.append(d);
     }
   }
   out.append(article);
 }
 function live() {
-  const panel=read("live"), f=div(panel,"filters"), out=div(panel,""), today=day(data.generated_at || data.generated_utc);
-  const dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
-  const date=choices(f,"開催日（JST）",[["","全日"],...dates.map(d=>[d,d])],draw,dates.includes(today)?today:"");
-  const domain=choices(f,"区分",[["","すべて"],["jra","JRA"],["nar","NAR"]],draw);
-  const state=choices(f,"状態",[["","すべて"],...Object.entries(status)],draw);
+  const panel=read("live"), quick=div(panel,"grid live-glance"), controls=div(panel,"live-switch"), f=div(panel,"filters");
+  const out=div(panel,""), dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
+  const today=day(new Date(now())), nextDate=day(getStart(races.find(r=>isUpcoming(r,now()))||{}));
+  let mode="upcoming",limit=12, activeVenue="";
+  const started=node("button","これから"), done=node("button","結果");
+  controls.setAttribute("role","group");controls.setAttribute("aria-label","LIVEの表示");
+  for(const [button,id] of [[started,"upcoming"],[done,"results"]]){
+    button.type="button";controls.append(button);
+    button.addEventListener("click",()=>{mode=id;limit=12;draw();});
+  }
+  const date=choices(f,"開催日（JST）",[["","全日"],...dates.map(d=>[d,d])],reset,dates.includes(today)?today:nextDate||dates[0]||"");
+  const domain=choices(f,"区分",[["","すべて"],["jra","JRA"],["nar","NAR"]],()=>{activeVenue="";reset();});
+  const sites=[...new Map(races.map(r=>[r.domain+":"+r.venue_code,r])).values()];
+  const venue=choices(f,"競馬場",[["","すべて"],...sites.map(r=>[r.domain+":"+r.venue_code,r.venue||r.venue_code])],()=>{activeVenue=venue.value;reset();});
   const strategy=choices(f,"表示戦略",mainChoices,draw,defaultStrategy);
+  function reset(){limit=12;draw();}
+  function glance(r,label,modeToShow){
+    const box=div(quick,"kpi");
+    box.append(node("small",label));
+    if(!r){box.append(node("strong","該当レースなし"));return;}
+    const button=node("button",raceLabel(r),"glance-link");button.type="button";
+    button.addEventListener("click",()=>{
+      mode=modeToShow;date.value=day(getStart(r));domain.value=r.domain;activeVenue=r.domain+":"+r.venue_code;
+      limit=12;draw();jumpTo(r);
+    });
+    box.append(button);
+    const forecast=predictionTiming(r,now());
+    desc(box,modeToShow==="upcoming"?hhmm(Date.parse(getStart(r)))+"発走 · "+forecast.label+" "+forecast.detail:
+      (array(r.top_finish).map(x=>x.place+"着 "+x.number+"番").join(" ／ ")||"公式結果あり")+" · "+when(getStart(r)));
+  }
+  function jumpTo(r) {
+    const target=$("live-race-"+races.indexOf(r));
+    if(target){target.focus({preventScroll:true});target.scrollIntoView({block:"start"});}
+  }
   function draw() {
-    out.replaceChildren();
+    const at=now();
+    quick.replaceChildren();out.replaceChildren();
+    const publicResults=races.filter(hasOfficialResult);
+    glance(races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"),"次の発走","upcoming");
+    glance(publicResults.at(-1),"直近の確定結果","results");
+    started.setAttribute("aria-pressed",String(mode==="upcoming"));done.setAttribute("aria-pressed",String(mode==="results"));
+    for(const o of venue.options) o.hidden=!!o.value&&!!domain.value&&!o.value.startsWith(domain.value+":");
+    venue.value=activeVenue;
     const shown=races.filter(r=>(!date.value||day(getStart(r))===date.value)&&
-        (!domain.value||r.domain===domain.value)&&(!state.value||r.status===state.value));
-    const now=Date.parse(data.generated_at||data.generated_utc);
-    const groups=[["これから",shown.filter(r=>Date.parse(getStart(r))>now)],
-                  ["直近・終了枠",shown.filter(r=>!(Date.parse(getStart(r))>now)).reverse()]];
-    if(!shown.length) desc(out,"条件に一致するレースはありません。");
-    for(const [title,rows] of groups) {
-      if(!rows.length) continue;
-      const g=group(out,title+" · "+rows.length+"R"), list=div(g,"races");
-      const step=12; let shown=0;
-      const more=node("button","さらに表示","more");
-      function next(){
-        for(const r of rows.slice(shown,shown+step)) card(list,r,strategy.value);
-        shown+=step;
-        if(shown>=rows.length) more.remove();
+      (!domain.value||r.domain===domain.value)&&(!venue.value||r.domain+":"+r.venue_code===venue.value)&&
+      isUpcoming(r,at)===(mode==="upcoming"));
+    if(mode==="results")shown.reverse();
+    const count=div(out,"hint");count.setAttribute("aria-live","polite");
+    count.textContent=(mode==="upcoming"?"発走が近い順":"新しい順")+" · "+shown.length+"レース";
+    if(!shown.length){desc(out,mode==="upcoming"?"この条件で、これからのレースはありません。":"この条件で、発走予定時刻を過ぎたレースはありません。");return;}
+    if(mode==="results"&&venue.value&&date.value){
+      const shortcuts=div(out,"race-jumps");
+      shortcuts.setAttribute("role","group");shortcuts.setAttribute("aria-label","レース番号へ移動");
+      for(const r of [...shown].sort((a,b)=>(a.race_no??a.race_number)-(b.race_no??b.race_number))){
+        const b=node("button",(r.race_no??r.race_number)+"R","more");b.type="button";
+        b.addEventListener("click",()=>{if(shown.indexOf(r)>=limit){limit=shown.indexOf(r)+1;draw();}jumpTo(r);});shortcuts.append(b);
       }
-      if(rows.length>step){g.append(more);more.addEventListener("click",next);}
-      next();
+    } else if(mode==="results") desc(out,"開催日と競馬場を選ぶと、レース番号から直接飛べます。");
+    const list=div(out,"races");
+    for(const r of shown.slice(0,limit))card(list,r,strategy.value,{compact:mode==="results",at});
+    if(shown.length>limit){
+      const more=node("button","さらに12件表示","more");more.type="button";
+      more.addEventListener("click",()=>{const first=shown[limit];limit+=12;draw();jumpTo(first);});out.append(more);
     }
   }
+  if(date.value && !races.some(r=>day(getStart(r))===date.value&&isUpcoming(r,now()))) mode="results";
   draw();
 }
 function settlement(p) {
@@ -236,8 +328,40 @@ function breakdown(parent, label, rows, by) {
     const t=sum(rs);return [key,rs.length,yen(t.stake-t.refund),yen(t.payout),signed(t.net),pct(roi(t))];
   }));
 }
+const returnsPeriods = [["1","今日"],["7","直近7日"],["30","直近30日"],["90","直近90日"],["all","全期間"]];
+function returnsRange(period,today,availableDays) {
+  if(period==="all") {
+    const covered=availableDays.filter(d=>d&&d<=today).sort();
+    return [covered[0]||null,covered.at(-1)||null];
+  }
+  const start=new Date(today+"T00:00:00Z");
+  start.setUTCDate(start.getUTCDate()-Number(period)+1);
+  return [start.toISOString().slice(0,10),today];
+}
+function returnsSelection(races,from,through,domain,role,model,version,strategy) {
+  const rows=[];let pending=0,ambiguous=0;
+  if(!from||!through) return {rows,pending,ambiguous};
+  for(const r of races) {
+    const date=day(getStart(r));
+    if(!date||date<from||date>through||(domain&&r.domain!==domain)||r.status==="missed_window") continue;
+    const candidates=array(r.portfolios).filter(p=>p.forecast_status!=="withheld_uniform"&&
+      sid(p)===strategy&&p.model_role===role&&(!model||p.model_id===model)&&
+      (!version||(p.allocation_version||"legacy")===version));
+    const found=candidates.map(p=>({p,z:settlement(p)})).filter(x=>x.z);
+    if(found.length===1) {
+      const {p,z}=found[0];
+      rows.push({...z,outcomes:array(p.settlement.outcomes),r});
+    } else if(found.length>1) ambiguous++;
+    else if(candidates.length&&r.status!=="cancelled") pending++;
+  }
+  return {rows,pending,ambiguous};
+}
 function returns() {
  const panel=read("returns"),f=div(panel,"filters"),out=div(panel,"");
+ const period=choices(f,"期間（JST）",[...returnsPeriods,["date","日付指定"]],draw,"1");
+ const dayLabel=node("label","指定する開催日（JST）"), selectedDay=node("input");
+ selectedDay.type="date";selectedDay.value=day(new Date(now()));selectedDay.max=selectedDay.value;
+ dayLabel.append(selectedDay);f.append(dayLabel);selectedDay.addEventListener("change",draw);
  const domain=choices(f,"区分",[["","TOTAL"],["jra","JRA"],["nar","NAR"]],draw);
  const role=choices(f,"モデル役割",[["shadow","シャドー"],["baseline","本番"]],draw);
  const modelIDs=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.model_id)).filter(Boolean))];
@@ -246,18 +370,23 @@ function returns() {
  const version=choices(f,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
  const strategy=choices(f,"戦略",comparisonChoices,draw,defaultStrategy);
  function draw() {
-   out.replaceChildren(); const rows=[];
-   for(const r of races) {
-      if(domain.value&&r.domain!==domain.value) continue;
-      const ps=array(r.portfolios).filter(p=>sid(p)===strategy.value&&p.model_role===role.value&&
-         (!model.value||p.model_id===model.value)&&(!version.value||(p.allocation_version||"legacy")===version.value));
-      const found=ps.map(settlement).filter(Boolean);
-      if(found.length===1) rows.push({...found[0],outcomes:array(ps.find(p=>settlement(p))?.settlement?.outcomes),r});
-   }
+   out.replaceChildren();
+   const today=day(new Date(now()));
+   dayLabel.hidden=period.value!=="date";
+   const [from,through]=period.value==="date"?
+     (selectedDay.value&&selectedDay.value<=today?[selectedDay.value,selectedDay.value]:[null,null]):
+     returnsRange(period.value,today,races.map(r=>day(getStart(r))));
+   const range=node("p",from===null?"集計可能な掲載期間なし（JST）":
+      "集計期間（JST）："+(from===through?from:from+" ～ "+through),"hint");
+   range.setAttribute("role","status");out.append(range);
+   const selectPeriod=id=>returnsSelection(races,from,through,domain.value,role.value,model.value,version.value,id);
+   const {rows,pending,ambiguous}=selectPeriod(strategy.value);
+   strategyLine(out,strategy.value);
+   desc(out,"未精算 "+pending+"R（ロック済み・損益集計外）"+(ambiguous?" ／ 重複比較を除外 "+ambiguous+"R":""));
    const gs=div(out,"kpis");
    if(rows.length) {
      const t=sum(rows), p=series(rows), span="累積 "+rows.length+"R";
-     [["精算レース",rows.length+"R"],["実質投資",yen(t.stake-t.refund)],["払戻",yen(t.payout)],["返還",yen(t.refund)],["純損益",yen(t.net),t.net],["ROI",pct(roi(t)),roi(t)],["最大DD",yen(Math.min(...p.dd))]].forEach(x=>kpi(gs,...x));
+     [["精算レース",rows.length+"R"],["投資額",yen(t.stake)],["払戻",yen(t.payout)],["返還",yen(t.refund)],["純損益",yen(t.net),t.net],["回収率",pct(num(roi(t))?100+roi(t):null),roi(t)],["純損益率（ROI）",pct(roi(t)),roi(t)],["最大DD",yen(Math.min(...p.dd))]].forEach(x=>kpi(gs,...x));
      const plots=group(out,"レース順の損益推移");
      chart(plots,"累積損益",p.equity,yen,{zero:"¥0",last:span,xTitle:"発走順 →"});
      chart(plots,"ドローダウン",p.dd,yen,{zero:"¥0",drawdown:true,last:span,xTitle:"発走順 →"});
@@ -270,48 +399,88 @@ function returns() {
      const coupons=rows.flatMap(row=>row.outcomes.map(o=>({r:{kind:o.kind},stake:o.stake_jpy,payout:o.payout_jpy,refund:o.refund_jpy,net:o.payout_jpy+o.refund_jpy-o.stake_jpy})));
      breakdown(out,"券種別",coupons,r=>names[r.kind]||clean(r.kind));
    } else desc(out,"選択条件に一致する精算済レースはありません。");
+   table(group(out,"選択期間の戦略別集計"),["戦略","精算R","未精算R","実質投資","払戻","純損益","ROI"],
+     comparisonChoices.map(([id,label])=>{
+       const result=selectPeriod(id);
+       const t=sum(result.rows),measured=result.rows.length>0;
+       return [label,result.rows.length,result.pending,yen(measured?t.stake-t.refund:null),yen(measured?t.payout:null),
+               signed(measured?t.net:null),pct(measured?roi(t):null)];
+     }));
+   const archive=node("details");archive.append(node("summary","全期間の台帳資料（期間選択の対象外）"));out.append(archive);
    const moves=data.strategies.filter(m=>clean(m.scope||m.domain).toLowerCase()===(domain.value||"total")&&
       (!m.regime||m.regime==="all")&&(!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&
       (!version.value||m.allocation_version===version.value));
-   table(group(out,"戦略別の台帳集計"),["戦略","モデル","配分版","投資R","投資","払戻","純損益","ROI","95%区間"],moves.map(m=>{
+   table(group(archive,"戦略別の台帳集計"),["戦略","モデル","配分版","投資R","投資","払戻","純損益","ROI","95%区間"],moves.map(m=>{
      const ci=m.roi_ci95_pct;
      return [short(sid(m)),m.model_id,m.allocation_version,m.bet_races,yen(money(m,"stake_jpy","total_stake_jpy")),yen(money(m,"payout_jpy","total_payout_jpy")),signed(m.net_profit_jpy),pct(m.roi_pct),
        ci ? pct(ci.lower)+" 〜 "+pct(ci.upper) : (m.mixed_cohorts ? "版混在" : "標本不足（保留）")];
    }));
    const recs=array(data.recommendations).filter(m=>clean(m.scope).toLowerCase()===(domain.value||"total")&&
       (!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&(!version.value||m.allocation_version===version.value));
-   table(group(out,"配分分析（参考・自動変更なし）"),["確信度","モデル","配分版","状態","次の検証"],recs.map(m=>[m.regime,m.model_id,m.allocation_version,m.status,m.next_hypothesis||m.next_rule_hypothesis||m.suggestion]));
+   table(group(archive,"配分分析（参考・自動変更なし）"),["確信度","モデル","配分版","状態","次の検証"],recs.map(m=>[m.regime,m.model_id,m.allocation_version,m.status,m.next_hypothesis||m.next_rule_hypothesis||m.suggestion]));
    if(strategy.value==="fixed100") {
        desc(out,"同じ予想で配分の効果を比較する研究用の対照です。実購入ではありません。");
        const summary=array(data.fixed100).filter(m=>clean(m.scope).toLowerCase()===(domain.value||"total")&&m.model_role===role.value);
-       table(group(out,"固定100円・券種別の台帳集計"),["分析対象","券種","件数","投資","返還","払戻","純損益","ROI"],summary.map(m=>[m.model_id,names[m.kind]||m.kind,m.eligible_races,yen(m.total_stake_jpy),yen(m.total_refund_jpy),yen(m.total_payout_jpy),signed(m.net_profit_jpy),pct(m.roi_pct)]));
+       table(group(archive,"固定100円・券種別の台帳集計"),["分析対象","券種","件数","投資","返還","払戻","純損益","ROI"],summary.map(m=>[m.model_id,names[m.kind]||m.kind,m.eligible_races,yen(m.total_stake_jpy),yen(m.total_refund_jpy),yen(m.total_payout_jpy),signed(m.net_profit_jpy),pct(m.roi_pct)]));
    }
    if (data.race_history_complete===false || data.race_history_truncated===true) desc(out,"グラフ・カードは掲載範囲のレースのみ。累計は台帳集計を参照してください。");
  }
  draw();
 }
+// Public reading layer only: preserve ledger findings and the actual promotion gate.
+function researchDetails(section) {
+ const details=node("details");
+ details.append(node("summary","詳しく見る"));
+ section.append(details);
+ return details;
+}
+const forecastModelName=id=>({
+ race_relative_calibrated_v4:"v4（レース内比較で学ぶ候補）",
+ regularized_blend_challenger_v3:"v3（複数の予想方法を合わせた候補）",
+ strong_logistic_c010_v2:"ロジスティック基準"
+}[id]|| (id ? "予想モデル "+id : "公開モデルなし"));
+function readiness(e) {
+ if(e.decision==="promoted") return ["採用条件を満たした","採用後も、予想の成績が落ちていないか点検を続けます。"];
+ if(e.reason==="no_new_registered_challenger") return ["新しい比較候補なし","次の候補を登録するまでは、現在のモデルを点検します。"];
+ if(e.reason==="promotion_disabled") return ["採用は停止中","採用を停止したまま、比較結果を残します。"];
+ if(e.reason==="insufficient_paired_races" || e.reason==="insufficient_race_days")
+   return ["判断にはまだ早い","同じレースで発走前に記録した予想を集め、300レース・10開催日に達してから改善を判定します。"];
+ if(e.reason==="paired_improvement_not_established")
+   return ["良くなったとはまだ言えない","採用は見送り、両方の誤差指標で偶然とは言いにくい改善があるか確かめます。"];
+ return ["判定はまだ公開されていない","次の発走前記録と公式結果を待ちます。"];
+}
 function brain() {
  const panel=read("brain");
+ panel.append(node("h3","予想は良くなった？"));
  for(const [d,m] of vals(data.models)) {
-   const sec=group(panel,d.toUpperCase()), g=div(sec,"kpis"), e=m.evaluation||{};
-   kpi(g,"公開中の本番モデル",m.active_model||"なし");kpi(g,"比較候補",clean(m.candidate_model));
-   kpi(g,"対比較レース",num(e.paired_races)?e.paired_races+" / 300R":"未計測 / 300R");
-   kpi(g,"JST開催日",num(e.jst_days)?e.jst_days+" / 10日":"未計測 / 10日");
+   const sec=group(panel,d.toUpperCase()==="JRA"?"中央競馬（JRA）":d.toUpperCase()==="NAR"?"地方競馬（NAR）":d.toUpperCase()), e=m.evaluation||{};
+   const [verdict,next]=readiness(e);
+   sec.append(node("h4",verdict));
+   desc(sec,"新しい予想方法と今までの基準を比べます。両方ともレース前に答えを固定し、同じレースの結果で採点するので、後出しで答えを変えられません。");
+   const g=div(sec,"kpis");
+   kpi(g,"公開中の本番",forecastModelName(m.active_model));
+   kpi(g,"比較する候補",m.candidate_model?forecastModelName(m.candidate_model):"候補の記録なし");
+   kpi(g,"同じレースで比べた数",num(e.paired_races)?e.paired_races+" / 300レース":"未計測 / 300レース");
+   kpi(g,"比較した開催日",num(e.jst_days)?e.jst_days+" / 10日":"未計測 / 10日");
+   desc(sec,"次にすること："+next);
+   const detail=researchDetails(sec);
    for (const [label,count,max] of [["対比較レース",e.paired_races,300],["JST開催日",e.jst_days,10]]) {
       if (num(count)) {
         const p=node("progress");p.max=max;p.value=Math.min(count,max);
-        p.setAttribute("aria-label",label+"の昇格条件");sec.append(p);
+        p.setAttribute("aria-label",label+"の昇格条件");detail.append(p);
       }
    }
-   desc(sec,"判定："+clean(e.decision)+" · "+clean(e.reason)+"。内部の昇格条件は従来どおりです。");
+   desc(detail,"モデルID：本番 "+clean(m.active_model)+"／候補 "+clean(m.candidate_model));
+   desc(detail,"判定記録："+clean(e.decision)+" · "+clean(e.reason)+"。差と補正CI上限がどちらもマイナスなら、候補の誤差が小さいという根拠になります。");
    const comps=[];
    for(const k of ["active","logistic"].filter(key=>e.comparisons?.[key])){
-    for(const met of ["log_loss","brier"]){const item=e.comparisons?.[k]?.[met]||{};comps.push([k,met,dec(item.reference),dec(item.candidate),dec(item.delta),dec(item.upper)]);}
+    for(const met of ["log_loss","brier"]){const item=e.comparisons?.[k]?.[met]||{};comps.push([k==="active"?"本番モデル":"ロジスティック基準",met,dec(item.reference),dec(item.candidate),dec(item.delta),dec(item.upper)]);}
    }
-   table(sec,["基準","指標","基準値","候補値","差（候補−基準）","補正CI上限"],comps);
+   table(detail,["基準","指標","基準値","候補値","差（候補−基準）","補正CI上限"],comps);
    const study=data.study?.domains?.[d]||data.study?.domains?.[d.toUpperCase()];
    const sealed=data.calibration_bins?.[d]||{};
-   const reliability=sealed.bins||study?.scored?.calibration?.bins||[];
+   const sealedBins=array(sealed.bins);
+   const reliability=sealedBins.length?sealedBins:array(study?.scored?.calibration?.bins);
    if (array(reliability).length) {
      const svg=svgElement("svg",{viewBox:"0 0 280 185",role:"img","aria-label":"予測勝率と実測勝率の信頼度図"});
      const x=v=>36+v*190,y=v=>142-v*110;
@@ -324,16 +493,16 @@ function brain() {
        if(!num(p)||!num(o))continue;
        svg.append(svgElement("circle",{cx:x(p),cy:y(o),r:4,fill:"#0f766e"}));
      }
-     const fig=node("figure");fig.append(svg);sec.append(fig);
-     desc(sec,"封印した v4 の最高勝率と公式結果の比較（"+clean(sealed.races)+"R）。独立Studyの採点とは別です。");
-     table(sec,["予測平均","実測率","件数"],reliability.map(b=>[pct(num(b.predicted??b.predicted_mean)?100*(b.predicted??b.predicted_mean):null),pct(num(b.observed??b.observed_rate)?100*(b.observed??b.observed_rate):null),b.count??b.n]));
+     const fig=node("figure");fig.append(svg);detail.append(fig);
+     desc(detail,sealedBins.length?"発走前に記録したv4の最高勝率と公式結果（"+clean(sealed.races)+"R）。独立研究の採点とは別です。":"独立研究で測った予測勝率と実測率。発走前に記録したv4の成績とは別です。");
+     table(detail,["予測平均","実測率","件数"],reliability.map(b=>[pct(num(b.predicted??b.predicted_mean)?100*(b.predicted??b.predicted_mean):null),pct(num(b.observed??b.observed_rate)?100*(b.observed??b.observed_rate):null),b.count??b.n]));
    } else {
-     desc(sec,"信頼度曲線：標本不足（"+clean(sealed.races)+" / 30R・参考表示のみ）");
+     desc(detail,num(sealed.races)&&sealed.races<30?"信頼度曲線：標本不足（"+sealed.races+" / 30R）":"信頼度曲線：未計測");
      const cb=study?.scored?.calibration;
-     if(cb) desc(sec,"独立研究 · ECE "+dec(cb.ece_top_label)+" · Brier信頼性 "+dec(cb.reliability)+" · 分解能 "+dec(cb.resolution)+" · 不確実性 "+dec(cb.uncertainty));
+     if(cb) desc(detail,"独立研究 · ECE "+dec(cb.ece_top_label)+" · Brier信頼性 "+dec(cb.reliability)+" · 分解能 "+dec(cb.resolution)+" · 不確実性 "+dec(cb.uncertainty));
    }
    if(vals(study?.ablation).length){
-      const features=group(sec,"特徴群の除外実験");
+      const features=group(detail,"特徴群の除外実験");
       const units=vals(study.ablation);
       const measured=units.map(([k,a])=>[k,studyMetric(a.metrics,"log_loss")]).filter(([,x])=>num(x));
       if(measured.length) {
@@ -342,35 +511,78 @@ function brain() {
         graph.append(svgElement("line",{x1:340,x2:340,y1:0,y2:25*measured.length,class:"axis"}));
         measured.forEach(([label,v],i)=>{
           const y=25*i+12,w=160*Math.abs(v)/max;
-          graph.append(svgElement("text",{x:7,y:y+4},label),svgElement("rect",{x:v<0?340-w:340,y:y-6,width:w,height:12,fill:v<0?"#0f766e":"#dc2626"}),svgElement("text",{x:505,y:y+4},dec(v)));
+          graph.append(svgElement("text",{x:7,y:y+4},featureLabel(label)),svgElement("rect",{x:v<0?340-w:340,y:y-6,width:w,height:12,fill:v<0?"#0f766e":"#dc2626"}),svgElement("text",{x:505,y:y+4},dec(v)));
         });
         const fig=node("figure");fig.append(graph);features.append(fig);
       }
-      table(features,["特徴群","状態","対数損失差","Brier差"],vals(study.ablation).map(([k,a])=>[k,a.status,dec(studyMetric(a.metrics,"log_loss")),dec(studyMetric(a.metrics,"brier"))]));
-   } else desc(sec,"特徴群の除外実験：未計測");
+      table(features,["特徴群","状態","対数損失差","Brier差"],vals(study.ablation).map(([k,a])=>[featureLabel(k),researchStatus(a.status),dec(studyMetric(a.metrics,"log_loss")),dec(studyMetric(a.metrics,"brier"))]));
+   } else desc(detail,"特徴群の除外実験：未計測");
  }
  if(!vals(data.models).length) desc(panel,"モデルの測定結果はまだありません。");
 }
+const hypothesisNames={
+ distance_course:"距離の変化と、同じ競馬場での経験を組み合わせると精度は上がる？",
+ temperature:"モデルが出す勝率の強弱を調整すると、実際の勝ちやすさに近づく？",
+ draw_surface_distance:"芝のレースで、枠や馬番の影響は距離によって変わる？",
+ conditional_choice:"馬ごとでなく、同じレースの出走馬を一緒に比べて学ぶと精度は上がる？",
+ rest_interval:"前走からの間隔を別の形で取り入れると精度は上がる？",
+ stronger_shrinkage:"過去の出走が少ない馬などの成績を平均に寄せると精度は上がる？"
+};
+const researchStatus=value=>({
+ registered:"登録済み・最初の検証期間中",awaiting_replication:"別の期間で再確認待ち",
+ pr_ready:"別の期間でも改善を確認・改修候補",not_replicated:"別の期間でも改善するとは確認できず",
+ "判定なし（標本不足）":"判断に使えるレース数・開催日数が不足",
+ "判定なし（対象特徴なし）":"検証対象の情報なし", "診断":"採点済み"
+}[value] || value || "まだ採点結果なし");
+const hypothesisCategory=v=>({racing:"レース条件・過去走",ml:"予想方法"}[v]||clean(v));
+const sliceLabel=v=>({venue:"開催場",surface:"馬場",distance_bucket:"距離帯",grade:"格・クラス",field_size:"頭数"}[v]||clean(v));
+const featureLabel=v=>({frame_draw:"枠・馬番",weight_body:"斤量・馬体重",entity_history:"馬・騎手・調教師の過去成績",relative_form:"レース内の相対差・過去走"}[v]||clean(v));
+const periods=v=>array(v).length?array(v).join(" ～ "):"未記録";
 function study(){
  const panel=read("study"), s=data.study||{};
- desc(panel,"発走前の封印に基づく昇格判定とは別の研究です。研究結果による自動昇格は行いません。");
- if(s.as_of_utc) desc(panel,"研究時点 "+when(s.as_of_utc)+" · "+clean(s.source_commit));
- for(const [d,report] of vals(s.domains)) {
-   const sec=group(panel,d.toUpperCase()), k=div(sec,"kpis");
-   kpi(k,"適格精算",num(report.eligible_settled_races)?report.eligible_settled_races+"R":"未計測");
-   kpi(k,"採点レース",num(report.scored?.races)?report.scored.races+"R":"未計測");
+ panel.append(node("h3","今なにを試してる？"));
+ desc(panel,"予想を良くする方法を調べます。ここで良い結果が出ても、本番の予想や仮想配分は自動で変わりません。");
+ const domains=vals(s.domains);
+ if(!domains.length) desc(panel,"まだ公開できる実験結果はありません。仮説を登録し、検証に使えるレースを待っています。");
+ for(const [d,report] of domains) {
+   const sec=group(panel,d.toUpperCase()), score=report.scored||{};
+   sec.append(node("h4",researchStatus(score.status)));
+   desc(sec,"馬が出る場所（枠）や馬の体重など、一つずつ情報を抜いた予想と比べて、どの情報が役に立つかを調べます。");
+   const k=div(sec,"kpis");
+   kpi(k,"使える精算済みレース",num(report.eligible_settled_races)?report.eligible_settled_races+"レース":"未計測");
+   kpi(k,"実際に採点したレース",num(score.races)?score.races+"レース":"未計測");
+   kpi(k,"採点した開催日",num(score.race_days)?score.race_days+"日":"未計測");
    const h=array(report.hypotheses);
-   table(sec,["仮説","区分","状態","評価期間","再現期間"],h.map(x=>[x.id,x.category,x.status,array(x.assessment_period).join(" ～ "),array(x.replication_period).join(" ～ ")]));
+   const improved=h.filter(x=>x.status==="pr_ready").length;
+   if(h.length) desc(sec,improved?"別の期間でも改善を確認した仮説："+improved+"件。改修候補として点検します。":"改修候補と呼べる改善はまだ確認できていません。");
+   desc(sec,"次にすること："+(improved?"改善した条件・別期間での結果を確認し、改修案を検討します。":"条件ごとに、比較できるレースと開催日を集めます。学習と検証には別の期間を使います。"));
+   const detail=researchDetails(sec);
+   if(s.as_of_utc) desc(detail,"研究時点 "+when(s.as_of_utc)+" · "+clean(s.source_commit));
+   desc(detail,"独立研究の最低目安は30レース・8開催日。採点指標はいずれも誤差で、小さいほど予想と結果のずれが少ないことを示します。");
+   table(detail,["仮説","区分","状態","評価期間","別期間での確認"],h.map(x=>[x.id,hypothesisCategory(x.category),researchStatus(x.status),periods(x.assessment_period),periods(x.replication_period)]));
    for(const [category, slices] of vals(report.slices)) {
-     table(group(sec,"切り口 · "+category),["区分","標本","状態","対数損失","Brier"],vals(slices).map(([label,q])=>[label,q.races??q.eligible,q.status,dec(studyMetric(q.metrics,"log_loss")),dec(studyMetric(q.metrics,"brier"))]));
+     table(group(detail,"切り口 · "+sliceLabel(category)),["区分","標本","状態","対数損失","Brier"],vals(slices).map(([label,q])=>[label,q.races??q.eligible,researchStatus(q.status),dec(studyMetric(q.metrics,"log_loss")),dec(studyMetric(q.metrics,"brier"))]));
    }
  }
- if(!vals(s.domains).length) desc(panel,"独立研究の診断結果はまだありません。");
- const queue=group(panel,"事前登録の仮説");
- table(queue,["仮説","区分","絞り込み","評価期間","再現期間","確認結果"],array(data.research_queue).map(x=>[
-   x.id,x.category,vals(x.slice).map(([k,v])=>k+"="+v).join("／")||"全レース",array(x.assessment_period).join(" ～ "),array(x.replication_period).join(" ～ "),
-   vals(x.verdicts).map(([k,v])=>k+" "+clean(v.status)).join("／")||"登録済・診断待ち"
- ]));
+ const queue=group(panel,"これから確かめる仮説");
+ const items=array(data.research_queue);
+ if(!items.length) desc(queue,"登録された仮説はまだありません。");
+ else desc(queue,"以下は実験前に決めた問いで、結論ではありません。最初の期間で確かめ、別の期間でも同じ改善が出るかを見ます。");
+ for(const x of items){
+   const item=div(queue,"race");
+   item.append(node("h4",hypothesisNames[x.id]||clean(x.id)));
+   const results=vals(x.verdicts);
+   desc(item,hypothesisCategory(x.category)+"："+(results.length?results.map(([k,v])=>k.toUpperCase()+" "+researchStatus(v.status)).join("／"):"登録済み・まだ採点結果なし"));
+   const detail=researchDetails(item);
+   desc(detail,"仮説ID："+clean(x.id)+"／対象："+(vals(x.slice).map(([k,v])=>sliceLabel(k)+"="+({turf:"芝",dirt:"ダート"}[v]||clean(v))).join("／")||"全レース"));
+   desc(detail,"最初の検証："+periods(x.assessment_period)+"／別期間での確認："+periods(x.replication_period));
+   for(const [d,entry] of results) {
+     table(group(detail,d.toUpperCase()),["期間","採点レース","対数損失の差","Brierの差"],[
+      ["最初の検証",entry.assessment?.races,dec(studyMetric(entry.assessment?.metrics,"log_loss")),dec(studyMetric(entry.assessment?.metrics,"brier"))],
+      ["別期間での確認",entry.replication?.races,dec(studyMetric(entry.replication?.metrics,"log_loss")),dec(studyMetric(entry.replication?.metrics,"brier"))]
+     ]);
+   }
+ }
 }
 function ops(){
  const panel=read("ops"), o=data.operations||{}, sec=group(panel,"配信証跡");
@@ -437,7 +649,9 @@ buttons.forEach((b,i)=>{
    event.preventDefault();location.hash=buttons[next].id.slice(4);activate(true);
  });
 });
-$("source").textContent="更新 "+when(data.generated_at||data.generated_utc)+" · "+clean(data.source_commit).slice(0,12);
+const source=$("source");
+source.append(node("strong","データ最終更新 "+when(data.generated_at||data.generated_utc)));
+source.append(node("small","表示元 "+clean(data.source_commit).slice(0,12)+" · 最新状態を見るには再読み込み"));
 window.addEventListener("hashchange",()=>{activate();window.scrollTo(0,0);});
 activate();$("navigation").hidden=false;
 };

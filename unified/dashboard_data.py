@@ -103,7 +103,7 @@ def _race(race, snapshots, results, by_version, settlements, capture):
     diag = next((row for row in portfolios if row["model_role"] == "baseline" and row["entropy"] is not None), {})
     return {
         **_project(race, ("domain", "race_id", "race_number", "venue_code", "grade", "surface",
-                          "distance", "scheduled_start_utc")),
+                          "distance", "scheduled_start_utc", "pre_race_snapshot_window")),
         "venue": VENUES[race["domain"]].get(race["venue_code"], race["venue_code"]),
         "race_no": race["race_number"],
         "scheduled_start_jst": c.stamp(race["scheduled_start_utc"]).astimezone(c.JST).isoformat(),

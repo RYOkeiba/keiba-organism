@@ -158,6 +158,7 @@ def publish_paper(root,plan,state,*,write_summary=True):
     src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。",
          "[公開5タブモニター](https://ryokeiba.github.io/keiba-organism/unified_tips_roi.html) ｜ [表示用JSON](docs/dashboard_data.json)","",
          "予想と収支は、発走前に差が出たモデルの仮想記録だけを表示します。","",
+         "公開モニターでは「これから／結果」と収支の開催日を切り替えられます。この文書の収支表は累計です。","",
          *[line.replace("uniform_no_training_v1","非公開の研究対照") for line in autonomous.monitor_lines(root)],
          "## 当日・今後の予想（JST）"]
     table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率","S5の仮想配分・理由／S1の対照"),display)

@@ -7,7 +7,7 @@ import re
 
 _TABS = (
     ("live", "LIVE", "予想と結果"), ("returns", "収支", "仮想収支"),
-    ("brain", "AI頭脳", "モデルと昇格"), ("study", "自律研究", "独立した研究"),
+    ("brain", "予想の成績", "予想の成績"), ("study", "改善の実験", "改善の実験"),
     ("ops", "稼働", "取得・検証・配信"),
 )
 _ASSETS = Path(__file__).with_name("dashboard_assets")
