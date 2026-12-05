@@ -352,8 +352,11 @@ def inspect(root):
     stored_settlements=all_rows(root,"paper_settlements")
     ticket_identity=set()
     ticket_index={}
+    allocations={}
+    fixed_index={(race_version(x),x["model_role"],x["snapshot_sha256"]):x
+                 for x in ticket_rows if "strategy_id" not in x}
     for item in ticket_rows:
-        k=(race_version(item),item["model_role"])
+        k=(race_version(item),item["model_role"],item.get("strategy_id"))
         if k in ticket_identity:
             raise ValueError("Duplicate paper model lock")
         ticket_identity.add(k)
@@ -362,19 +365,36 @@ def inspect(root):
             stamp(snap["captured_utc"])<=stamp(item["captured_utc"])<stamp(snap["scheduled_start_utc"])
         ) or item["model_role"] not in paper.ROLES:
             raise ValueError("Orphan or late paper lock")
-        members={r["number"]:r.get("horse_name") for r in snap["runners"]}
-        marks=item["marks"]
-        if (len(marks)!=min(5,len(members)) or [x["mark"] for x in marks]!=list(paper.MARKS[:len(marks)])
-                or len({x["number"] for x in marks})!=len(marks)
-                or any(set(x)!={"mark","number","horse_name","probability"} or members.get(x["number"])!=x["horse_name"]
-                       or not x["horse_name"] or type(x["probability"]) not in (int,float)
-                       or not math.isfinite(x["probability"]) or not 0<=x["probability"]<=1 for x in marks)
-                or sorted(marks,key=lambda x:(-x["probability"],x["number"]))!=marks
-                or item["tickets"]!=paper.fixed(marks)
-                or set(item)!={"domain","race_id","scheduled_start_utc","captured_utc","snapshot_sha256",
-                               "model_id","model_role","training_count","marks","tickets","sha256"}):
-            raise ValueError("Malformed signed paper ticket")
+        if "strategy_id" in item:
+            fixed=fixed_index.get((k[0],k[1],item["snapshot_sha256"]))
+            if fixed is None or any(item[key]!=fixed[key] for key in ("model_id","captured_utc","marks","training_count")):
+                raise ValueError("Budget and fixed control must use the same sealed forecast")
+            race_role=(k[:2],item["snapshot_sha256"])
+            basis=(item["model_id"],item["training_count"],item["captured_utc"],canonical(item["probabilities"]))
+            if race_role not in allocations:
+                expected=paper.budget_locks(snap,item["model_id"],item["model_role"],item["probabilities"],
+                                            item["training_count"],stamp(item["captured_utc"]))
+                allocations[race_role]=(basis,{row["strategy_id"]:row for row in expected},set())
+            old_basis,expected,seen=allocations[race_role]
+            if old_basis!=basis or expected.get(item["strategy_id"])!=item:
+                raise ValueError("Changed or forged paper allocation")
+            seen.add(item["strategy_id"])
+        else:
+            members={r["number"]:r.get("horse_name") for r in snap["runners"]}
+            marks=item["marks"]
+            if (len(marks)!=min(5,len(members)) or [x["mark"] for x in marks]!=list(paper.MARKS[:len(marks)])
+                    or len({x["number"] for x in marks})!=len(marks)
+                    or any(set(x)!={"mark","number","horse_name","probability"} or members.get(x["number"])!=x["horse_name"]
+                           or not x["horse_name"] or type(x["probability"]) not in (int,float)
+                           or not math.isfinite(x["probability"]) or not 0<=x["probability"]<=1 for x in marks)
+                    or sorted(marks,key=lambda x:(-x["probability"],x["number"]))!=marks
+                    or item["tickets"]!=paper.fixed(marks)
+                    or set(item)!={"domain","race_id","scheduled_start_utc","captured_utc","snapshot_sha256",
+                                   "model_id","model_role","training_count","marks","tickets","sha256"}):
+                raise ValueError("Malformed signed paper ticket")
         ticket_index[item["sha256"]]=item
+    if any(set(rows)!=seen for _,rows,seen in allocations.values()):
+        raise ValueError("Only a complete signed five-strategy cohort may be published")
     seen_settlement=set()
     for item in stored_settlements:
         lock=ticket_index.get(item["ticket_sha256"])

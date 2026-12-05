@@ -34,8 +34,10 @@ class PaperWorld(unittest.TestCase):
     def test_entire_paper_flow_pending_refund_roi_and_idempotence(self):
         self.run_at("plan",self.before)
         self.run_at("run",self.before)
-        tickets=c.all_rows(self.root,"paper_tickets")
+        all_tickets=c.all_rows(self.root,"paper_tickets")
+        tickets=[t for t in all_tickets if "strategy_id" not in t]
         self.assertEqual(len(tickets),2)
+        self.assertEqual(len(all_tickets),12)
         self.assertEqual([r["number"] for r in tickets[0]["marks"]],[1,2,3,4,5])
         self.assertEqual(sum(r["stake_jpy"] for r in tickets[0]["tickets"]),1000)
         for provider in self.sources.values():
@@ -48,15 +50,21 @@ class PaperWorld(unittest.TestCase):
         state=c.inspect(self.root)
         self.assertEqual(len(state["results"]),2)
         self.assertEqual(len(c.all_rows(self.root,"results")),4)
-        self.assertEqual(len(state["paper_settlements"]),2)
+        self.assertEqual(len(state["paper_settlements"]),12)
         self.assertTrue(all(set(row)==set(paper.LABEL_FIELDS) for row in state["result_labels"]))
-        trio=next(x for x in state["paper_settlements"][0]["outcomes"] if x["kind"]=="trio")
+        fixed=next(s for s in state["paper_settlements"] if "strategy_id" not in s)
+        trio=next(x for x in fixed["outcomes"] if x["kind"]=="trio")
         self.assertEqual((trio["stake_jpy"],trio["payout_jpy"],trio["refund_jpy"],trio["hits"]),(300,800,100,1))
         summary=paper.summary(state["paper_tickets"],state["paper_settlements"])
         pair=next(row for row in summary if row["cohort"]=="paired")
         self.assertEqual(pair["eligible_races"],0)
         row=next(x for x in summary if (x["cohort"],x["scope"],x["kind"])==("baseline_only","total","trio"))
         self.assertEqual(row["roi_pct"],300)
+        budget=__import__("unified.budget_metrics",fromlist=["evaluate_budget"]).evaluate_budget(
+            all_tickets,state["paper_settlements"])
+        b=next(m for m in budget["metrics"] if (m["scope"],m["regime"],m["model_role"],m["strategy_id"])==
+               ("total","all","baseline","S5_adaptive_allocator"))
+        self.assertEqual((b["eligible_races"],b["bet_races"],b["roi_pct"]),(2,0,None))
         self.assertTrue((self.root/"docs/unified_tips_roi.html").exists())
         self.assertIn("競走馬1",(self.root/"UNIFIED_TIPS_ROI.md").read_text())
         saved=state["paper_settlements"]
@@ -117,3 +125,19 @@ class PaperWorld(unittest.TestCase):
         rows=paper.summary(state["paper_tickets"],state["paper_settlements"])
         rows=[r for r in rows if r["cohort"]=="paired" and r["scope"]=="total" and r["kind"]=="win"]
         self.assertEqual({(r["model_role"],r["eligible_races"]) for r in rows},{("baseline",2),("shadow",2)})
+
+    def test_phase1_prefix_and_same_forecast_are_preserved(self):
+        self.run_at("plan",self.before)
+        later=START+dt.timedelta(minutes=18)
+        self.sources["jra"].rows.append(race("jra",start=later,key="later"))
+        self.run_at("plan",self.before)
+        self.run_at("run",self.before)
+        path=self.root/"data/jra/2026-12/paper_tickets.jsonl"
+        prior=path.read_bytes()
+        target=self.before+dt.timedelta(minutes=4)
+        self.run_at("run",target)
+        self.assertTrue(path.read_bytes().startswith(prior))
+        rows=[r for r in c.inspect(self.root)["paper_tickets"] if r["race_id"]=="later"]
+        self.assertEqual(len(rows),6)
+        same=[(r["snapshot_sha256"],r["captured_utc"],r["marks"]) for r in rows]
+        self.assertTrue(all(x==same[0] for x in same))

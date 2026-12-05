@@ -18,6 +18,7 @@ CURSOR=Path("ledger/cursor.json")
 MONITOR=Path("UNIFIED_MONITOR.md")
 HTML=Path("docs/unified_monitor.html")
 PAPER_MD=Path("UNIFIED_TIPS_ROI.md")
+PAPER_SUMMARY=Path("ledger/paper_roi_summary.json")
 HORIZON=7
 MAX_TASKS=75
 
@@ -116,10 +117,15 @@ def coverage_complete(plan, day):
     return all(status in {"published","no_meeting"} for status in statuses)
 
 
+def new_paper_view(root):
+    summary=c.read_json(root/PAPER_SUMMARY)
+    return summary is None or c.verify(summary).get("schema_version")!=2 or not (root/PAPER_MD).is_file()
+
+
 def due(root, at):
     plan=c.validated_plan(root)
     state=c.inspect(root)
-    if plan["races"] and not (root/PAPER_MD).is_file():
+    if plan["races"] and new_paper_view(root):
         return True
     snaps={c.race_version(r) for r in state["snapshots"]}
     results={c.race_version(r) for r in state["results"]}
@@ -175,7 +181,7 @@ def operate(root, source, fetch, clock):
         pending.append(row)
     order={"snapshot":0,"missed":1,"result":2}
     tasks.sort(key=lambda item:(order[item[1]],item[0]["scheduled_start_utc"],*c.race_key(item[0])))
-    changed=bool(plan["races"]) and not (root/PAPER_MD).is_file()
+    changed=bool(plan["races"]) and new_paper_view(root)
     for race,kind in tasks[:MAX_TASKS]:
         domain=race["domain"]
         version=c.race_version(race)
@@ -197,10 +203,12 @@ def operate(root, source, fetch, clock):
                         for role, model in models.items():
                             if model is None:
                                 continue
-                            ticket=paper.lock(row,model["model_id"],role,model["probabilities"],
-                                              model["training_count"],locked_at)
-                            if ticket is not None:
-                                c.append_rows(c.partition(root,ticket,"paper_tickets"),[ticket])
+                            fixed=paper.lock(row,model["model_id"],role,model["probabilities"],
+                                             model["training_count"],locked_at)
+                            locks=paper.budget_locks(row,model["model_id"],role,model["probabilities"],
+                                                     model["training_count"],locked_at)
+                            if fixed is not None:
+                                c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks])
         else:
             prior=old_results.get(version)
             if race["cancelled"]:

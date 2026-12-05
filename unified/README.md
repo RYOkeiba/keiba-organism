@@ -38,3 +38,21 @@ required nor changed by this implementation.
 Tests: run the unchanged legacy command `python -m unittest discover -s tests -v`
 from the repository root. For the isolated suite, use
 `(cd unified && PYTHONPATH=.. python -m unittest discover -s tests -v)`.
+
+## Fixed and 10,000-JPY paper experiments
+
+Existing fixed 100-JPY records are immutable. New races compare the same
+signed forecast as a fixed control and five separately capped portfolios:
+equal five-way, place-first, Harville pair, Harville trio plus win hedge, and
+a probability-regime allocator. Exact uniform forecasts (including cold
+start) skip S5; the other policies remain paper controls, not advice. Missing
+or ineligible markets leave unused cash. This project does not read odds into
+the allocator, train from payout evidence, fund a bet, or promote a model.
+
+The budget's efficiency ROI is net profit divided by stake less refunds;
+break-even is 0%. Torigami uses at-risk rows whose positive dividends fall
+below stake net of refunds. Missing samples remain unavailable. At least 30
+at-risk races and 8 JST race days are needed for day-block bootstrap
+intervals. Cross-policy ranking uses identical model, races and dates, and
+prefers risk-adjusted returns; only positive and adjusted paired ROI evidence
+supports a research leader. Recommendation text does not change any rule.

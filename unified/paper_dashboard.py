@@ -3,6 +3,7 @@ import html
 from pathlib import Path
 
 from . import core as c, paper
+from .budget_metrics import evaluate_budget
 
 MD=Path("UNIFIED_TIPS_ROI.md")
 HTML=Path("docs/unified_tips_roi.html")
@@ -27,13 +28,60 @@ def pct(value):
     return "未計測" if value is None else f"{value:.1f}%"
 
 
+def amounts(ticket):
+    bets=" / ".join(f"{paper.LABELS[t['kind']]} {'-'.join(map(str,t['numbers']))} ¥{t['stake_jpy']:,}"
+                    for t in ticket["tickets"]) or "見送り"
+    return f"{bets}。未投資 ¥{ticket['unspent_cash_jpy']:,}。{ticket['allocation_reason']}"
+
+
+def read_num(row,*keys):
+    for key in keys:
+        if key in row:
+            return row[key]
+    return 0
+
+
+def budget_tables(src,budget):
+    src.extend(["## 1万円枠・戦略別効率","仮想。ROIは純損益÷実質投資。トリガミは払戻が実質投資未満の的中で、分母は実質投資レース。見送りは損失に含めない。"
+                "同一モデル・レースを比較。95%区間はJST開催日単位の再標本化。",""])
+    rows=[]
+    for m in budget["metrics"]:
+        if m["regime"]!="all":
+            continue
+        ci=m.get("roi_ci95_pct")
+        roi=pct(m.get("roi_pct"))
+        interval=f"{pct(ci['lower'])}〜{pct(ci['upper'])}" if ci is not None else "標本不足"
+        sr=m.get("sharpe_like_ratio")
+        volatility=m.get("return_volatility")
+        rows.append((m["scope"].upper(),m["model_role"],m["strategy_id"],m["bet_races"],pct(m.get("skip_rate_pct")),
+                     pct(m.get("hit_rate_pct")),pct(m.get("torigami_rate_pct")),
+                     read_num(m,"stake_jpy","total_stake_jpy"),read_num(m,"refund_jpy","total_refund_jpy"),
+                     read_num(m,"payout_jpy","total_payout_jpy"),m["net_profit_jpy"],
+                     f"{roi}（{interval}）",m["max_drawdown_jpy"],"未計測" if volatility is None else f"{volatility:.2f}","未計測" if sr is None else f"{sr:.3f}"))
+    table(src,("区分","モデル","戦略","投資レース","見送り","的中","トリガミ","投資","返還","払戻",
+               "損益","ROI・95%区間","最大DD","変動(pp)","Sharpe相当"),rows)
+    src.extend(["## 自律考察","標本不足なら勝者なし。準備済みデータだけで候補を評価し、運用中の配分は自動変更しません。",""])
+    brief=[]
+    for rec in budget["recommendations"]:
+        label=rec.get("best_strategy_id") or rec.get("best_strategy") or rec.get("leading_strategy_id") or "なし"
+        note=rec.get("next_hypothesis") or rec.get("next_rule_hypothesis") or rec.get("suggestion") or "同一条件でデータを追加"
+        mix=rec.get("bet_type_mix") or rec.get("bet_mix") or rec.get("leading_mix") or {}
+        mix_text="／".join(f"{paper.LABELS.get(k,k)} {v}" for k,v in mix.items()) if isinstance(mix,dict) else str(mix)
+        adverse=rec.get("leak_diagnostic") or rec.get("diagnostic") or rec.get("reason") or "未計測"
+        brief.append((str(rec["scope"]).upper(),rec["regime"],rec["model_role"],label,rec.get("status","保留"),
+                      mix_text or "―",adverse,note))
+    table(src,("区分","確信度","モデル","候補","判定","券種構成","損益・注意点","次の検証"),brief)
+
+
+
 def publish_paper(root,plan,state):
     tickets=state["paper_tickets"]
     settlements=state["paper_settlements"]
     summary=paper.summary(tickets,settlements)
-    c.write_json(root/SUMMARY,c.signed({"schema_version":1,"paper_only":True,"roi_diagnostic_only":True,
+    strategy=evaluate_budget(tickets,settlements)
+    c.write_json(root/SUMMARY,c.signed({"schema_version":2,"paper_only":True,"roi_diagnostic_only":True,
                                        "net_roi_denominator":"stake_minus_refund",
-                                       "by_market":summary}))
+                                       "by_market":summary,"budget_efficiency":strategy}))
     by_version={}
     for t in tickets:
         by_version.setdefault(c.race_version(t),[]).append(t)
@@ -43,21 +91,23 @@ def publish_paper(root,plan,state):
     display=[]
     for race in plan["races"]:
         v=c.race_version(race)
-        possible=by_version.get(v,[])
+        possible=[t for t in by_version.get(v,[]) if t.get("strategy_id","fixed100") in ("fixed100","S5_adaptive_allocator")]
         when=race["scheduled_start_jst"][5:16].replace("T"," ")
         label=f"{race['domain'].upper()} {race['venue_code']} / {race['race_number']}R"
         if not possible:
             status=("取消" if race["cancelled"] else "窓を逃した" if v in missed else
                     "出馬表のみ" if v in captured else "未確定" if race.get("status")=="unconfirmed" else "未ロック")
-            display.append((when,label,status,"―","―"))
+            display.append((when,label,status,"―","―","―"))
         for ticket in possible:
             status="精算済" if ticket["sha256"] in settled_ticket else "発走前ロック"
-            display.append((when,label,status,ticket["model_id"],marks(ticket)))
+            detail=amounts(ticket) if "strategy_id" in ticket else "固定100円版（別集計）"
+            display.append((when,label,status,ticket["model_id"],marks(ticket),detail))
     title="# 仮想売買・予想カード"
     src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。","",
          "## 当日・今後の予想（JST）"]
-    table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率"),display)
-    src.extend(["## 累計の仮想損益・ROI",
+    table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率","S5の仮想配分・理由"),display)
+    budget_tables(src,strategy)
+    src.extend(["## 固定100円版の累計（1万円戦略とは別）",
                 "基準と候補が両方精算された同一レースだけを比較。基準のみの参考成績は別集計。",
                 "ROI＝純損益÷（投資−返還）。的中率は全額返還レースを除く。払戻と返還は別表示。",""])
     rows=[]
@@ -82,9 +132,9 @@ def publish_paper(root,plan,state):
             ticket=by_sha[item["ticket_sha256"]]
             hits="／".join(paper.LABELS[r["kind"]] for r in item["outcomes"] if r["hits"])
             a,b,d=(sum(x[k] for x in item["outcomes"]) for k in ("stake_jpy","refund_jpy","payout_jpy"))
-            recent.append((when,f"{version[0].upper()} {version[1]}",ticket["model_id"],marks(ticket),
+            recent.append((when,f"{version[0].upper()} {version[1]}",ticket["model_id"],ticket.get("strategy_id","固定100円"),marks(ticket),
                            top or "取消",hits or "―",a,b,d,b+d-a))
-    table(src,("発走","レース","モデル","印","確定上位","的中券種","投資","返還","払戻","純損益"),recent)
+    table(src,("発走","レース","モデル","戦略","印","確定上位","的中券種","投資","返還","払戻","純損益"),recent)
     if not recent:
         src.append("精算済みの仮想買い目はまだありません。")
     src.extend(["","[統合研究モニターへ戻る](UNIFIED_MONITOR.md)"])

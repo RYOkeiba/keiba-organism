@@ -92,6 +92,31 @@ def lock(snapshot, model_id, role, probabilities, training_count, captured):
     return c.signed(data)
 
 
+def budget_locks(snapshot, model_id, role, probabilities, training_count, captured):
+    """Freeze all policies together, with a shared forecast and no outcome inputs."""
+    from . import core as c
+    from .budget import recommend
+    base=lock(snapshot,model_id,role,probabilities,training_count,captured)
+    if base is None:
+        return []
+    allocations=recommend(probabilities)
+    common={k:v for k,v in base.items() if k not in {"sha256","tickets"}}
+    records=[]
+    for strategy,value in allocations["strategies"].items():
+        wager=sum(t["stake_jpy"] for t in value["tickets"])
+        if wager>10_000:
+            raise ValueError("Invalid virtual budget")
+        if any(type(t["stake_jpy"]) is not int or t["stake_jpy"]<=0 or t["stake_jpy"]%100
+               for t in value["tickets"]):
+            raise ValueError("Ticket violates fixed 100-JPY budget units")
+        records.append(c.signed({**common,"strategy_id":strategy,
+                        "allowed_budget_jpy":10_000,"unspent_cash_jpy":10_000-wager,
+                        "allocation_reason":value["allocation_reason"],"diagnostics":allocations["diagnostics"],
+                        "probabilities":probabilities,"tickets":value["tickets"]}))
+    return records
+
+
+
 def settle(ticket, result):
     from . import core as c
     c.verify(ticket)
@@ -108,7 +133,7 @@ def settle(ticket, result):
         kind=row["kind"]
         numbers=tuple(row["numbers"])
         unit=row["stake_jpy"]
-        if unit!=UNIT:
+        if type(unit) is not int or unit<=0 or unit%UNIT or (ticket.get("strategy_id") is None and unit!=UNIT):
             raise ValueError("Non-fixed paper stake")
         item=result_rows.setdefault(kind,{"kind":kind,"stake_jpy":0,"refund_jpy":0,"payout_jpy":0,"hits":0,"tickets":0})
         item["stake_jpy"]+=unit
@@ -117,16 +142,20 @@ def settle(ticket, result):
             item["refund_jpy"]+=unit
         else:
             win=next((r["amount_jpy"] for r in official["payouts"][kind] if tuple(r["numbers"])==numbers),0)
-            item["payout_jpy"]+=win
+            item["payout_jpy"]+=win*(unit//UNIT)
             item["hits"]+=bool(win)
     data={k:ticket[k] for k in ("domain","race_id","scheduled_start_utc","model_id","model_role")}
     data.update(captured_utc=result["captured_utc"], ticket_sha256=ticket["sha256"],result_sha256=result["sha256"],
                 outcomes=list(result_rows.values()))
+    if "strategy_id" in ticket:
+        data["strategy_id"]=ticket["strategy_id"]
     return c.signed(data)
 
 
 def summary(tickets, settlements):
     from . import core as c
+    tickets=[t for t in tickets if "strategy_id" not in t]
+    settlements=[s for s in settlements if "strategy_id" not in s]
     by_sha={t["sha256"]:t for t in tickets}
     roles=defaultdict(set)
     for s in settlements:
