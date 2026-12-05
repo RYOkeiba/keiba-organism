@@ -147,8 +147,8 @@ def _recommend(groups,regime):
           "reason":"同一5戦略で各30レース・8開催日以上の実質投資が必要",
           "next_hypothesis":"同じレースとモデルで追加観測する。"}
     if not all(_enough(g) for g in matched):
-        if regime in ("high_entropy","cautious","no_bet","low_confidence"):
-            base["next_hypothesis"]="高エントロピー帯で見送り閾値の近傍を固定し、次の別標本で比較する。"
+        if regime in ("high_entropy","cautious","no_bet","low_confidence","uniform_or_flat"):
+            base["next_hypothesis"]="高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。"
         return base
     stats=[_metric(rows,ci=False) for rows in matched]
     draws=_samples([_days(rows) for rows in matched])

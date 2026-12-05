@@ -370,10 +370,11 @@ def inspect(root):
             if fixed is None or any(item[key]!=fixed[key] for key in ("model_id","captured_utc","marks","training_count")):
                 raise ValueError("Budget and fixed control must use the same sealed forecast")
             race_role=(k[:2],item["snapshot_sha256"])
-            basis=(item["model_id"],item["training_count"],item["captured_utc"],canonical(item["probabilities"]))
+            version=item["diagnostics"].get("allocation_version")
+            basis=(version,item["model_id"],item["training_count"],item["captured_utc"],canonical(item["probabilities"]))
             if race_role not in allocations:
                 expected=paper.budget_locks(snap,item["model_id"],item["model_role"],item["probabilities"],
-                                            item["training_count"],stamp(item["captured_utc"]))
+                                            item["training_count"],stamp(item["captured_utc"]),allocation_version=version)
                 allocations[race_role]=(basis,{row["strategy_id"]:row for row in expected},set())
             old_basis,expected,seen=allocations[race_role]
             if old_basis!=basis or expected.get(item["strategy_id"])!=item:

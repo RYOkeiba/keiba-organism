@@ -39,17 +39,20 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual([t["numbers"] for t in s4],[[1,2,3],[1,2,4],[1,2,5],[1,3,4],[1,3,5]])
         self.assertGreater(s4[0]["stake_jpy"],s4[-1]["stake_jpy"])
 
-    def test_small_fields_unspent(self):
-        for size in (2,3,4,30):
-            d=recommend(v(*[1/size]*size))
-            self.assertEqual(d["diagnostics"]["regime"],"no_bet")
-            self.assertEqual(d["strategies"][STRATEGIES[-1]]["tickets"],[])
+    def test_small_and_uniform_fields_allocate_full_budget(self):
+        for values in [(1/size,)*size for size in (2,3,4,5,30)]+[(.75,.25),(1.,0.,0.,0.,0.)]:
+            d=recommend(v(*values))
             for n,s in d["strategies"].items():
-                self.assertEqual(sum(x["stake_jpy"] for x in s["tickets"])+d["diagnostics"]["accounting"][n]["cash_jpy"],10_000)
-        self.assertEqual(recommend(v(.75,.25))["diagnostics"]["accounting"][STRATEGIES[0]]["cash_jpy"],8000)
+                self.assertEqual(sum(x["stake_jpy"] for x in s["tickets"]),10_000)
+                self.assertEqual(d["diagnostics"]["accounting"][n]["cash_jpy"],0)
+                self.assertTrue(all(x["stake_jpy"]%100==0 for x in s["tickets"]))
+        uniform=recommend(v(.5,.5))
+        self.assertEqual(uniform["diagnostics"]["regime"],"uniform_or_flat")
+        for s in uniform["strategies"].values():
+            self.assertEqual(s["tickets"],[{"kind":"win","numbers":[1],"stake_jpy":10_000}])
 
     def test_regime_boundaries_and_untrusted_inputs(self):
-        for p,r,c in [((.6,.15,.1,.08,.07),"dominant",10_000),((.4,.32,.16,.08,.04),"balanced",10_000),((.28,.20,.18,.12,.12,.10),"high_entropy",4_000)]:
+        for p,r,c in [((.6,.15,.1,.08,.07),"dominant",10_000),((.4,.32,.16,.08,.04),"balanced",10_000),((.28,.20,.18,.12,.12,.10),"high_entropy",10_000)]:
             d=recommend(v(*p))["diagnostics"]
             self.assertEqual((d["regime"],d["accounting"][STRATEGIES[-1]]["allocated_jpy"]),(r,c))
         for bad in ({"1":.5,"2":.5,"odds":1},{"1":.5,"2":.5,"payouts":{}},v(float("nan"),.5),
