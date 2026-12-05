@@ -1,0 +1,49 @@
+name: Unified weekly flat-race planner
+on:
+  schedule:
+    - cron: '34 21 * * 3' # Thursday 06:34 JST: initial weekend planning.
+    - cron: '24 22 * * *' # 07:24 JST daily: cancellations, timing and new cards.
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: independent-unified-race-research
+  cancel-in-progress: false
+jobs:
+  planner:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      UNIFIED_STAGE: planner
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install public research dependencies
+        id: deps
+        run: python -m pip install -r requirements.txt -r unified/requirements.txt
+      - name: Test legacy and new code before any publication
+        id: gate
+        run: |
+          python -m unittest discover -s tests -v
+          cd unified
+          PYTHONPATH=.. python -m unittest discover -s tests -v
+      - name: Read and validate official schedules
+        id: plan
+        timeout-minutes: 8
+        run: python -m unified.pipeline plan
+      - name: Publish plan and monitor, outside legacy paths only
+        id: publish
+        run: bash unified/persist.sh plan
+      - name: Persist incident only
+        if: failure() && !cancelled() && steps.publish.outcome == 'skipped'
+        env:
+          FAILED_STEP: ${{ steps.gate.outcome == 'failure' && 'test_failure' || steps.plan.outcome == 'failure' && 'planning_failure' || 'setup_failure' }}
+        run: bash unified/persist.sh failure

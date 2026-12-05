@@ -1,0 +1,57 @@
+name: Unified due flat-race dispatcher
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: independent-unified-race-research
+  cancel-in-progress: false
+jobs:
+  runner:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      UNIFIED_STAGE: runner
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check due tasks without dependencies or writes
+        id: due
+        run: |
+          result="$(python -m unified.pipeline due)"
+          printf 'ready=%s\n' "$result" >> "$GITHUB_OUTPUT"
+          test "$result" = yes || echo 'No due work; zero writes'
+      - name: Install public research dependencies
+        if: steps.due.outputs.ready == 'yes'
+        run: python -m pip install -r requirements.txt -r unified/requirements.txt
+      - name: Test legacy and new code before any publication
+        if: steps.due.outputs.ready == 'yes'
+        id: gate
+        run: |
+          python -m unittest discover -s tests -v
+          cd unified
+          PYTHONPATH=.. python -m unittest discover -s tests -v
+      - name: Execute snapshots, outcomes and complete-day shadow evaluation
+        id: runner
+        if: steps.due.outputs.ready == 'yes'
+        timeout-minutes: 8
+        run: python -m unified.pipeline run
+      - name: Publish changed partitions and monitor only
+        id: publish
+        if: steps.due.outputs.ready == 'yes'
+        run: bash unified/persist.sh runner
+      - name: Persist incident only
+        if: failure() && !cancelled() && steps.publish.outcome == 'skipped'
+        env:
+          FAILED_STEP: ${{ steps.gate.outcome == 'failure' && 'test_failure' || steps.due.outcome == 'failure' && 'audit_failure' || steps.runner.outcome == 'failure' && 'dispatch_failure' || 'setup_failure' }}
+        run: bash unified/persist.sh failure
