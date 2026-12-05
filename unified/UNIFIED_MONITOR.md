@@ -4,8 +4,8 @@
 |区分|予定|発走前取得|結果取得|除外・未確認|取消|累計適格|
 |---|---:|---:|---:|---:|---:|---:|
 |JRA|70|14|35|21|0|14|
-|NAR|71|15|14|3|0|11|
-|TOTAL|141|29|49|24|0|25|
+|NAR|71|16|15|3|0|12|
+|TOTAL|141|30|50|24|0|26|
 
 ## 公式番組の公表範囲
 |日付（JST）|JRA|NAR|
@@ -28,15 +28,15 @@
 学習開始: 分野ごとに確定10件。昇格: 事前ロックした同一レース300件・10開催日以上。
 JRA: 稼働モデル uniform_no_training_v1。適格学習 14件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
 前の試験: regularized_blend_challenger_v3 対 uniform_no_training_v1、2件。
-NAR: 稼働モデル uniform_no_training_v1。適格学習 11件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
+NAR: 稼働モデル uniform_no_training_v1。適格学習 12件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
 
 
 ## 事後の定量診断研究（Layer A/B）
 独立した事後診断。事前封印された昇格用レースを除外し、本番判定や配分を書き換えません。
-診断入力コミット: 44c36d57c2ab5b292294d98a52dcff3e9e6aaa82。候補取得 21 R、封印済み除外 2 R。
-定量診断データSHA: 8486efce44d2166f89b064f9f33ab96f51f25660d1c8b23fce6a20a690dfb66b
+診断入力コミット: e82cd75ebcba7363e96be3ec362eb869a1ff755f。候補取得 22 R、封印済み除外 3 R。
+定量診断データSHA: abb23e45479389d332fabbe698cac3cc32e1b2dea5e801551dc8d1b2e5ee35ad
 JRA: 適格精算 11 R、採点 0 R / 0 開催日。判定なし（標本不足または未計測）。
-NAR: 適格精算 10 R、採点 0 R / 0 開催日。判定なし（標本不足または未計測）。
+NAR: 適格精算 11 R、採点 0 R / 0 開催日。判定なし（標本不足または未計測）。
 仮説 6 件、PR候補 0 件。
 
 
