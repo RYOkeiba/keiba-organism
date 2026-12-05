@@ -135,16 +135,21 @@ def new_paper_view(root):
             or "cohort_metrics" not in summary.get("budget_efficiency",{})
             or not (root/PAPER_MD).is_file() or study_view.stale(root,root/PAPER_MD)):
         return True
+    return capture_view_due(root)
+
+
+def capture_view_due(root):
     current=capture_digest(root)
     receipt=c.read_json(root/CAPTURE_VIEW)
     return current is not None and (receipt is None or c.verify(receipt).get("capture_status_sha256")!=current)
 
 
-def due(root, at, *, phase="run"):
+def due_phases(root, at):
     plan=c.validated_plan(root)
     state=c.inspect(root)
-    if phase!="capture" and plan["races"] and (new_paper_view(root) or autonomous.previous(root) is None):
-        return True
+    capture=False
+    view=capture_view_due(root)
+    settle=bool(plan["races"]) and (new_paper_view(root) or autonomous.previous(root) is None)
     snaps={c.race_version(r) for r in state["snapshots"]}
     results={c.race_version(r) for r in state["results"]}
     cursor=c.read_json(root/CURSOR,{})
@@ -157,17 +162,31 @@ def due(root, at, *, phase="run"):
         v=c.race_version(row)
         if row.get("status")=="unconfirmed" or row["cancelled"] and (v not in ticketed or v in paid):
             continue
-        if phase!="settle" and not row["cancelled"] and v not in snaps and at>=c.stamp(row["pre_race_snapshot_window"][0]):
-            return True
+        if not row["cancelled"] and v not in snaps and at>=c.stamp(row["pre_race_snapshot_window"][0]):
+            capture=True
         key=":".join(v)
-        if phase!="capture" and (v not in results or v in ticketed and v not in paid) and at>=c.stamp(row["result_fetch_after"]) and (
+        if (v not in results or v in ticketed and v not in paid) and at>=c.stamp(row["result_fetch_after"]) and (
             key not in cursor or at>=c.stamp(cursor[key])
         ):
-            return True
+            settle=True
         day=c.stamp(row["scheduled_start_utc"]).astimezone(c.JST).date().isoformat()
         eligible_days.setdefault(day,[]).append(v)
-    return phase!="capture" and any(day not in cursor.get("trained_days",[]) and coverage_complete(plan,day) and set(versions)<=results
-               for day,versions in eligible_days.items())
+    settle=settle or any(day not in cursor.get("trained_days",[]) and coverage_complete(plan,day) and set(versions)<=results
+                         for day,versions in eligible_days.items())
+    return {"capture":capture,"settle":settle,"view":view}
+
+
+def due(root, at, *, phase="run"):
+    phases=due_phases(root,at)
+    return phases["capture"] or phases["settle"] or phases["view"] if phase=="run" else phases[phase]
+
+
+def result_retry_at(race, at, minutes):
+    # Near-official settlement stays responsive; an unresolved old race is
+    # retried hourly rather than occupying every 15-minute live pulse.
+    if at-c.stamp(race["result_fetch_after"]) >= dt.timedelta(hours=4):
+        minutes=max(minutes,60)
+    return c.iso(at+dt.timedelta(minutes=minutes))
 
 
 def record_capture(root, race, captured, status, *, snapshot=None):
@@ -298,7 +317,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                     code=official_failure(root,phase,race,error)
                     if code=="http_429":
                         limited_venues.add(venue)
-                    cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=2))
+                    cursor[":".join(version)]=result_retry_at(race,clock(),2)
                     changed=True
                     continue
             # A runner's post-read clock is the conservative availability bound.
@@ -307,7 +326,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
             if observed_at < requested_at or observed_at < c.stamp(race["result_fetch_after"]):
                 raise ValueError("Untrustworthy official result observation time")
             if answer is None:
-                cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=25))
+                cursor[":".join(version)]=result_retry_at(race,clock(),25)
                 changed=True
                 continue
             if not isinstance(answer,dict) or set(answer) not in ({"finish"},{"finish","paper"}):
@@ -319,7 +338,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                 if phase=="run":
                     raise
                 official_failure(root,phase,race,error)
-                cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=2))
+                cursor[":".join(version)]=result_retry_at(race,clock(),2)
                 changed=True
                 continue
             if not prior or pay is not None:
@@ -332,7 +351,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                         c.append_rows(c.partition(root,settlement,"paper_settlements"),[settlement])
                 changed=True
             if pay is None and version in ticketed:
-                cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=25))
+                cursor[":".join(version)]=result_retry_at(race,clock(),25)
                 changed=True
             else:
                 cursor.pop(":".join(version),None)
@@ -481,9 +500,7 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False, r
             elif mode in {"run","capture","settle"}:
                 changed=operate(staged,source,fetch,clock,phase=mode,refresh_view=refresh_view)
             elif mode=="capture-view":
-                digest=capture_digest(staged)
-                receipt=c.read_json(staged/CAPTURE_VIEW)
-                changed=digest is not None and (receipt is None or c.verify(receipt).get("capture_status_sha256")!=digest)
+                changed=capture_view_due(staged)
             else:
                 raise ValueError("Unknown pipeline stage")
             if not changed:
@@ -515,11 +532,16 @@ def main():
     a=argparse.ArgumentParser()
     a.add_argument("stage",choices=("plan","run","due","capture","capture-view","settle"))
     a.add_argument("--root",type=Path,default=Path("unified"))
-    a.add_argument("--phase",choices=("run","capture","settle"),default="run")
+    a.add_argument("--phase",choices=("run","capture","settle","all"),default="run")
     a.add_argument("--refresh-view",action="store_true")
     v=a.parse_args()
     if v.stage=="due":
-        print("yes" if due(v.root,c.now(),phase=v.phase) else "no")
+        if v.phase=="all":
+            phases=due_phases(v.root,c.now())
+            for key,value in {"ready":any(phases.values()),**phases}.items():
+                print(f"{key}={'yes' if value else 'no'}")
+        else:
+            print("yes" if due(v.root,c.now(),phase=v.phase) else "no")
         return
     source=providers()
     raise SystemExit(0 if transaction(v.root,v.stage,source,Fetch(),refresh_view=v.refresh_view) else 1)

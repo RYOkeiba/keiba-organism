@@ -1,5 +1,5 @@
 import unittest
-from unified.public_predictions import ARCHIVE, project, publish, render
+from unified.public_predictions import ARCHIVE, FEED, project, publish
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
@@ -17,14 +17,12 @@ class PublicPredictionsTest(unittest.TestCase):
            "portfolios":[p],"internal":{"PRIVATE_LEDGER":"yes"}}
         return {"generated_at":"2026-12-06T00:15:00+00:00","races":[r]}
 
-    def test_publish_is_allowlisted_and_searchable_without_js(self):
+    def test_publish_is_allowlisted_for_public_site(self):
         early=self.fixture()
         v=project(early)
-        page=render(v)
-        self.assertIn("12月6日",page)
-        self.assertIn("阪神 1R",page)
-        self.assertIn("&lt;Horse&gt;",page)
-        self.assertNotIn("<Horse>",page)
+        self.assertEqual(v["date"],"2026-12-06")
+        self.assertEqual(v["races"][0]["venue"],"阪神")
+        self.assertEqual(v["races"][0]["prediction"]["marks"][0]["name"],"<Horse>")
         for secret in ("PRIVATE_LEDGER","SECRET_TICKET","candidate","probability","unified_tips_roi","note"):
             self.assertNotIn(secret,repr(v))
         self.assertEqual(v["races"][0]["prediction"]["marks"][0]["number"],2)
@@ -39,7 +37,7 @@ class PublicPredictionsTest(unittest.TestCase):
         self.assertIsNone(project(later)["races"][0]["prediction"])
         end=project(later,v)
         self.assertEqual(end["races"][0]["prediction"],v["races"][0]["prediction"])
-        self.assertIn("◎が1着",render(end))
+        self.assertEqual(end["races"][0]["finish"][0]["number"],2)
 
     def test_tie_missed_and_prelaunch_not_shown(self):
         early=self.fixture()
@@ -71,3 +69,24 @@ class PublicPredictionsTest(unittest.TestCase):
             second["races"]=[]
             publish(root,second)
             self.assertEqual(record.read_bytes(),saved)
+
+
+    def test_public_bytes_do_not_change_on_clock_only_refresh(self):
+        first=self.fixture()
+        second=self.fixture()
+        second["generated_at"]="2026-12-06T00:16:00+00:00"
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            publish(root,first)
+            archive=root/ARCHIVE/"2026-12-06.json"
+            originals=((root/FEED).read_bytes(),archive.read_bytes())
+            publish(root,second)
+            self.assertEqual(((root/FEED).read_bytes(),archive.read_bytes()),originals)
+            self.assertFalse((root/"docs/race-live.html").exists())
+            second["generated_at"]="2026-12-06T01:12:00+00:00"
+            second["races"][0].update(status="settled",result_sha256="a"*64,
+                result_captured_utc="2026-12-06T01:11:00+00:00",top_finish=[{"place":1,"number":2}])
+            publish(root,second)
+            self.assertEqual(json.loads((root/FEED).read_text())["races"][0]["finish"][0]["number"],2)
+            self.assertEqual(json.loads(archive.read_text())["races"][0]["prediction"],
+                             json.loads(originals[1])["races"][0]["prediction"])

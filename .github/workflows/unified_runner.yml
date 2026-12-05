@@ -59,13 +59,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            unified/requirements.txt
       - name: Check due tasks without dependencies or writes
         id: due
         env:
@@ -73,15 +66,23 @@ jobs:
         run: |
           # This checkout runs inside the writer concurrency group: only skip a
           # redundant pulse if fresh default-branch state has nothing due.
-          capture="$(python -m unified.pipeline due --phase capture)"
-          settle="$(python -m unified.pipeline due --phase settle)"
-          ready=no
+          set -eu
+          phases="$(python3 -m unified.pipeline due --phase all)"
+          printf '%s\n' "$phases" >> "$GITHUB_OUTPUT"
           redundant=no
-          if [ "$capture" = yes ] || [ "$settle" = yes ]; then ready=yes
-          elif [ -n "$OVERLAP_PEER" ]; then redundant=yes
+          if ! grep -Fxq 'ready=yes' <<< "$phases"; then
+            echo 'No due work; zero writes'
+            if [ -n "$OVERLAP_PEER" ]; then redundant=yes; fi
           fi
-          printf 'ready=%s\ncapture=%s\nsettle=%s\nredundant=%s\n' "$ready" "$capture" "$settle" "$redundant" >> "$GITHUB_OUTPUT"
-          test "$ready" = yes || echo 'No due work; zero writes'
+          printf 'redundant=%s\n' "$redundant" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.due.outputs.ready == 'yes'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            unified/requirements.txt
       - name: Install public research dependencies
         if: steps.due.outputs.ready == 'yes'
         run: python -m pip install -r requirements.txt -r unified/requirements.txt
@@ -109,7 +110,7 @@ jobs:
           fi
       - name: Publish newly locked predictions before settlement
         id: early_view
-        if: steps.capture_push.outputs.sha != '' || steps.due.outputs.settle == 'yes'
+        if: steps.capture_push.outputs.sha != '' || steps.due.outputs.view == 'yes'
         timeout-minutes: 2
         run: |
           python -m unified.pipeline capture-view

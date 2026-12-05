@@ -28,17 +28,17 @@ else
   if [ "$mode" = capture ]; then
     paths='unified/data unified/ledger/capture_status.jsonl unified/ledger/incidents.jsonl'
   elif [ "$mode" = capture-view ]; then
-    paths='unified/ledger/capture_view.json unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html unified/docs/dashboard_data.json unified/docs/race-live.html unified/docs/race-live.json unified/docs/race-archive'
+    paths='unified/ledger/capture_view.json unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html unified/docs/dashboard_data.json unified/docs/race-live.json unified/docs/race-archive'
   else
-    paths='unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html unified/docs/dashboard_data.json unified/docs/race-live.html unified/docs/race-live.json unified/docs/race-archive'
+    paths='unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html unified/docs/dashboard_data.json unified/docs/race-live.json unified/docs/race-archive'
   fi
   for path in $paths; do
     if [ -e "$path" ]; then git add -- "$path"; fi
   done
   if [ "$mode" = capture-view ]; then
-    git diff --cached --quiet -- . ':!unified/ledger/capture_view.json' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md' ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html' ':!unified/docs/dashboard_data.json' ':!unified/docs/race-live.html' ':!unified/docs/race-live.json' ':!unified/docs/race-archive'
+    git diff --cached --quiet -- . ':!unified/ledger/capture_view.json' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md' ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html' ':!unified/docs/dashboard_data.json' ':!unified/docs/race-live.json' ':!unified/docs/race-archive'
   fi
-  git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md' ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html' ':!unified/docs/dashboard_data.json' ':!unified/docs/race-live.html' ':!unified/docs/race-live.json' ':!unified/docs/race-archive'
+  git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md' ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html' ':!unified/docs/dashboard_data.json' ':!unified/docs/race-live.json' ':!unified/docs/race-archive'
 fi
 if [ -n "$(git diff --cached --name-only --diff-filter=D)" ]; then
   echo 'refusing deletions'

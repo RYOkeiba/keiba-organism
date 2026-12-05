@@ -26,6 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            unified/requirements.txt
       - name: Install public research dependencies
         id: deps
         run: python -m pip install -r requirements.txt -r unified/requirements.txt

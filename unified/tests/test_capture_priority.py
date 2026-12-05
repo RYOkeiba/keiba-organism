@@ -139,3 +139,23 @@ class CapturePriorityTest(unittest.TestCase):
         self.assertLess(view,cidx)
         self.assertIn("cache: pip",yml)
         self.assertIn("Publish changed partitions and both research monitors",yml)
+
+
+    def test_combined_preflight_distinguishes_due_capture_view_and_settlement(self):
+        self.nar.rows=[]
+        self.run_phase("plan",START-3*60*MIN)
+        self.assertEqual(p.due_phases(self.root,START-28*MIN),{"capture":True,"settle":True,"view":False})
+        self.run_phase("capture",START-28*MIN)
+        self.assertEqual(p.due_phases(self.root,START-27*MIN),{"capture":False,"settle":True,"view":True})
+        self.run_phase("capture-view",START-26*MIN)
+        self.assertFalse(p.due_phases(self.root,START-25*MIN)["view"])
+        self.assertTrue(p.due_phases(self.root,START+40*MIN)["settle"])
+
+    def test_old_result_retry_is_hourly_without_delaying_fresh_results(self):
+        race={"result_fetch_after":c.iso(START+30*MIN)}
+        recent=START+35*MIN
+        old=START+5*60*MIN
+        self.assertEqual(c.stamp(p.result_retry_at(race,recent,2)),recent+2*MIN)
+        self.assertEqual(c.stamp(p.result_retry_at(race,recent,25)),recent+25*MIN)
+        self.assertEqual(c.stamp(p.result_retry_at(race,old,2)),old+60*MIN)
+        self.assertEqual(c.stamp(p.result_retry_at(race,old,25)),old+60*MIN)
