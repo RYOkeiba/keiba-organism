@@ -7,5 +7,5 @@
   "confidence_level": 0.95,
   "bootstrap_unit": "blocks_of_JST_race_days",
   "baseline": "strong_logistic_c010_v2",
-  "shadow_registry": ["regularized_blend_challenger_v3"]
+  "shadow_registry": ["regularized_blend_challenger_v3", "race_relative_calibrated_v4"]
 }

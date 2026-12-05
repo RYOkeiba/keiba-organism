@@ -130,7 +130,9 @@ def capture_digest(root):
 
 def new_paper_view(root):
     summary=c.read_json(root/PAPER_SUMMARY)
-    if summary is None or c.verify(summary).get("schema_version")!=2 or not (root/PAPER_MD).is_file():
+    if (summary is None or c.verify(summary).get("schema_version")!=2
+            or "cohort_metrics" not in summary.get("budget_efficiency",{})
+            or not (root/PAPER_MD).is_file()):
         return True
     current=capture_digest(root)
     receipt=c.read_json(root/CAPTURE_VIEW)
@@ -232,7 +234,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                 if venue in limited_venues:
                     continue
                 try:
-                    features=source[domain].snapshot(fetch,race)
+                    features=getattr(source[domain],"snapshot_live",source[domain].snapshot)(fetch,race)
                 except (SourceError, ValueError, URLError, TimeoutError) as error:
                     if phase=="run":
                         raise  # Preserve compatibility for the legacy combined CLI.
@@ -260,7 +262,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                     continue
                 locked=False
                 if all(r.get("horse_name") for r in row["runners"]):
-                    models,evidence=autonomous.infer(row,boot,previous,clock)
+                    models,evidence=autonomous.infer(row,boot,previous,clock,registry=policy().get("shadow_registry"))
                     locked_at=c.stamp(evidence["captured_utc"]) if evidence else clock()
                     # Reserve time for the final audit and transport; a second check is made at push.
                     if locked_at < c.stamp(row["scheduled_start_utc"])-dt.timedelta(seconds=45):
@@ -379,7 +381,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
         cursor={k:v for k,v in cursor.items() if k in pending_keys or k=="trained_days"}
         c.write_json(root/CURSOR,cursor)
     if changed:
-        autonomous.refresh(root,c.inspect(root),clock(),enabled=policy()["auto_promote"]=="gated")
+        autonomous.refresh(root,c.inspect(root),clock(),enabled=policy()["auto_promote"]=="gated",registry=policy().get("shadow_registry"))
     return changed
 
 

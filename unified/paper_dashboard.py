@@ -42,36 +42,56 @@ def read_num(row,*keys):
     return 0
 
 
-def budget_tables(src,budget):
-    src.extend(["## 1万円枠・戦略別効率","新規ロックは全戦略で1万円を配分。過去の見送りは変更せず、累計には旧ルールの記録も含みます。仮想。ROIは純損益÷実質投資。トリガミは公式払戻が投資額未満の的中。自律考察では返還後も赤字の件数を区別。見送りは損失に含めない。"
-                "同一モデル・レースを比較。95%区間はJST開催日単位の再標本化。",""])
+def _budget_metric_table(src,metrics,*,cohort=False):
     rows=[]
-    for m in budget["metrics"]:
+    for m in metrics:
         if m["regime"]!="all":
             continue
         ci=m.get("roi_ci95_pct")
         roi=pct(m.get("roi_pct"))
-        interval=f"{pct(ci['lower'])}〜{pct(ci['upper'])}" if ci is not None else "標本不足"
+        interval=(f"{pct(ci['lower'])}〜{pct(ci['upper'])}" if ci is not None else
+                  "版混在・区間なし" if m.get("mixed_cohorts") else "標本不足")
         sr=m.get("sharpe_like_ratio")
         volatility=m.get("return_volatility")
-        rows.append((m["scope"].upper(),m["model_role"],m["strategy_id"],m["bet_races"],pct(m.get("skip_rate_pct")),
+        ident=(m["model_id"],m["allocation_version"]) if cohort else ()
+        rows.append((m["scope"].upper(),m["model_role"],*ident,m["strategy_id"],m["bet_races"],pct(m.get("skip_rate_pct")),
                      pct(m.get("hit_rate_pct")),pct(m.get("torigami_rate_pct")),
                      read_num(m,"stake_jpy","total_stake_jpy"),read_num(m,"refund_jpy","total_refund_jpy"),
                      read_num(m,"payout_jpy","total_payout_jpy"),m["net_profit_jpy"],
                      f"{roi}（{interval}）",m["max_drawdown_jpy"],"未計測" if volatility is None else f"{volatility:.2f}","未計測" if sr is None else f"{sr:.3f}"))
-    table(src,("区分","モデル","戦略","投資レース","見送り","的中","トリガミ","投資","返還","払戻",
+    identifiers=("モデルID","配分版") if cohort else ()
+    table(src,("区分","モデル",*identifiers,"戦略","投資レース","見送り","的中","トリガミ","投資","返還","払戻",
                "損益","ROI・95%区間","最大DD","変動(pp)","Sharpe相当"),rows)
-    src.extend(["## 自律考察","標本不足なら勝者なし。準備済みデータだけで候補を評価し、運用中の配分は自動変更しません。",""])
+
+
+def _budget_recommendation_table(src,recommendations,*,cohort=False):
     brief=[]
-    for rec in budget["recommendations"]:
+    for rec in recommendations:
         label=rec.get("best_strategy_id") or rec.get("best_strategy") or rec.get("leading_strategy_id") or "なし"
         note=rec.get("next_hypothesis") or rec.get("next_rule_hypothesis") or rec.get("suggestion") or "同一条件でデータを追加"
         mix=rec.get("bet_type_mix") or rec.get("bet_mix") or rec.get("leading_mix") or {}
         mix_text="／".join(f"{paper.LABELS.get(k,k)} {v}" for k,v in mix.items()) if isinstance(mix,dict) else str(mix)
         adverse=rec.get("leak_diagnostic") or rec.get("diagnostic") or rec.get("reason") or "未計測"
-        brief.append((str(rec["scope"]).upper(),rec["regime"],rec["model_role"],label,rec.get("status","保留"),
+        ident=(rec["model_id"],rec["allocation_version"]) if cohort else ()
+        brief.append((str(rec["scope"]).upper(),rec["regime"],rec["model_role"],*ident,label,rec.get("status","保留"),
                       mix_text or "―",adverse,note))
-    table(src,("区分","確信度","モデル","候補","判定","券種構成","損益・注意点","次の検証"),brief)
+    identifiers=("モデルID","配分版") if cohort else ()
+    table(src,("区分","確信度","モデル",*identifiers,"候補","判定","券種構成","損益・注意点","次の検証"),brief)
+
+
+def budget_tables(src,budget):
+    src.extend(["## 1万円枠・戦略別効率","累計は全配分版・全モデルの仮想精算を合算した参考値です。"
+                "新規ロックは全戦略で1万円を配分し、旧版の見送りは変更しません。"
+                "ROIは純損益÷実質投資。見送りは損失に含めません。単一のモデル・配分版の95%区間はJST開催日単位の再標本化。",""])
+    _budget_metric_table(src,budget["metrics"])
+    if budget.get("cohort_metrics"):
+        src.extend(["モデルID・配分版別の精算。legacyは配分版の記載がない旧記録です。",""])
+        _budget_metric_table(src,budget["cohort_metrics"],cohort=True)
+    src.extend(["## 自律考察","標本不足なら勝者なし。異なるモデル・配分版は混ぜて推奨せず、運用中の配分は自動変更しません。",""])
+    _budget_recommendation_table(src,budget["recommendations"])
+    if budget.get("cohort_recommendations"):
+        src.extend(["モデルID・配分版別の比較は、全戦略が精算された同一レースだけを対象にします。",""])
+        _budget_recommendation_table(src,budget["cohort_recommendations"],cohort=True)
 
 
 

@@ -7,6 +7,8 @@ import unicodedata
 from urllib.parse import parse_qs, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
+from .form_sources import nar_past
+
 from .source import SourceError
 
 HOST = "www.keiba.go.jp"
@@ -357,7 +359,7 @@ def _card_group(group, frame, number):
             "jockey_id":_id(group[:1],"k_riderLicenseNo"),"trainer_id":_id(group,"k_trainerLicenseNo")}
 
 
-def snapshot(fetch, race):
+def snapshot(fetch, race, *, include_form=False):
     if race.get("cancelled"):
         return None
     day,venue,n,post=_identity(race)
@@ -395,12 +397,20 @@ def snapshot(fetch, race):
     for f,b,group in grouped:
         current=_card_group(group,f,b)
         if current is not None:
+            if include_form:
+                history = nar_past(group[0], day, {name:code for code,name in VENUES.items() if code!="03"})
+                if history:
+                    current["past_form"] = history
             order.append(current)
     if len(order)<2:
         raise ValueError("too few verified NAR declarations")
     if any(not row.get("horse_name") for row in order):
         raise SourceError("Missing horse_name in live NAR card")
     return sorted(order,key=lambda x:x["number"])
+
+
+def snapshot_live(fetch, race):
+    return snapshot(fetch, race, include_form=True)
 
 
 _NAR_POOLS={"単勝":("win",1),"複勝":("place",1),"馬連複":("quinella",2),

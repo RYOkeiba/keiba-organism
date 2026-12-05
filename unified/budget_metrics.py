@@ -14,6 +14,7 @@ SCOPES=("jra","nar","total")
 MIN_RACES=30
 MIN_DAYS=8
 REPS=1200
+LEGACY_ALLOCATION_VERSION="legacy"
 
 
 def _records(tickets,settlements):
@@ -36,6 +37,12 @@ def _records(tickets,settlements):
         d=t["diagnostics"]["regime"]
         if d=="all":
             raise ValueError("Invalid budget confidence label")
+        allocation_version=t["diagnostics"].get("allocation_version")
+        if allocation_version is None:
+            allocation_version=LEGACY_ALLOCATION_VERSION
+        elif (not isinstance(allocation_version,str) or not allocation_version.strip()
+              or allocation_version==LEGACY_ALLOCATION_VERSION):
+            raise ValueError("Invalid explicit allocation version")
         kinds={x["kind"]:x for x in s["outcomes"]}
         if set(kinds)-set(KINDS) or len(kinds)!=len(s["outcomes"]):
             raise ValueError("Unexpected settled market")
@@ -45,6 +52,7 @@ def _records(tickets,settlements):
             raise ValueError("Invalid budget accounting")
         r={"domain":t["domain"],"race_id":t["race_id"],"model_id":t["model_id"],"role":t["model_role"],
            "strategy":t["strategy_id"],"start":v,"day":v.astimezone(JST).date(),"regime":d,"kinds":kinds,
+           "allocation_version":allocation_version,
            "stake":stake,"refund":refund,"payout":payout,"hits":hits,"risk":stake-refund,
            "profit":payout+refund-stake}
         groups[(r["domain"],r["race_id"],r["role"],r["strategy"])].append(r)
@@ -139,7 +147,8 @@ def _metric(rows,ci=True):
 
 
 def _recommend(groups,regime):
-    idx=[{(r["domain"],r["race_id"],r["start"],r["model_id"],r["regime"]):r for r in g} for g in groups]
+    idx=[{(r["domain"],r["race_id"],r["start"],r["model_id"],r["allocation_version"],r["regime"]):r
+          for r in g} for g in groups]
     shared=sorted(set.intersection(*(set(i) for i in idx)))
     matched=[[m[k] for k in shared] for m in idx]
     base={"best_strategy_id":None,"status":"insufficient_sample","ranking":[],
@@ -186,16 +195,41 @@ def _recommend(groups,regime):
 def evaluate_budget(tickets,settlements):
     rows=_records(tickets,settlements)
     metrics,recommendations=[],[]
-    by=defaultdict(list)
+    cohort_metrics,cohort_recommendations=[],[]
+    by=defaultdict(lambda:defaultdict(list))
+    cohorts=defaultdict(set)
     for row in rows:
         for scope in (row["domain"],"total"):
             for regime in ("all",row["regime"]):
-                by[(scope,regime,row["role"],row["strategy"])].append(row)
+                key=(scope,regime,row["role"])
+                cohort=(row["model_id"],row["allocation_version"])
+                by[key][cohort,row["strategy"]].append(row)
+                cohorts[key].add(cohort)
     for scope in SCOPES:
         for regime in ["all",*sorted({r["regime"] for r in rows if scope in (r["domain"],"total")})]:
             for role in ROLES:
+                key=(scope,regime,role)
                 shared={"scope":scope,"regime":regime,"model_role":role}
-                groups=[by[(scope,regime,role,x)] for x in STRATEGIES]
-                metrics.extend({**shared,"strategy_id":x,**_metric(g)} for x,g in zip(STRATEGIES,groups))
-                recommendations.append({**shared,**_recommend(groups,regime)})
-    return {"metrics":metrics,"recommendations":recommendations}
+                observed=sorted(cohorts[key])
+                groups=[[r for cohort in observed for r in by[key][cohort,x]] for x in STRATEGIES]
+                mixed=len(observed)>1
+                totals=[_metric(g,ci=not mixed) for g in groups]
+                metrics.extend({**shared,"strategy_id":x,"mixed_cohorts":mixed,**m}
+                               for x,m in zip(STRATEGIES,totals))
+                # The overall cash ledger is still meaningful; testing the mixture
+                # as if its strategies had a single stable policy/model is not.
+                merged=({"best_strategy_id":None,"status":"mixed_cohorts","ranking":[],
+                         "common_eligible_races":None,"reason":"モデル・配分版が混在するため合算は参考値",
+                         "next_hypothesis":"モデルID・配分版別の同一レースで比較する。"}
+                        if mixed else _recommend(groups,regime))
+                recommendations.append({**shared,**merged})
+                for model_id,version in observed:
+                    ident=(model_id,version)
+                    detail={**shared,"model_id":model_id,"allocation_version":version}
+                    split=[by[key][ident,x] for x in STRATEGIES]
+                    measured=[_metric(g) for g in split] if mixed else totals
+                    cohort_metrics.extend({**detail,"strategy_id":x,**m}
+                                          for x,m in zip(STRATEGIES,measured))
+                    cohort_recommendations.append({**detail,**(_recommend(split,regime) if mixed else merged)})
+    return {"metrics":metrics,"recommendations":recommendations,
+            "cohort_metrics":cohort_metrics,"cohort_recommendations":cohort_recommendations}

@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 from .source import SourceError
+from .form_sources import jra_past
 
 JST = timezone(timedelta(hours=9))
 BASE = "https://www.jra.go.jp"
@@ -391,7 +392,7 @@ def skipped(node):
     return bool(re.fullmatch(r"(?:取消|出走取消|競走除外|除外|競走中止|中止|失格|競走失格)", txt(node)))
 
 
-def runner_rows(table, declared_count=None):
+def runner_rows(table, declared_count=None, *, form_day=None):
     out, seen = [], set()
     for tr in table.select(":scope > tbody > tr"):
         n = txt(tr.select_one(":scope > td.num"))
@@ -421,13 +422,17 @@ def runner_rows(table, declared_count=None):
                     "horse_id": entity(horse.select_one(".name_line .name"), r"pw01dud\d{2}(\d{10})/"),
                     "jockey_id": entity(jockey.select_one("p.jockey"), r"pw04kmk\d{2}(\d{4})/"),
                     "trainer_id": entity(horse.select_one("p.trainer"), r"pw05cmk\d{2}(\d{4})/")})
+        if form_day is not None:
+            history = jra_past(tr, form_day, VENUES)
+            if history:
+                out[-1]["past_form"] = history
     if (len(out) < 2 or seen != set(range(1, max(seen, default=0) + 1)) or
             declared_count is not None and declared_count not in (len(seen), len(out))):
         raise SourceError("Incomplete JRA active or numbered runner field")
     return out
 
 
-def snapshot(fetch, race):
+def snapshot(fetch, race, *, include_form=False):
     day, venue, meeting, meeting_day, n, _ = race_context(race)
     card = race.get("card_url")
     if not card:
@@ -445,10 +450,14 @@ def snapshot(fetch, race):
         return None
     if live.get("card_url") != card or live["scheduled_start_jst"] != race["scheduled_start_jst"]:
         raise SourceError("JRA card changed before runner snapshot")
-    runners = runner_rows(table, heads[n])
+    runners = runner_rows(table, heads[n], form_day=day if include_form else None)
     if any(not row.get("horse_name") for row in runners):
         raise SourceError("Missing horse_name in live JRA card")
     return runners
+
+
+def snapshot_live(fetch, race):
+    return snapshot(fetch, race, include_form=True)
 
 
 # Exact JRA result labels in the race-local final payout unit, not odds.

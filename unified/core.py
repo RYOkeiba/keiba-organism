@@ -10,6 +10,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import paper
+from .form import validate_past_form
 
 JST = ZoneInfo("Asia/Tokyo")
 UTC = dt.timezone.utc
@@ -22,7 +23,7 @@ VENUES = {
 FLAT = {"turf", "dirt", "芝", "ダ", "ダート"}
 OBSTACLE = {"obstacle", "steeplechase", "障害", "障", "ban_ei", "ばんえい"}
 FEATURE_FIELDS = frozenset(("number", "frame", "weight_carried", "horse_weight",
-                           "horse_weight_diff", "horse_id", "jockey_id", "trainer_id", "horse_name"))
+                           "horse_weight_diff", "horse_id", "jockey_id", "trainer_id", "horse_name", "past_form"))
 SOURCE_FIELDS = frozenset(("card_url", "result_url", "source_url", "cancelled", "status"))
 RACE_FIELDS = frozenset(("domain","venue_code","race_number","race_id","grade","surface",
                          "distance","scheduled_start_utc","scheduled_start_jst"))
@@ -190,7 +191,7 @@ def validated_plan(root):
     return rows
 
 
-def validate_runners(rows):
+def validate_runners(rows, *, cutoff=None):
     if not isinstance(rows,list) or len(rows)<2:
         raise ValueError("Insufficient declared runners")
     for r in rows:
@@ -211,6 +212,9 @@ def validate_runners(rows):
             or any(ord(ch)<32 for ch in r["horse_name"])
         ):
             raise ValueError("Invalid official horse display name")
+        if "past_form" in r:
+            if cutoff is None or validate_past_form(r["past_form"],cutoff)!=r["past_form"]:
+                raise ValueError("Invalid or noncanonical official past form")
         for key in ("horse_id","jockey_id","trainer_id"):
             if r.get(key) is not None and (not isinstance(r[key],str) or not re.fullmatch(r"[\w.-]{1,100}",r[key])):
                 raise ValueError("Invalid runner identity")
@@ -253,7 +257,7 @@ def snapshot_record(race, captured, runners):
         raise ValueError("Snapshot tried before allowed window")
     if runners is None:
         return None
-    return {**base,"pre_race_valid":True,"reason":None,"runners":validate_runners(runners)}
+    return {**base,"pre_race_valid":True,"reason":None,"runners":validate_runners(runners,cutoff=captured)}
 
 
 def all_rows(root, kind):
@@ -304,7 +308,7 @@ def inspect(root):
                 if row.get("pre_race_valid") is True:
                     if not start-dt.timedelta(minutes=35)<=value<=start-dt.timedelta(minutes=5):
                         raise ValueError("Late snapshot marked valid")
-                    validate_runners(row["runners"])
+                    validate_runners(row["runners"],cutoff=value)
                     evidence_by_sha[row["sha256"]] = v
                     snapshots_by_sha[row["sha256"]]=row
                 elif row.get("pre_race_valid") is not False or row.get("reason")!="missed_pre_race_window" or row["runners"]:

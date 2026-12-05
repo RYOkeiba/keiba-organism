@@ -7,11 +7,13 @@ unavailable metrics. Prediction rows are reconstructed offline, not live claims.
 
 from bisect import bisect_left
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 import math
 import random
+
+from .form import validate_past_form
 
 UTC = timezone.utc
 JST = timezone(timedelta(hours=9))
@@ -80,6 +82,7 @@ def _snapshot(value):
         n = runner.get("number")
         if type(n) is not int or not 1 <= n <= 30 or n in runners:
             return None
+        form = validate_past_form(runner["past_form"], capture) if "past_form" in runner else None
         runners[n] = {
             "number": n,
             "frame": _number(runner.get("frame"), 1, 8),
@@ -88,6 +91,8 @@ def _snapshot(value):
             "horse_weight_diff": _number(runner.get("horse_weight_diff"), -150, 150),
             **{role + "_id": _text(runner.get(role + "_id")) for role in ("horse", "jockey", "trainer")},
         }
+        if form is not None:
+            runners[n]["past_form"] = form
     return {
         "key": key, "start": start, "cutoff": capture,
         "venue_code": _text(value.get("venue_code")), "surface": _text(value.get("surface")),
@@ -195,6 +200,79 @@ def _features(card, counters):
     return out
 
 
+
+def distance_bucket(distance):
+    """Fixed before observation; shared by model and the diagnostic slices."""
+    if distance is None:
+        return "unknown"
+    if distance < 1400:
+        return "sprint"
+    if distance < 1700:
+        return "mile"
+    if distance < 2200:
+        return "middle"
+    return "long"
+
+
+def _race_relative(values):
+    present = sorted(v for v in values if v is not None)
+    n = len(present)
+    if not n:
+        return [(0., 0.)] * len(values)
+    avg = math.fsum(present) / n
+    sd = math.sqrt(math.fsum((v - avg) ** 2 for v in present) / n)
+    def relative(v):
+        if v is None:
+            return 0., 0.
+        lo = bisect_left(present, v)
+        hi = lo + present.count(v) - 1
+        return ((v - avg) / sd if sd > EPS else 0.,
+                (lo + hi) / (2 * (n - 1)) - .5 if n > 1 else 0.)
+    return [relative(v) for v in values]
+
+
+def _features_v4(card, counters, legacy):
+    # Copy each row: the sealed v3 feature digest is never altered.
+    rows = [dict(f) for f in legacy]
+    runners = card["runners"]
+    size = len(runners)
+    bucket = distance_bucket(card["distance"])
+    for name in ("number", "frame", "weight_carried", "horse_weight", "horse_weight_diff"):
+        for row, (z, rank) in zip(rows, _race_relative([r[name] for r in runners]), strict=True):
+            row[name + "_race_z"] = z
+            row[name + "_race_rank"] = rank
+    for row, runner in zip(rows, runners, strict=True):
+        row["surface_distance"] = f'{row["surface"]}:{bucket}'
+        row["frame_per_runner"] = (runner["frame"] or 0.) / size
+        for role in ("horse", "jockey", "trainer"):
+            identity = runner[role + "_id"]
+            starts, wins, top3 = counters.get((role, identity), (0, 0, 0))
+            # Fixed Beta priors, with twice the pseudo-count mass of the old rates.
+            row[role + "_win_rate"] = (wins + 2.) / (starts + 16.)
+            row[role + "_top3_rate"] = (top3 + 6.) / (starts + 16.)
+        form = runner.get("past_form", [])
+        recent = form[0] if form else None
+        today = card["cutoff"].astimezone(JST).date()
+        row["form_missing"] = int(not form)
+        row["form_starts"] = len(form)
+        row["form_days_since"] = (min((today - date.fromisoformat(recent["date"])).days, 365) / 365.
+                                   if recent else 0.)
+        last_dist = recent["distance"] if recent else None
+        row["form_distance_change"] = (card["distance"] - last_dist) / 1000. if last_dist and card["distance"] else 0.
+        row["form_distance_missing"] = int(not last_dist or card["distance"] is None)
+        places = [r["place"] for r in form if r["place"] is not None]
+        row["form_finish_missing"] = int(not places)
+        row["form_top3"] = (sum(p <= 3 for p in places) + 3.) / (len(places) + 8.)
+        row["form_last_finish"] = (recent["place"] or 0) / 30. if recent else 0.
+        row["form_same_surface"] = sum(x["surface"] == card["surface"] for x in form if x["surface"] is not None)
+        row["form_same_course"] = sum(x["surface"] == card["surface"] and x["venue_code"] == card["venue_code"]
+                                      for x in form if x["venue_code"] and x["surface"])
+        # Course context only helps a conditional linear model through interaction.
+        row[f"draw_x_{row['surface_distance']}"] = row["number_race_rank"]
+        row[f"form_course_x_{row['surface_distance']}"] = row["form_same_course"]
+    return rows
+
+
 def build_point_in_time_rows(snapshots, results):
     """Select latest unambiguous pre-start card; build local-only as-of history.
 
@@ -249,7 +327,8 @@ def build_point_in_time_rows(snapshots, results):
                         acc[2] += sign * top3
                 applied[key] = new
             values = _features(card, counters)
-            rows[domain].append({**card, "features": values, "day": card["start"].astimezone(JST).date(),
+            rows[domain].append({**card, "features": values, "features_v4": _features_v4(card, counters, values),
+                                 "day": card["start"].astimezone(JST).date(),
                                  "history_available_through": events[offset - 1][0] if offset else None})
     return rows, result_rows, {"invalid_snapshot_rows": invalid_cards, "invalid_result_rows": invalid_results,
                                "ambiguous_snapshot_races": len(cards) - len(selected),
@@ -348,6 +427,154 @@ def _fit_fold(train, tests, seed, *, challenger_model=LIVE_SHADOW, regularizatio
         offset += size
 
 
+V4_SHADOW = "race_relative_calibrated_v4"
+TEMPERATURE_GRID = (0.75, .85, .95, 1., 1.1, 1.25, 1.5, 1.8, 2.2)
+CALIBRATION_MIN_RACES = 12
+CALIBRATION_MIN_DAYS = 2
+CALIBRATION_MAX_DAYS = 3
+
+
+def _softmax(logits, temperature):
+    if not 0 < temperature or not all(math.isfinite(v) for v in logits) or len(logits) < 2:
+        raise ValueError("Invalid race-conditional scores")
+    peak = max(logits)
+    shifted = [max(EPS, math.exp((s - peak) / temperature)) for s in logits]
+    total = math.fsum(shifted)
+    return [u / total for u in shifted]
+
+
+def _fit_v4_raw(train, tests, seed):
+    """Train a ridge-penalized conditional logit on grouped choices.
+
+    A small tree gets strictly bounded weight and only activates when the
+    training sample has enough *races*, not merely enough runner rows.
+    """
+    import numpy as np
+    from scipy.optimize import minimize
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from sklearn.feature_extraction import DictVectorizer
+    from sklearn.preprocessing import StandardScaler
+    from threadpoolctl import threadpool_limits
+
+    vec = DictVectorizer(sparse=False)
+    train_rows = [f for card, _ in train for f in card["features_v4"]]
+    test_rows = [f for card in tests for f in card["features_v4"]]
+    lengths = np.asarray([len(card["runners"]) for card, _ in train])
+    starts = np.r_[0, np.cumsum(lengths)[:-1]]
+    winners = np.asarray([int(start) + next(i for i, r in enumerate(card["runners"]) if r["number"] == win)
+                          for start, (card, win) in zip(starts, train, strict=True)])
+    raw = vec.fit_transform(train_rows)
+    test_raw = vec.transform(test_rows)
+    if raw.shape[0] != int(lengths.sum()) or test_raw.shape[0] != sum(len(card["runners"]) for card in tests):
+        raise ValueError("Features and race memberships do not align")
+    scaler = StandardScaler()
+    x = scaler.fit_transform(raw)
+    xt = scaler.transform(test_raw)
+    y = np.zeros(x.shape[0], dtype=float)
+    y[winners] = 1.
+    ridge = .16
+    groups = len(train)
+    def objective(beta):
+        scores = x @ beta
+        offsets = np.maximum.reduceat(scores, starts)
+        exps = np.exp(scores - np.repeat(offsets, lengths))
+        denoms = np.add.reduceat(exps, starts)
+        residual = exps / np.repeat(denoms, lengths) - y
+        loss = np.mean(offsets + np.log(denoms) - scores[winners]) + ridge/2 * (beta @ beta)
+        grad = (x.T @ residual) / groups + ridge * beta
+        return loss, grad
+
+    with threadpool_limits(limits=1):
+        fit = minimize(objective, np.zeros(x.shape[1]), jac=True, method="L-BFGS-B",
+                       options={"maxiter": 120, "ftol": 1e-9})
+        if not fit.success or not np.isfinite(fit.x).all():
+            raise ValueError("Conditional race model fit did not converge")
+        scores = xt @ fit.x
+        tree_predictions = None
+        weight = 0.
+        if groups >= 24:
+            # Keep at least several runners per leaf while avoiding 45-runner
+            # under-splitting in moderately small samples.
+            tree = HistGradientBoostingClassifier(
+                max_iter=65, learning_rate=.045, max_leaf_nodes=5,
+                min_samples_leaf=max(6, min(32, int(math.sqrt(raw.shape[0])))),
+                max_depth=3, l2_regularization=4., early_stopping=False, random_state=seed)
+            tree.fit(raw, y, sample_weight=1. / np.repeat(lengths, lengths))
+            tree_predictions = tree.predict_proba(test_raw)[:, 1]
+            weight = min(.2, groups / 600.)
+    offset = 0
+    out = []
+    for card in tests:
+        n = len(card["runners"])
+        p = _softmax(scores[offset:offset+n], 1.)
+        if tree_predictions is not None:
+            tree_p = _probabilities(tree_predictions[offset:offset+n])
+            p = [(1. - weight) * a + weight * b for a, b in zip(p, tree_p, strict=True)]
+        out.append([math.log(max(EPS, q)) for q in p])
+        offset += n
+    return out
+
+
+def _calibration_folds(train):
+    days = sorted({card["day"] for card, _ in train})
+    for day in days[-CALIBRATION_MAX_DAYS:]:
+        held = [(c, w) for c, w in train if c["day"] == day and c.get("label_available_utc") is not None]
+        if not held:
+            continue
+        cutoff = min(c["cutoff"] for c, _ in held)
+        past = [(c, w) for c, w in train if c["day"] < day and c["start"] < cutoff and c["cutoff"] < cutoff
+                and c.get("label_available_utc") is not None and c["label_available_utc"] < cutoff]
+        if len(past) >= 10:
+            yield past, held
+
+
+def _calibrate_v4(train, seed):
+    oof = []
+    folds = list(_calibration_folds(train))
+    if len(folds) < CALIBRATION_MIN_DAYS or sum(len(held) for _, held in folds) < CALIBRATION_MIN_RACES:
+        return 1.
+    for past, held in folds:
+        cards = [c for c, _ in held]
+        for scores, (card, winner) in zip(_fit_v4_raw(past, cards, seed), held, strict=True):
+            idx = next(i for i, r in enumerate(card["runners"]) if r["number"] == winner)
+            oof.append((scores, idx))
+    def key(t):
+        return (math.fsum(-math.log(_softmax(r, t)[i]) for r, i in oof), abs(math.log(t)), t)
+    return min(TEMPERATURE_GRID, key=key)
+
+
+def fit_v4(train, tests, seed, *, reference_vectors=None):
+    """Yield historical C=.10 logistic references and v4 race probability vectors.
+
+    The point-in-time caller provides official label observation times. Each
+    label must already be available at the earliest target card. The optional
+    reference can be passed by the registry only when obtained from the exact
+    same fold, to avoid recomputing the immutable comparator.
+    """
+    train = [({**c, "label_available_utc": _datetime(c.get("label_available_utc"))}, w)
+             for c, w in train]
+    tests = list(tests)
+    if not train or not tests:
+        return
+    cutoff = min(c["cutoff"] for c in tests)
+    test_keys = {c["key"] for c in tests}
+    domains = {c["key"][0] for c in tests}
+    if len(domains) != 1 or any(c["key"] in test_keys or c["key"][0] not in domains or
+            c["label_available_utc"] is None or
+            not c["cutoff"] < c["start"] < c["label_available_utc"] < cutoff or
+            w not in {r["number"] for r in c["runners"]}
+            for c, w in train):
+        raise ValueError("v4 fit received a non-prior, cross-domain, or unproven label")
+    if any(not c["cutoff"] < c["start"] for c in tests):
+        raise ValueError("v4 target card is not pre-race")
+    if reference_vectors is None:
+        reference_vectors = (b for b, _ in _fit_fold(train, tests, seed, challenger_model=DIAGNOSTIC_SHADOW,
+                                                       regularization=.10))
+    temp = _calibrate_v4(train, seed)
+    for ref, scores in zip(reference_vectors, _fit_v4_raw(train, tests, seed), strict=True):
+        yield ref, _softmax(scores, temp)
+
+
 def _summarize(scored, *, min_gate_races, bootstrap_reps, bootstrap_block_days, seed):
     n = len(scored)
     day_count = len({row[0] for row in scored})
@@ -408,9 +635,10 @@ def evaluate(snapshots, results, *, seed=20261205, min_train_races=50, test_days
             train_cutoff = min(card["cutoff"] for card in test)
             train = []
             for card in history:
-                winner = _winner(_as_of(results_as_of.get(card["key"], []), train_cutoff), card)
+                label = _as_of(results_as_of.get(card["key"], []), train_cutoff)
+                winner = _winner(label, card)
                 if winner is not None and card["start"] < train_cutoff:
-                    train.append((card, winner))
+                    train.append(({**card, "label_available_utc": label["publication"]}, winner))
             history.extend(test)
             if len(train) < min_train_races:
                 warmup += len(test)
@@ -481,9 +709,10 @@ def live_training(snapshot, snapshots, label_results, *, seed=20261205, frozen_a
     train=[]
     for card in sorted(by_key.values(),key=lambda row:(row["start"],row["key"])):
         cutoff=min(live["cutoff"],frozen_at) if frozen_at is not None else live["cutoff"]
-        winner=_winner(_as_of(versions.get(card["key"],[]),cutoff),card)
+        label=_as_of(versions.get(card["key"],[]),cutoff)
+        winner=_winner(label,card)
         if winner is not None and card["start"]<cutoff and card["cutoff"]<cutoff:
-            train.append((card,winner))
+            train.append(({**card,"label_available_utc":label["publication"]},winner))
     return train, live
 
 
