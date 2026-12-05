@@ -4,6 +4,7 @@ from pathlib import Path
 
 from . import core as c, paper
 from .budget_metrics import evaluate_budget
+from .mobile_view import enhance
 
 MD=Path("UNIFIED_TIPS_ROI.md")
 HTML=Path("docs/unified_tips_roi.html")
@@ -160,4 +161,4 @@ def publish_paper(root,plan,state):
         elif line and not line.startswith("["):
             output.append("<p>"+html.escape(line)+"</p>")
     output.append('<p><a href="unified_monitor.html">統合研究モニターへ戻る</a></p></main></html>')
-    c.atomic(root/HTML,("\n".join(output)+"\n").encode())
+    c.atomic(root/HTML,enhance("\n".join(output)+"\n").encode())
