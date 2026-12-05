@@ -782,6 +782,47 @@ function calendar() {
   paint();
 }
 
+function studyRecap(parent) {
+ const s=data.study||{}, rows=vals(s.domains), queue=array(data.research_queue);
+ const note=group(parent,"学習ノート｜直近のStudy");
+ if(!rows.length){desc(note,"研究の実行結果はまだ配信されていません。");return;}
+ desc(note,"自動で調べる仕事です。研究結果だけで本番モデルや仮想配分を変更しません。");
+ if(s.as_of_utc)desc(note,"研究に使ったデータの時点："+when(s.as_of_utc));
+ if(num(s.sealed_races_excluded))desc(note,"本番採用の試験用データ "+s.sealed_races_excluded+"レースは研究から分離。");
+ const summaries=div(note,"friday-grid");
+ for(const [d,report] of rows){
+   const area=group(summaries,scopeText(d)), scored=report.scored||{};
+   const n=scored.races, usable=report.eligible_settled_races;
+   if(num(usable))desc(area,"研究に使える確定レース："+usable+"件");
+   if(num(n))desc(area,"実際に比較採点できたレース："+n+"件"+(num(scored.race_days)?"・"+scored.race_days+"開催日":""));
+   const experiments=vals(report.ablation);
+   const completed=experiments.filter(([,v])=>v?.metrics&&num(v.races)&&v.races>0);
+   if(experiments.length){
+     desc(area,"調べる項目："+experiments.map(([key])=>featureLabel(key)).join("、")+"。情報を一つずつ抜いて精度の差を見ます。");
+     if(completed.length){
+       for(const [key,v] of completed){
+         const loss=studyMetric(v.metrics,"log_loss"), brier=studyMetric(v.metrics,"brier");
+         desc(area,featureLabel(key)+"を抜いた場合の誤差の差："+dec(loss)+" / "+dec(brier)+"（"+v.races+"件）");
+       }
+     } else desc(area,"今回分かったこと：まだ採点結果がなく、どの情報が役立つかは判断できません。");
+   }
+   if(scored.status)area.append(node("span",researchStatus(scored.status),"badge"));
+ }
+ const proposals=queue.filter(h=>vals(h.verdicts).some(([,v])=>v?.status==="pr_ready"));
+ if(queue.length){
+   const detail=researchDetails(note);
+   desc(detail,"登録した問い "+queue.length+"件、別期間でも改善を確認できた問い "+proposals.length+"件。");
+   for(const h of queue){
+     const result=vals(h.verdicts).map(([d,v])=>scopeText(d)+"："+researchStatus(v?.status)).join("／");
+     const card=group(detail,hypothesisNames[h.id]||clean(h.id));
+     desc(card,result||"まだ結果の記録がありません。");
+     if(array(h.assessment_period).length)desc(card,"最初に調べる期間："+periods(h.assessment_period));
+   }
+ }
+ desc(note,proposals.length?"次にすること：別期間でも再現した改善を、候補モデルとして点検します。":"次にすること：比較に必要なレースと開催日を集め、別の期間でも同じ改善が出るか確かめます。");
+ const link=node("a","詳しい実験を見る");link.href="#study";note.append(link);
+}
+
 function friday(){
  const panel=read("friday"), o=data.operations||{};
  const hero=group(panel,"FRIDAY");hero.classList.add("friday-hero");hero.replaceChildren();
@@ -823,6 +864,7 @@ function friday(){
    }
    if(num(paired))desc(verdict,"次の目安：採点あと"+Math.max(0,gateMin-paired)+"件"+(num(days)?"・開催あと"+Math.max(0,dayMin-days)+"日":"")+"。到達だけでは採用されません。");
  }
+ studyRecap(panel);
  const recent=group(panel,"直近に記録した仕事"), events=[];
  for(const x of array(o.capture_statuses))events.push({at:x.captured_utc,what:(status[x.status]||clean(x.status))+"："+clean(x.race_id)});
  for(const x of array(o.incidents))events.push({at:x.captured_utc||x.at,what:"要確認："+clean(x.race_id)+"・"+clean(x.stage)});
