@@ -1,6 +1,14 @@
 name: Publish unified research dashboards
 on:
   workflow_dispatch:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+    paths:
+      - 'unified/docs/**'
+      - 'unified/mobile_view.py'
+      - 'unified/paper_dashboard.py'
+      - '.github/workflows/unified_pages.yml'
   workflow_run:
     workflows: ["Unified due flat-race dispatcher", "Unified weekly flat-race planner"]
     types: [completed]
@@ -19,12 +27,16 @@ jobs:
     if: >-
       github.repository == 'RYOkeiba/keiba-organism' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        startsWith(github.event.pull_request.head.ref, 'ui-')) ||
        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       ready: ${{ steps.select.outputs.ready }}
+      artifact_name: ${{ steps.select.outputs.artifact_name }}
     steps:
       - name: Require successful publishing step, not a no-due run
         id: select
@@ -41,6 +53,7 @@ jobs:
             if [ -z "$completed" ]; then ready=no; fi
           fi
           echo "ready=$ready" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.select.outputs.ready == 'yes'
         with:
@@ -63,6 +76,7 @@ jobs:
         if: steps.select.outputs.ready == 'yes'
         with:
           path: ${{ runner.temp }}/unified-pages
+          name: ${{ steps.select.outputs.artifact_name }}
 
   deploy:
     if: needs.package.outputs.ready == 'yes'
@@ -79,3 +93,5 @@ jobs:
       - name: Deploy already-public dashboards only
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.package.outputs.artifact_name }}
