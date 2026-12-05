@@ -131,7 +131,7 @@ class TestJra(unittest.TestCase):
         rows = jra.snapshot(f, first)
         self.assertEqual(rows[0], {"number":1,"frame":1,"weight_carried":55.0,
                                    "horse_weight":491,"horse_weight_diff":3,
-                                   "horse_id":"2023123451","jockey_id":"1115","trainer_id":"1180"})
+                                   "horse_name":"馬","horse_id":"2023123451","jockey_id":"1115","trainer_id":"1180"})
         self.assertNotIn("odds", rows[0])
         with self.assertRaisesRegex(SourceError, "revision"):
             jra.snapshot(f, {**first, "scheduled_start_jst":"2026-12-05T10:10:00+09:00"})
@@ -152,7 +152,7 @@ class TestJra(unittest.TestCase):
         first = jra.plan(Fetch(), [DAY])[0]
         self.assertIsNone(jra.result(Fetch(), first))
         self.assertEqual(jra.result(Fetch(published=True), first),
-                         {"finish":[{"number":2,"place":1},{"number":1,"place":2}]})
+                         {"finish":[{"number":2,"place":1},{"number":1,"place":2}],"paper":None})
         with self.assertRaisesRegex(SourceError, "Untrusted"):
             jra.result(Fetch(published=True), {**first,"result_url":"https://invalid.test/a"})
 

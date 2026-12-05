@@ -13,10 +13,10 @@ if [ "$mode" = failure ]; then
   git add -- "$path"
   git diff --cached --quiet -- . ':!unified/ledger/incidents.jsonl'
 else
-  for path in unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/docs/unified_monitor.html; do
+  for path in unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html; do
     if [ -e "$path" ]; then git add -- "$path"; fi
   done
-  git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger' ':!unified/UNIFIED_MONITOR.md' ':!unified/docs/unified_monitor.html'
+  git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger'     ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md'     ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html'
 fi
 if [ -n "$(git diff --cached --name-only --diff-filter=D)" ]; then
   echo 'refusing deletions'
@@ -25,5 +25,7 @@ fi
 if git diff --cached --quiet; then exit 0; fi
 python -m unified.check_append
 git commit -m "Unified research: ${mode} [skip ci]"
-# Never rebase or force over another job. Keep artifacts in logs if main moved.
+# Merge unrelated committed work without force; conflicts abort.
+git pull --rebase origin main
+python -m unified.paper_publish
 git push origin HEAD:main

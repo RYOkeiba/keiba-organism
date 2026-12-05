@@ -11,12 +11,13 @@ from importlib import import_module
 from pathlib import Path
 
 from . import core as c
-from . import incident
+from . import incident, paper
 from .source import Fetch
 
 CURSOR=Path("ledger/cursor.json")
 MONITOR=Path("UNIFIED_MONITOR.md")
 HTML=Path("docs/unified_monitor.html")
+PAPER_MD=Path("UNIFIED_TIPS_ROI.md")
 HORIZON=7
 MAX_TASKS=75
 
@@ -62,7 +63,9 @@ def planned(root, source, fetch, at):
                 coverage[domain][day.isoformat()]="partial"
             elif availability[day.isoformat()]=="no_meeting":
                 raise ValueError("Source supplied a race on a confirmed non-racing day")
-    outcomes={c.race_version(row) for row in c.all_rows(root,"results")}
+    ticketed={c.race_version(row) for row in c.all_rows(root,"paper_tickets")}
+    outcomes={c.race_version(row) for row in c.all_rows(root,"results")
+              if c.race_version(row) not in ticketed or row.get("paper") is not None}
     prior=[]
     for existing in old["races"]+old.get("retained_pending",[]):
         key=c.race_key(existing)
@@ -116,20 +119,24 @@ def coverage_complete(plan, day):
 def due(root, at):
     plan=c.validated_plan(root)
     state=c.inspect(root)
+    if plan["races"] and not (root/PAPER_MD).is_file():
+        return True
     snaps={c.race_version(r) for r in state["snapshots"]}
     results={c.race_version(r) for r in state["results"]}
     cursor=c.read_json(root/CURSOR,{})
     if not isinstance(cursor,dict):
         raise ValueError("Invalid runtime cursor")
+    paid={c.race_version(r) for r in state["results"] if r.get("paper") is not None}
+    ticketed={c.race_version(r) for r in state["paper_tickets"]}
     eligible_days={}
     for row in plan["races"]+plan.get("retained_pending",[]):
-        if row["cancelled"] or row.get("status")=="unconfirmed":
-            continue
         v=c.race_version(row)
-        if v not in snaps and at>=c.stamp(row["pre_race_snapshot_window"][0]):
+        if row.get("status")=="unconfirmed" or row["cancelled"] and (v not in ticketed or v in paid):
+            continue
+        if not row["cancelled"] and v not in snaps and at>=c.stamp(row["pre_race_snapshot_window"][0]):
             return True
         key=":".join(v)
-        if v not in results and at>=c.stamp(row["result_fetch_after"]) and (
+        if (v not in results or v in ticketed and v not in paid) and at>=c.stamp(row["result_fetch_after"]) and (
             key not in cursor or at>=c.stamp(cursor[key])
         ):
             return True
@@ -143,7 +150,10 @@ def operate(root, source, fetch, clock):
     plan=c.validated_plan(root)
     old=c.inspect(root)
     old_snapshots={c.race_version(r) for r in old["snapshots"]}
-    old_results={c.race_version(r) for r in old["results"]}
+    old_results={c.race_version(r):r for r in old["results"]}
+    ticketed={}
+    for ticket in old["paper_tickets"]:
+        ticketed.setdefault(c.race_version(ticket),[]).append(ticket)
     at=clock()
     cursor=c.read_json(root/CURSOR,{})
     if not isinstance(cursor,dict):
@@ -151,20 +161,21 @@ def operate(root, source, fetch, clock):
     tasks=[]
     pending=[]
     for row in plan["races"]+plan.get("retained_pending",[]):
-        if row["cancelled"] or row.get("status")=="unconfirmed":
-            continue
         v=c.race_version(row)
+        prior=old_results.get(v,{})
+        if row.get("status")=="unconfirmed" or row["cancelled"] and (v not in ticketed or prior.get("paper") is not None):
+            continue
         open_at,close_at=map(c.stamp,row["pre_race_snapshot_window"])
-        if v not in old_snapshots and at>=open_at:
+        if not row["cancelled"] and v not in old_snapshots and at>=open_at:
             tasks.append((row,"snapshot" if at<=close_at else "missed"))
-        if v not in old_results and at>=c.stamp(row["result_fetch_after"]):
+        if (v not in old_results or v in ticketed and prior.get("paper") is None) and at>=c.stamp(row["result_fetch_after"]):
             key=":".join(v)
             if key not in cursor or at>=c.stamp(cursor[key]):
                 tasks.append((row,"result"))
         pending.append(row)
     order={"snapshot":0,"missed":1,"result":2}
     tasks.sort(key=lambda item:(order[item[1]],item[0]["scheduled_start_utc"],*c.race_key(item[0])))
-    changed=False
+    changed=bool(plan["races"]) and not (root/PAPER_MD).is_file()
     for race,kind in tasks[:MAX_TASKS]:
         domain=race["domain"]
         version=c.race_version(race)
@@ -174,22 +185,52 @@ def operate(root, source, fetch, clock):
             features=source[domain].snapshot(fetch,race) if kind=="snapshot" and tick<=close else None
             row=c.snapshot_record(race,clock(),features)
             if row is not None:
+                row=c.signed(row)
                 c.append_rows(c.partition(root,row,"snapshots"),[row])
                 changed=True
+                if row["pre_race_valid"] and all(r.get("horse_name") for r in row["runners"]):
+                    from .learning import predict_live
+                    models=predict_live(row,old["snapshots"],old["result_labels"])
+                    locked_at=clock()
+                    # Reserve time for the final audit and transport; a second check is made at push.
+                    if locked_at < c.stamp(row["scheduled_start_utc"])-dt.timedelta(seconds=45):
+                        for role, model in models.items():
+                            if model is None:
+                                continue
+                            ticket=paper.lock(row,model["model_id"],role,model["probabilities"],
+                                              model["training_count"],locked_at)
+                            if ticket is not None:
+                                c.append_rows(c.partition(root,ticket,"paper_tickets"),[ticket])
         else:
-            answer=source[domain].result(fetch,race)
+            prior=old_results.get(version)
+            if race["cancelled"]:
+                answer={"finish":[],"paper":{"payouts":{k:[] for k in paper.KINDS},
+                                              "refunds":{k:[] for k in paper.KINDS},
+                                              "void_types":list(paper.KINDS)}}
+            else:
+                answer=source[domain].result(fetch,race)
             if answer is None:
-                # A genuinely unpublished result can be retried, but no empty outcome is committed.
                 cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=25))
                 changed=True
                 continue
-            if not isinstance(answer,dict) or set(answer)!={"finish"}:
-                raise ValueError("Result adapter emitted non-label fields")
-            row=c.base_record(race,clock())|{"finish":c.validate_finish(answer["finish"])}
-            c.append_rows(c.partition(root,row,"results"),[row])
-            cursor.pop(":".join(version),None)
-            old_results.add(version)
-            changed=True
+            if not isinstance(answer,dict) or set(answer) not in ({"finish"},{"finish","paper"}):
+                raise ValueError("Result adapter emitted unknown fields")
+            pay=paper.validate_official(answer["paper"]) if answer.get("paper") is not None else None
+            finish=[] if race["cancelled"] and pay else c.validate_finish(answer["finish"])
+            if not prior or pay is not None:
+                row=c.signed(c.base_record(race,clock())|{"finish":finish,"paper":pay})
+                c.append_rows(c.partition(root,row,"results"),[row])
+                old_results[version]=row
+                if pay is not None:
+                    for ticket in ticketed.get(version,[]):
+                        settlement=paper.settle(ticket,row)
+                        c.append_rows(c.partition(root,settlement,"paper_settlements"),[settlement])
+                changed=True
+            if pay is None and version in ticketed:
+                cursor[":".join(version)]=c.iso(clock()+dt.timedelta(minutes=25))
+                changed=True
+            else:
+                cursor.pop(":".join(version),None)
     available_days={}
     for row in pending:
         day=c.stamp(row["scheduled_start_utc"]).astimezone(c.JST).date().isoformat()
@@ -205,7 +246,7 @@ def operate(root, source, fetch, clock):
         rows=c.inspect(root)
         eligible=selected_eligible(rows)
         keys={c.race_version(row) for row in eligible}
-        report=evaluate(eligible,[row for row in rows["results"] if c.race_version(row) in keys],
+        report=evaluate(eligible,[row for row in rows["result_labels"] if c.race_version(row) in keys],
                         min_gate_races=policy()["min_paired_races_per_domain"])
         report_domains={domain:report.pop(domain.upper()) for domain in c.DOMAINS}
         report["domains"]=report_domains
@@ -273,6 +314,9 @@ def publish(root):
         n=gate.get("scored_races",0)
         head.append(f"|{domain.upper()}|{n}|{metric('log_loss')}|{metric('brier')}|{'審査可能' if gate.get('promotion_ready') is True else '保留'}|")
     head+=["","## 障害",f"直近の記録: {incidents[-1]['captured_utc']} {incidents[-1]['stage']}" if incidents else "記録なし"]
+    from .paper_dashboard import publish_paper
+    publish_paper(root,plan,state)
+    head+=["","[仮想売買・予想カード](UNIFIED_TIPS_ROI.md)"]
     raw=("\n".join(head)+"\n")
     c.atomic(root/MONITOR,raw.encode("utf-8"))
     page=['<!doctype html><html lang="ja"><meta charset="utf-8">',
@@ -296,7 +340,7 @@ def publish(root):
             page.append(f"<h{level}>{html.escape(line.lstrip('# '))}</h{level}>")
         elif line:
             page.append("<p>"+html.escape(line)+"</p>")
-    page.append("</main></html>")
+    page.append('<p><a href="unified_tips_roi.html">仮想売買・予想カード</a></p></main></html>')
     c.atomic(root/HTML,("\n".join(page)+"\n").encode("utf-8"))
 
 

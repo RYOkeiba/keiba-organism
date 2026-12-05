@@ -349,7 +349,8 @@ def _card_group(group, frame, number):
     if len(set(weights))!=1 or len(set(body))>1:
         raise ValueError(f"unverified official NAR pre-race weights for {number}")
     horse_weight,change=body[0] if body else (None,None)
-    return {"number":number,"frame":frame,"weight_carried":weights[0],"horse_weight":horse_weight,
+    names=[clean(a.text()) for a in group[0].find("a","horseName") if clean(a.text())]
+    return {**({"horse_name":names[0]} if len(names)==1 else {}),"number":number,"frame":frame,"weight_carried":weights[0],"horse_weight":horse_weight,
             "horse_weight_diff":change,"horse_id":_id(group[:1],"k_lineageLoginCode"),
             "jockey_id":_id(group[:1],"k_riderLicenseNo"),"trainer_id":_id(group,"k_trainerLicenseNo")}
 
@@ -398,6 +399,79 @@ def snapshot(fetch, race):
     return sorted(order,key=lambda x:x["number"])
 
 
+_NAR_POOLS={"単勝":("win",1),"複勝":("place",1),"馬連複":("quinella",2),
+            "馬連":("quinella",2),"馬複":("quinella",2),"ワイド":("wide",2),"三連複":("trio",3)}
+_NAR_SCRATCH={"取消","出走取消","除外","競走除外","発走除外"}
+_NAR_VOID={"不成立","全返還","全額返還","発売なし","発売無し","発売せず","発売中止"}
+
+
+def _nar_paper(root, finished, scratched):
+    """Read official payout groups, including rowspan ties/multi-place."""
+    text=squeezed(root.text())
+    if re.search(r"払戻金(?:は|が|:)?(?:暫定|未確定|未発表|未掲載)|仮確定|審議中",text):
+        return None
+    sections=list(root.find("section","newRefundTable"))
+    if len(sections)!=1 or not any(squeezed(h.text())=="払戻金" for h in sections[0].find("h4")):
+        return None
+    pools,void={},[]
+    starters={r["number"] for r in finished}
+    for table in sections[0].find("table"):
+        pool=None
+        remaining=0
+        for row in rows(table):
+            cells_here=cells(row)
+            if not cells_here or all(x.tag=="th" for x in cells_here):
+                continue
+            labels=[x for x in cells_here if x.has("title")]
+            if labels:
+                if len(labels)!=1 or remaining:
+                    raise ValueError("unlabeled or truncated NAR payout group")
+                label=labels[0]
+                pool=_NAR_POOLS.get(squeezed(label.text()))
+                span=label.attrs.get("rowspan","1")
+                if not re.fullmatch(r"[1-9][0-9]?",span):
+                    raise ValueError("invalid NAR payout row span")
+                remaining=int(span)
+                if pool:
+                    kind,_=pool
+                    if kind in pools:
+                        raise ValueError("duplicate NAR payout group")
+                    pools[kind]=[]
+                cells_here=[x for x in cells_here if x is not label]
+            elif not remaining:
+                raise ValueError("unlabeled NAR payout child")
+            if pool:
+                kind,arity=pool
+                tokens=[squeezed(x.text()) for x in cells_here]
+                if any(t in _NAR_VOID for t in tokens):
+                    if remaining!=1 or pools[kind] or any(re.search(r"[0-9]",t) for t in tokens):
+                        raise ValueError("ambiguous NAR pool void")
+                    void.append(kind)
+                else:
+                    values=[squeezed(x.text()) for x in cells_here if x.has("refundMoney")]
+                    combos=[squeezed(x.text()) for x in cells_here if x.has("a") or x.has("d")]
+                    if len(values)!=1 or len(combos)!=1:
+                        raise ValueError("missing NAR official payout amount/combination")
+                    amount=re.fullmatch(r"([1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)円",values[0])
+                    parts=re.split(r"[-−‐‑]",combos[0])
+                    if not amount or len(parts)!=arity or any(not re.fullmatch(r"[1-9]|[12][0-9]|30",v) for v in parts):
+                        raise ValueError("unrepresentable NAR official payout")
+                    nums=sorted(map(int,parts))
+                    if len(set(nums))!=arity or not set(nums)<=starters or kind in void or any(e["numbers"]==nums for e in pools[kind]):
+                        raise ValueError("invalid or duplicate NAR official winning combination")
+                    pools[kind].append({"numbers":nums,"amount_jpy":int(amount[1].replace(",",""))})
+            remaining-=1
+        if remaining:
+            raise ValueError("incomplete NAR payout table")
+    expected={kind for kind,_ in _NAR_POOLS.values()}
+    if set(pools)!=expected or any(not payouts and kind not in void for kind,payouts in pools.items()):
+        return None
+    for entries in pools.values():
+        entries.sort(key=lambda x:x["numbers"])
+    return {"payouts":pools,"refunds":{kind:sorted(scratched) for kind in sorted(expected)},"void_types":sorted(void)}
+
+
+
 def result(fetch,race):
     if race.get("cancelled"):
         return None
@@ -410,8 +484,10 @@ def result(fetch,race):
                      squeezed(root.text())):
             return None
         raise ValueError("official NAR result unavailable or incomplete")
-    if len(sections)!=1 or not any("払戻金" in squeezed(h.text()) for h in root.find("h4")):
-        raise ValueError("official NAR result/payout finalization not established")
+    if len(sections)!=1:
+        raise ValueError("official NAR result table ambiguous")
+    if re.search(r"(?:競走成績|着順|結果)(?:は|が|:)?(?:暫定|未確定)|仮確定|審議中",squeezed(root.text())):
+        return None
     tables=list(sections[0].find("table"))
     if len(tables)!=1:
         raise ValueError("ambiguous NAR result table")
@@ -420,6 +496,7 @@ def result(fetch,race):
         raise ValueError("unlabeled NAR result columns")
     all_numbers=[]
     finished=[]
+    scratched=set()
     for row in tab[1:]:
         c=cells(row)
         if len(c)<4:
@@ -432,9 +509,15 @@ def result(fetch,race):
         place=re.fullmatch(r"([1-9]|[12][0-9]|30)(?:着|同着)?",label)
         if place:
             finished.append({"number":number,"place":int(place[1])})
-        elif label not in {"取消","出走取消","除外","競走除外","発走除外","中止","競走中止","失格","棄権"}:
+        elif label in _NAR_SCRATCH:
+            scratched.add(number)
+        elif label not in {"中止","競走中止","失格","棄権"}:
             raise ValueError("unrecognized NAR finishing label")
     if (not all_numbers or sorted(all_numbers)!=list(range(1,max(all_numbers)+1))
             or not any(r["place"]==1 for r in finished)):
         raise ValueError("incomplete NAR results; no unique declared field or winner")
-    return {"finish":sorted(finished,key=lambda r:r["number"])}
+    try:
+        paper=_nar_paper(root,finished,scratched)
+    except ValueError:
+        paper=None
+    return {"finish":sorted(finished,key=lambda r:r["number"]),"paper":paper}

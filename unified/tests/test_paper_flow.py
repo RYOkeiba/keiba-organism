@@ -1,0 +1,119 @@
+import datetime as dt
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from unified import core as c, paper, pipeline
+from unified.learning import evaluate
+from unified.tests.test_pipeline import START, Provider, race
+
+RUNNERS=[{"number":n,"frame":n,"weight_carried":54+n,"horse_name":f"競走馬{n}"} for n in range(1,6)]
+FINISH=[{"number":n,"place":n} for n in range(1,5)]
+EVIDENCE={
+    "payouts":{k:[{"numbers":numbers,"amount_jpy":amt} for numbers,amt in v] for k,v in {
+      "win":[([1],250)],"place":[([1],120),([2],150),([3],180)],"quinella":[([1,2],750)],
+      "wide":[([1,2],200),([1,3],300),([2,3],400)],"trio":[([1,2,3],800)]}.items()},
+    "refunds":{k:[5] for k in paper.KINDS},"void_types":[]}
+
+
+class PaperWorld(unittest.TestCase):
+    def setUp(self):
+        t=tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.root=Path(t.name)
+        self.sources={"jra":Provider([race("jra")]),"nar":Provider([race("nar",key="nar-1")])}
+        for provider in self.sources.values():
+            provider.runners=RUNNERS
+        self.before=START-dt.timedelta(minutes=20)
+        self.after=START+dt.timedelta(minutes=35)
+
+    def run_at(self,stage,at):
+        return pipeline.transaction(self.root,stage,self.sources,None,lambda:at,raise_errors=True)
+
+    def test_entire_paper_flow_pending_refund_roi_and_idempotence(self):
+        self.run_at("plan",self.before)
+        self.run_at("run",self.before)
+        tickets=c.all_rows(self.root,"paper_tickets")
+        self.assertEqual(len(tickets),2)
+        self.assertEqual([r["number"] for r in tickets[0]["marks"]],[1,2,3,4,5])
+        self.assertEqual(sum(r["stake_jpy"] for r in tickets[0]["tickets"]),1000)
+        for provider in self.sources.values():
+            provider.finish=FINISH
+        self.run_at("run",self.after)
+        self.assertEqual(c.all_rows(self.root,"paper_settlements"),[])
+        for provider in self.sources.values():
+            provider.result=lambda _f,_r:{"finish":FINISH,"paper":EVIDENCE}
+        self.run_at("run",self.after+dt.timedelta(minutes=30))
+        state=c.inspect(self.root)
+        self.assertEqual(len(state["results"]),2)
+        self.assertEqual(len(c.all_rows(self.root,"results")),4)
+        self.assertEqual(len(state["paper_settlements"]),2)
+        self.assertTrue(all(set(row)==set(paper.LABEL_FIELDS) for row in state["result_labels"]))
+        trio=next(x for x in state["paper_settlements"][0]["outcomes"] if x["kind"]=="trio")
+        self.assertEqual((trio["stake_jpy"],trio["payout_jpy"],trio["refund_jpy"],trio["hits"]),(300,800,100,1))
+        summary=paper.summary(state["paper_tickets"],state["paper_settlements"])
+        pair=next(row for row in summary if row["cohort"]=="paired")
+        self.assertEqual(pair["eligible_races"],0)
+        row=next(x for x in summary if (x["cohort"],x["scope"],x["kind"])==("baseline_only","total","trio"))
+        self.assertEqual(row["roi_pct"],300)
+        self.assertTrue((self.root/"docs/unified_tips_roi.html").exists())
+        self.assertIn("競走馬1",(self.root/"UNIFIED_TIPS_ROI.md").read_text())
+        saved=state["paper_settlements"]
+        self.run_at("run",self.after+dt.timedelta(minutes=50))
+        self.assertEqual(c.inspect(self.root)["paper_settlements"],saved)
+
+    def test_missed_race_and_infinite_probability_cannot_lock(self):
+        self.run_at("plan",self.before)
+        self.run_at("run",START)
+        self.assertEqual(c.all_rows(self.root,"paper_tickets"),[])
+        self.assertTrue(all(r["pre_race_valid"] is False for r in c.all_rows(self.root,"snapshots")))
+        task=c.task(race("jra"))
+        good=c.signed(c.snapshot_record(task,self.before,RUNNERS))
+        self.assertIsNone(paper.lock(good,"mock","baseline",{},0,START))
+        with self.assertRaises(ValueError):
+            paper.lock(good,"mock","baseline",{str(n):float("nan") for n in range(1,6)},0,self.before)
+
+    def test_explicit_void_returns_stake_and_labels_do_not_train(self):
+        self.run_at("plan",self.before)
+        self.run_at("run",self.before)
+        for domain,provider in self.sources.items():
+            provider.rows=[dict(provider.rows[0],cancelled=True,status="cancelled")]
+        self.run_at("plan",self.before+dt.timedelta(minutes=1))
+        self.run_at("run",self.after)
+        state=c.inspect(self.root)
+        self.assertEqual(state["result_labels"],[])
+        self.assertTrue(all(x["stake_jpy"]==x["refund_jpy"] and not x["payout_jpy"]
+                       for s in state["paper_settlements"] for x in s["outcomes"]))
+
+    def test_error_does_not_publish_results_or_change_monitor(self):
+        self.run_at("plan",self.before)
+        self.run_at("run",self.before)
+        prior=(self.root/"UNIFIED_TIPS_ROI.md").read_bytes()
+        self.sources["nar"].result=lambda _f,_r:{"finish":FINISH,"paper":{"misspecified":True}}
+        with self.assertRaisesRegex(ValueError,"Unrecognized settlement"):
+            self.run_at("run",self.after)
+        self.assertEqual((self.root/"UNIFIED_TIPS_ROI.md").read_bytes(),prior)
+        self.assertEqual(c.all_rows(self.root,"results"),[])
+        self.assertTrue((self.root/c.INCIDENTS).exists())
+
+    def test_offline_label_consumers_reject_paper(self):
+        row={"domain":"JRA","race_id":"fixture","scheduled_start_utc":c.iso(START),
+             "captured_utc":c.iso(self.after),"finish":FINISH,"paper":EVIDENCE}
+        with self.assertRaisesRegex(ValueError,"label-only"):
+            evaluate([], [row])
+
+    def test_paired_cohort_keeps_both_models_distinct(self):
+        self.run_at("plan",self.before)
+        p={str(n):0.2 for n in range(1,6)}
+        with patch("unified.learning.predict_live",return_value={
+            "baseline":{"model_id":"base","training_count":50,"probabilities":p},
+            "shadow":{"model_id":"candidate","training_count":50,"probabilities":p}}):
+            self.run_at("run",self.before)
+        for prov in self.sources.values():
+            prov.result=lambda _f,_r:{"finish":FINISH,"paper":EVIDENCE}
+        self.run_at("run",self.after)
+        state=c.inspect(self.root)
+        rows=paper.summary(state["paper_tickets"],state["paper_settlements"])
+        rows=[r for r in rows if r["cohort"]=="paired" and r["scope"]=="total" and r["kind"]=="win"]
+        self.assertEqual({(r["model_role"],r["eligible_races"]) for r in rows},{("baseline",2),("shadow",2)})

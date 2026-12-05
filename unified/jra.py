@@ -412,7 +412,10 @@ def runner_rows(table, declared_count=None):
             raise SourceError("JRA declarations not numbered or partial")
         body = horse.select_one(".result_line .horse_weight, .result_line .h_weight, .result_line .weight")
         measure = re.fullmatch(r"(\d{3})(?:kg)?(?:\(([+-]?\d+|前計不|計不|-{1,2}|初出走)\))?", txt(body))
+        name_node = horse.select_one(".name_line .name")
+        horse_name = " ".join(name_node.get_text(" ", strip=True).split()) if name_node else ""
         out.append({"number": n, "frame": int(frame[1]), "weight_carried": float(w[1]),
+                    "horse_name": horse_name if 0 < len(horse_name) <= 100 else None,
                     "horse_weight": int(measure[1]) if measure else None,
                     "horse_weight_diff": int(measure[2]) if measure and re.fullmatch(r"[+-]?\d+", measure[2] or "") else None,
                     "horse_id": entity(horse.select_one(".name_line .name"), r"pw01dud\d{2}(\d{10})/"),
@@ -445,6 +448,90 @@ def snapshot(fetch, race):
     return runner_rows(table, heads[n])
 
 
+# Exact JRA result labels in the race-local final payout unit, not odds.
+PAPER_TYPES = {
+    "win": ("win", "単勝", 1), "place": ("place", "複勝", 1),
+    "quinella": ("umaren", "馬連", 2), "wide": ("wide", "ワイド", 2),
+    "trio": ("trio", "3連複", 3),
+}
+PAPER_VOID = frozenset(("返還", "全額返還", "発売なし", "発売せず", "発売なし(返還)"))
+
+
+def paper_dividends(page, seen, finish, scratches):
+    """Use confirmed JRA dividends only; unknown/partial tables stay unset."""
+    units = page.select(".refund_unit:not(.restoration)")
+    if len(units) != 1:
+        return None
+    unit = units[0]
+    ranked = {row["number"]: row["place"] for row in finish}
+    all_payouts, void = {}, []
+    for kind, (css, label, arity) in PAPER_TYPES.items():
+        matches = unit.select(f"li.{css} > dl")
+        if len(matches) != 1 or txt(matches[0].select_one(":scope > dt")) != label:
+            return None
+        body = matches[0].select_one(":scope > dd")
+        if body is None:
+            return None
+        if txt(body) in PAPER_VOID:
+            void.append(kind)
+            all_payouts[kind] = []
+            continue
+        rows = body.select(":scope > .line")
+        if not rows:
+            return None
+        payouts = {}
+        for line in rows:
+            ns = txt(line.select_one(":scope > .num"))
+            ns = ns.replace("−", "-").replace("―", "-").replace("ー", "-")
+            if not re.fullmatch(r"[1-9][0-9]?(?:-[1-9][0-9]?){%d}" % (arity - 1), ns):
+                return None
+            numbers = tuple(sorted(int(n) for n in ns.split("-")))
+            pay_match = re.fullmatch(r"([1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)円",
+                                    txt(line.select_one(":scope > .yen")))
+            if (not pay_match or len(set(numbers)) != arity or numbers in payouts or
+                    any(n not in ranked or ranked[n] > (1 if kind == "win" else 2 if kind == "quinella" else 3)
+                        for n in numbers)):
+                return None
+            amount = int(pay_match[1].replace(",", ""))
+            if amount < 100 or amount % 10 != 0:
+                return None
+            payouts[numbers] = amount
+        if kind == "win" and set(payouts) != {(n,) for n, place in ranked.items() if place == 1}:
+            return None
+        # Check minimally complete ordinary dividends; official table determines
+        # the winning groups and amounts for ties and unusual field sizes.
+        if len(set(ranked.values())) == len(ranked):
+            ordinary = {"win": {1}, "place": {2, 3}, "quinella": {1}, "wide": {3}, "trio": {1}}
+            if len(payouts) not in ordinary[kind]:
+                return None
+            if kind == "place" and sorted(ranked[ns[0]] for ns in payouts) != list(range(1, len(payouts) + 1)):
+                return None
+        all_payouts[kind] = [{"numbers": list(ns), "amount_jpy": payouts[ns]} for ns in sorted(payouts)]
+    restores = page.select(".refund_unit.restoration")
+    if len(restores) > 1:
+        return None
+    refunds = set()
+    if restores:
+        body = restores[0].select_one("dl > dd")
+        original = txt(body).replace("､", ",").replace("、", ",")
+        if not original:
+            return None
+        m = re.fullmatch(
+            r"(?:返還馬番(?P<horses>[1-9][0-9]?番(?:[,・]?[1-9][0-9]?番)*))?"
+            r"(?:(?:返還同枠|返還枠番)[1-8]枠(?:[,・]?[1-8]枠)*)*",
+            original,
+        )
+        if not m:
+            return None
+        horses = [int(n) for n in re.findall(r"([1-9][0-9]?)番", m["horses"] or "")]
+        refunds = set(horses)
+        if len(horses) != len(refunds) or not refunds <= seen - ranked.keys():
+            return None
+    if scratches != refunds:
+        return None
+    return {"payouts": all_payouts, "refunds": {kind: sorted(refunds) for kind in PAPER_TYPES}, "void_types": sorted(void)}
+
+
 def result(fetch, race):
     day, venue, meeting, meeting_day, n, _ = race_context(race)
     ident = row_identity(day, venue, meeting, meeting_day, n)
@@ -465,13 +552,15 @@ def result(fetch, race):
     table = verify_page(page, race, "#race_result .race_result_unit > table", "レース結果")
     if "審議中" in txt(table.select_one("caption")) or "未確定" in txt(table.select_one("caption")):
         return None
-    finish, seen = [], set()
+    finish, seen, scratches = [], set(), set()
     for tr in table.select(":scope > tbody > tr"):
         n, place = txt(tr.select_one(":scope > td.num")), tr.select_one(":scope > td.place")
         if not re.fullmatch(r"[1-9][0-9]?", n) or int(n) in seen:
             raise SourceError("Missing or duplicate JRA result identity")
         seen.add(int(n))
         if skipped(place):
+            if txt(place) in ("取消", "出走取消", "競走除外", "除外"):
+                scratches.add(int(n))
             continue
         m = re.fullmatch(r"([1-9][0-9]?)(?:\(同着\)|同着)?", txt(place))
         if not m:
@@ -482,4 +571,4 @@ def result(fetch, race):
     ordered = sorted(x["place"] for x in finish)
     if any(p != i and (i == 1 or p != ordered[i-2]) for i, p in enumerate(ordered, 1)):
         raise SourceError("Non-contiguous or unconfirmed JRA result places")
-    return {"finish": finish}
+    return {"finish": finish, "paper": paper_dividends(page, seen, finish, scratches)}

@@ -99,7 +99,7 @@ class NarSourceTests(unittest.TestCase):
     def test_snapshot_whitelist_frame_rowspan_and_declared_input(self):
         actual=nar.snapshot(self.fetch,self.rows[0])
         self.assertEqual(actual[0],{"number":1,"frame":1,"weight_carried":56.0,"horse_weight":490,
-            "horse_weight_diff":2,"horse_id":"311","jockey_id":"511","trainer_id":"611"})
+            "horse_weight_diff":2,"horse_name":"horse1","horse_id":"311","jockey_id":"511","trainer_id":"611"})
         self.assertEqual(actual[1]["frame"],1)
         self.assertIsNone(actual[1]["horse_weight"])
         with self.assertRaisesRegex(ValueError,"official start time changed"):
@@ -108,9 +108,8 @@ class NarSourceTests(unittest.TestCase):
             nar.snapshot(lambda _:self.card.replace('class="horseNum">2','class="horseNum">?'),self.rows[0])
 
     def test_result_only_confirmed_labels_and_explicit_pending(self):
-        self.assertEqual(nar.result(self.fetch,self.rows[0]),{"finish":[{"number":1,"place":2},{"number":2,"place":1}]})
-        with self.assertRaisesRegex(ValueError,"finalization not established"):
-            nar.result(lambda _:self.outcome.replace("<h4>払戻金</h4>",""),self.rows[0])
+        self.assertEqual(nar.result(self.fetch,self.rows[0])["finish"],[{"number":1,"place":2},{"number":2,"place":1}])
+        self.assertIsNone(nar.result(lambda _:self.outcome.replace("<h4>払戻金</h4>",""),self.rows[0])["paper"])
         pending="<h4>2026年12月5日（土） 高知第1競走</h4><p>競走成績は未発表</p>"
         self.assertIsNone(nar.result(lambda _:pending,self.rows[0]))
         contested=self.outcome.replace("<td>2</td><td>1</td><td>1</td>","<td>1同着</td><td>1</td><td>1</td>")

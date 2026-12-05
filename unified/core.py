@@ -9,6 +9,8 @@ import tempfile
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from . import paper
+
 JST = ZoneInfo("Asia/Tokyo")
 UTC = dt.timezone.utc
 DOMAINS = ("jra", "nar")
@@ -20,14 +22,14 @@ VENUES = {
 FLAT = {"turf", "dirt", "芝", "ダ", "ダート"}
 OBSTACLE = {"obstacle", "steeplechase", "障害", "障", "ban_ei", "ばんえい"}
 FEATURE_FIELDS = frozenset(("number", "frame", "weight_carried", "horse_weight",
-                           "horse_weight_diff", "horse_id", "jockey_id", "trainer_id"))
+                           "horse_weight_diff", "horse_id", "jockey_id", "trainer_id", "horse_name"))
 SOURCE_FIELDS = frozenset(("card_url", "result_url", "source_url", "cancelled", "status"))
 RACE_FIELDS = frozenset(("domain","venue_code","race_number","race_id","grade","surface",
                          "distance","scheduled_start_utc","scheduled_start_jst"))
 PLAN = Path("ledger/weekly_plan.json")
 INCIDENTS = Path("ledger/incidents.jsonl")
 EVALUATIONS = Path("ledger/shadow_eval.jsonl")
-PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions"))
+PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements"))
 
 
 def stamp(value):
@@ -204,6 +206,11 @@ def validate_runners(rows):
                 raise ValueError("Missing/non-finite numeric runner input")
         if not 35 <= r["weight_carried"] <= 85 or r.get("horse_weight") is not None and not 200<=r["horse_weight"]<=750:
             raise ValueError("Implausible runner weight")
+        if r.get("horse_name") is not None and (
+            not isinstance(r["horse_name"],str) or not 1<=len(r["horse_name"].strip())<=80
+            or any(ord(ch)<32 for ch in r["horse_name"])
+        ):
+            raise ValueError("Invalid official horse display name")
         for key in ("horse_id","jockey_id","trainer_id"):
             if r.get(key) is not None and (not isinstance(r[key],str) or not re.fullmatch(r"[\w.-]{1,100}",r[key])):
                 raise ValueError("Invalid runner identity")
@@ -276,17 +283,19 @@ def inspect(root):
     }
     evidence_by_sha = {}
     result_sets={"schedule":schedule}
+    published_results={}
+    snapshots_by_sha={}
     for kind in ("snapshots","results","predictions"):
         rows=all_rows(root,kind)
         found=set()
         for row in rows:
-            if set(row)!=formats[kind]:
+            if set(row)!=formats[kind] and not (kind=="results" and set(row)==formats[kind]|{"paper"}):
                 raise ValueError("Unexpected persisted fields (possible leakage)")
             v=race_version(row)
             if v not in authorized:
                 raise ValueError("Orphan task record")
             k=(v,row.get("model_version")) if kind=="predictions" else v
-            if k in found:
+            if k in found and kind!="results":
                 raise ValueError("Duplicate record identity")
             found.add(k)
             value=stamp(row["captured_utc"])
@@ -297,12 +306,23 @@ def inspect(root):
                         raise ValueError("Late snapshot marked valid")
                     validate_runners(row["runners"])
                     evidence_by_sha[row["sha256"]] = v
+                    snapshots_by_sha[row["sha256"]]=row
                 elif row.get("pre_race_valid") is not False or row.get("reason")!="missed_pre_race_window" or row["runners"]:
                     raise ValueError("Malformed missed snapshot")
             if kind=="results":
                 if value<start+dt.timedelta(minutes=30):
                     raise ValueError("Result precedes published result window")
-                validate_finish(row["finish"])
+                if not row["finish"] and set((row.get("paper") or {}).get("void_types", [])) == set(paper.KINDS):
+                    pass  # Official whole-race cancellation is not a training label.
+                else:
+                    validate_finish(row["finish"])
+                before=published_results.get(v)
+                if before is not None and (stamp(before["captured_utc"])>=value or before.get("paper") is not None
+                        or row.get("paper") is None or before["finish"]!=row["finish"]):
+                    raise ValueError("Unsupported result revision; old result preserved")
+                if row.get("paper") is not None:
+                    paper.validate_official(row["paper"])
+                published_results[v]=row
             if kind=="predictions":
                 if evidence_by_sha.get(row["snapshot_sha256"])!=v or row.get("kind")!="retrospective_walk_forward":
                     raise ValueError("Prediction lacks eligible snapshot")
@@ -328,5 +348,44 @@ def inspect(root):
                                 math.fsum(p.values()),1,rel_tol=1e-9):
                         raise ValueError("Invalid prediction probabilities")
         result_sets[kind]=rows
+    ticket_rows=all_rows(root,"paper_tickets")
+    stored_settlements=all_rows(root,"paper_settlements")
+    ticket_identity=set()
+    ticket_index={}
+    for item in ticket_rows:
+        k=(race_version(item),item["model_role"])
+        if k in ticket_identity:
+            raise ValueError("Duplicate paper model lock")
+        ticket_identity.add(k)
+        snap=snapshots_by_sha.get(item["snapshot_sha256"])
+        if snap is None or race_version(snap)!=k[0] or not (
+            stamp(snap["captured_utc"])<=stamp(item["captured_utc"])<stamp(snap["scheduled_start_utc"])
+        ) or item["model_role"] not in paper.ROLES:
+            raise ValueError("Orphan or late paper lock")
+        members={r["number"]:r.get("horse_name") for r in snap["runners"]}
+        marks=item["marks"]
+        if (len(marks)!=min(5,len(members)) or [x["mark"] for x in marks]!=list(paper.MARKS[:len(marks)])
+                or len({x["number"] for x in marks})!=len(marks)
+                or any(set(x)!={"mark","number","horse_name","probability"} or members.get(x["number"])!=x["horse_name"]
+                       or not x["horse_name"] or type(x["probability"]) not in (int,float)
+                       or not math.isfinite(x["probability"]) or not 0<=x["probability"]<=1 for x in marks)
+                or sorted(marks,key=lambda x:(-x["probability"],x["number"]))!=marks
+                or item["tickets"]!=paper.fixed(marks)
+                or set(item)!={"domain","race_id","scheduled_start_utc","captured_utc","snapshot_sha256",
+                               "model_id","model_role","training_count","marks","tickets","sha256"}):
+            raise ValueError("Malformed signed paper ticket")
+        ticket_index[item["sha256"]]=item
+    seen_settlement=set()
+    for item in stored_settlements:
+        lock=ticket_index.get(item["ticket_sha256"])
+        result=published_results.get(race_version(item))
+        if (lock is None or result is None or result.get("paper") is None
+                or item["ticket_sha256"] in seen_settlement or paper.settle(lock,result)!=item):
+            raise ValueError("Orphan, altered or duplicate settlement")
+        seen_settlement.add(item["ticket_sha256"])
+    result_sets["results"]=list(published_results.values())
+    result_sets["result_labels"]=paper.label_only([r for r in all_rows(root,"results") if r["finish"]])
+    result_sets["paper_tickets"]=ticket_rows
+    result_sets["paper_settlements"]=stored_settlements
     read_rows(root/EVALUATIONS)
     return result_sets

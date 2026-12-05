@@ -94,6 +94,9 @@ def _snapshot(value):
 def _result(value):
     if not isinstance(value, dict):
         return None
+    if any(str(key).lower() in {"paper","payout","payouts","odds","final_odds","refunds",
+                               "return_yen","payout_jpy","refunded_jpy","settlement"} for key in value):
+        raise ValueError("label-only result schema required; payout evidence is not a label")
     key = _key(value)
     start, capture = map(_datetime, (value.get("scheduled_start_utc"), value.get("captured_utc")))
     if key is None or start is None or capture is None or not start < capture:
@@ -105,6 +108,8 @@ def _result(value):
     for row in finish:
         if not isinstance(row, dict):
             return None
+        if set(row)!={"number","place"}:
+            raise ValueError("label-only finish rows cannot carry extra fields")
         number, place = row.get("number"), row.get("place")
         if type(number) is not int or type(place) is not int or not 1 <= number <= 30 or not 1 <= place <= 30 or number in places:
             return None
@@ -392,3 +397,50 @@ def evaluate(snapshots, results, *, seed=20261205, min_train_races=50, test_days
                                        "scored_races": len(scored), "warmup_races": warmup, "folds": folds},
                           "metrics": metrics, "gate": gate, "predictions": predictions}
     return report
+
+
+def predict_live(snapshot, snapshots, label_results, *, seed=20261205):
+    """Paper-only inference from a verified card and strictly earlier finalized labels."""
+    if type(seed) is not int or not 0 <= seed <= 2**32 - 1:
+        raise ValueError("invalid live prediction seed")
+    target = _snapshot(snapshot)
+    if target is None:
+        raise ValueError("live prediction requires a valid pre-start snapshot")
+    permitted={"domain","race_id","captured_utc","scheduled_start_utc","finish"}
+    projected=[]
+    for result in label_results:
+        if (not isinstance(result,dict) or set(result)!=permitted
+                or not isinstance(result["finish"],(list,tuple))
+                or any(not isinstance(row,dict) or set(row)!={"number","place"} for row in result["finish"])):
+            raise ValueError("label-only result schema required; payout or other fields are forbidden")
+        clean=_result(result)
+        if clean is None:
+            raise ValueError("invalid finalized label-only result")
+        if clean["key"]!=target["key"] and clean["key"][0]==target["key"][0] and (
+            clean["start"]<target["cutoff"] and clean["publication"]<target["cutoff"]
+        ):
+            projected.append(result)
+    history=[]
+    for value in snapshots:
+        past=_snapshot(value)
+        if past is not None and past["key"]!=target["key"] and past["key"][0]==target["key"][0] and (
+            past["start"]<target["cutoff"] and past["cutoff"]<target["cutoff"]
+        ):
+            history.append(value)
+    rows,versions,_=build_point_in_time_rows([*history,snapshot],projected)
+    by_key={row["key"]:row for row in rows[target["key"][0]]}
+    live=by_key.pop(target["key"])
+    train=[]
+    for card in sorted(by_key.values(),key=lambda row:(row["start"],row["key"])):
+        winner=_winner(_as_of(versions.get(card["key"],[]),live["cutoff"]),card)
+        if winner is not None:
+            train.append((card,winner))
+    numbers=[str(row["number"]) for row in live["runners"]]
+    def model(identifier,values,count):
+        return {"model_id":identifier,"probabilities":dict(zip(numbers,values,strict=True)),
+                "training_count":count}
+    if len(train)<50:
+        return {"baseline":model("uniform_no_training_v1",[1.0/len(numbers)]*len(numbers),0),"shadow":None}
+    baseline,shadow=next(_fit_fold(train,[live],seed))
+    return {"baseline":model("logistic_point_in_time_v1",baseline,len(train)),
+            "shadow":model("hist_gradient_boosting_shadow_v1",shadow,len(train))}
