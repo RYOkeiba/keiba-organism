@@ -394,7 +394,9 @@ summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--green);font-wei
         const [domain,venue]=group.race.split(" ");
         const number=group.race.split("/").pop().trim(),day=group.when.split(" ")[0];
         const card=el("article","race-card");
-        card.append(el("h3",null,group.race),el("p","race-meta",group.when+" JST · "+[...new Set(group.entries.map(x=>x.status))].join(" / ")));
+        const venueNames={"01":"札幌","02":"函館","03":"福島","04":"新潟","05":"東京","06":"中山","07":"中京","08":"京都","09":"阪神","10":"小倉"};
+        const readable=domain==="JRA"&&venueNames[venue]?"JRA "+venueNames[venue]+" "+number:group.race;
+        card.append(el("h3",null,readable),el("p","race-meta",group.when+" JST · "+[...new Set(group.entries.map(x=>x.status))].join(" / ")));
         const modelGroups=new Map();
         for(const item of group.entries){
           const name=item.model.split(" / ")[0];
