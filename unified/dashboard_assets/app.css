@@ -97,3 +97,9 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 }
 #panel-ops .kpi strong{font-size:clamp(1rem,4vw,1.3rem)}
 .ops-detail>summary{font-weight:700}
+.horse-number{display:inline-block;white-space:nowrap;font-weight:750}
+.finish{display:grid;grid-template-columns:1fr;gap:.28rem}
+.finish>div{min-width:0;overflow-wrap:anywhere}
+.finish>div>strong{display:inline-block;min-width:2.5rem}
+.race-result-line strong,.settlement>strong{white-space:nowrap;overflow-wrap:normal}
+.calendar-card tbody td:first-child,.calendar-card tbody td:nth-child(n+3){white-space:nowrap}

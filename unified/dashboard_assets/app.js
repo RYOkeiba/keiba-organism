@@ -125,13 +125,14 @@ function ticket(parent,p) {
     result.append(node("strong","純損益 "+(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
   }
 }
-function horse(parent, item) {
-  if (Number.isInteger(item.frame) && item.frame>=1 && item.frame<=8) {
-    const badge=node("span",item.frame,"gate g"+item.frame);
-    badge.setAttribute("aria-label",item.frame+"枠");parent.append(badge,document.createTextNode(" "));
-  }
-  parent.append(document.createTextNode([item.number == null ? null : item.number+"番",item.horse_name]
-    .filter(x=>x!=null).join(" ")));
+function horseNumber(item) {
+  const framed=Number.isInteger(item.frame)&&item.frame>=1&&item.frame<=8;
+  const badge=node("span",item.number==null?"—":item.number+"番",framed?"gate horse-number g"+item.frame:"horse-number");
+  if(framed)badge.setAttribute("aria-label",item.number+"番、"+item.frame+"枠の色");
+  return badge;
+}
+function horse(parent,item) {
+  parent.append(horseNumber(item),document.createTextNode(" "+(item.horse_name||"")));
 }
 function marks(parent, m) {
   if (!array(m).length) return desc(parent,"印・勝率の記録なし");
@@ -154,7 +155,9 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
   article.id="live-race-"+races.indexOf(r); article.tabIndex=-1;
   const pastLabel=compact&&!hasOfficialResult(r)&&r.status!=="cancelled"?"結果未取得":null;
   row.append(node("h3",raceLabel(r)),node("span",pastLabel||status[r.status]||clean(r.status),"badge"));
-  desc(article,when(getStart(r))+" · "+[r.surface,num(r.distance)?r.distance+"m":null,r.grade].filter(Boolean).join(" · "));
+  const raceDetails=[{turf:"芝",dirt:"ダート"}[r.surface],num(r.distance)?r.distance+"m":null,
+                      r.grade&&!["unclassified","ungraded"].includes(r.grade)?r.grade:null].filter(Boolean);
+  desc(article,[when(getStart(r)),...raceDetails].join(" · "));
   if (num(r.entropy)) row.append(node("span","荒れ度 "+pct(r.entropy*100)+" · "+
      ({dominant:"有力馬に集中",balanced:"拮抗",uniform_or_flat:"一様・平坦",high_entropy:"分散",no_bet:"旧版見送り"}[r.regime]||clean(r.regime)),"badge"));
   if (array(r.top_finish).length) {
@@ -728,11 +731,10 @@ function calendar() {
       const rows=array(r.runners).slice().sort((a,b)=>a.number-b.number);
       if(!rows.length){desc(body,"モニターには出馬表がまだありません。発表・変更は公式出馬表でご確認ください。");return;}
       desc(body,"取得時点の出馬表："+when(r.captured_utc)+"。取消・変更は公式出馬表でご確認ください。");
-      table(body,["枠","馬番","馬名","斤量","馬体重"],rows.map(row=>{
-        const frame=node("td"),weight=num(row.horse_weight)?row.horse_weight+" kg":"—";
-        if(Number.isInteger(row.frame)&&row.frame>=1&&row.frame<=8) frame.append(node("span",row.frame,"gate g"+row.frame));
-        else frame.textContent="—";
-        return [frame,row.number,row.horse_name||"未記録",num(row.weight_carried)?row.weight_carried+" kg":"—",weight];
+      table(body,["馬番","馬名","斤量","馬体重"],rows.map(row=>{
+        const number=node("td"),weight=num(row.horse_weight)?row.horse_weight+" kg":"—";
+        number.append(horseNumber(row));
+        return [number,row.horse_name||"未記録",num(row.weight_carried)?row.weight_carried+" kg":"—",weight];
       }));
     });
   }
