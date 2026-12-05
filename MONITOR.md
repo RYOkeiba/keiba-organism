@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-04T23:50:51.691180+00:00
+更新 UTC: 2026-12-05T01:26:20.319095+00:00
 
 終了済みレースの統計研究。発走前の公開証跡は未確認。未計測はゼロと区別する。
 
@@ -9,27 +9,27 @@
 | 指標 | 値 |
 | --- | --- |
 | 孤立の原因区分：レース原本なし（予測／評価） | 25／25 |
-| シャドー独立比較（昇格なし） | 未登録 |
+| シャドー独立比較（昇格なし） | f85f14493b172422866af3aa40d8d24f49abafee5ee865ea551c36b1fac4279f: n=0, ΔLogLoss=未計測, ΔBrier=未計測 (waiting_for_verified_prestart) |
 | 世代 | 2 |
-| レース件数 | 541 |
-| 予測件数 | 566 |
-| 評価件数 | 566 |
-| 平均 LogLoss | 2.688550 (n=541) |
-| 平均 Brier Score | 0.929786 (n=541) |
-| 台帳イベント | 41 |
-| 共通ID件数 | 541 |
-| 検証済み整合ID | 541 |
-| 適格評価件数 | 541 |
+| レース件数 | 561 |
+| 予測件数 | 586 |
+| 評価件数 | 586 |
+| 平均 LogLoss | 2.690995 (n=561) |
+| 平均 Brier Score | 0.929981 (n=561) |
+| 台帳イベント | 42 |
+| 共通ID件数 | 561 |
+| 検証済み整合ID | 561 |
+| 適格評価件数 | 561 |
 | 孤立ID件数 | 25 |
 | 未予測レース | 0 |
 | ID整合性 | 不整合 |
-| 現世代適格評価件数 | 120 |
-| 現世代平均LogLoss | 2.670411 (n=120) |
-| 現世代平均Brier Score | 0.929244 (n=120) |
-| 停滞状態 | insufficient_valid_evaluation_cycles |
-| 停滞判定対象サイクル | 2 |
-| 評価推移記録数 | 3 |
-| 候補実験件数 | 0 |
+| 現世代適格評価件数 | 140 |
+| 現世代平均LogLoss | 2.682802 (n=140) |
+| 現世代平均Brier Score | 0.930101 (n=140) |
+| 停滞状態 | metric_plateau |
+| 停滞判定対象サイクル | 3 |
+| 評価推移記録数 | 4 |
+| 候補実験件数 | 1 |
 | ロールバック完了件数 | 0 |
 
 ## ID整合性詳細
@@ -63,15 +63,15 @@
 
 | 項目 | 値 |
 | --- | --- |
-| stagnant | False |
-| reason | insufficient_valid_evaluation_cycles |
+| stagnant | True |
+| reason | metric_plateau |
 | generation | 2 |
-| observed_cycles | 2 |
-| total_valid_cycles | 2 |
+| observed_cycles | 3 |
+| total_valid_cycles | 3 |
 | excluded_cycles | 0 |
 | required_cycles | 3 |
-| log_loss_gain | 未計測 |
-| brier_gain | 未計測 |
+| log_loss_gain | 0.00463214 |
+| brier_gain | 0.00033075 |
 
 ## ロールバック履歴
 
@@ -90,6 +90,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-05T01:26:19.576035+00:00 | 47461096157-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T23:50:51.048071+00:00 | 47449603788-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T23:48:25.177018+00:00 | 47449348966-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T23:46:30.939701+00:00 | 2026-12 | Archive result table missing |
@@ -109,5 +110,4 @@
 | 2026-12-04T12:19:20.480423+00:00 | 47332798148-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T12:10:30.777349+00:00 | 47331434904-1.json | Historical archive and evaluation coverage incomplete |
 | 2026-12-04T12:03:27.063033+00:00 | 47330369113-1.json | Historical archive and evaluation coverage incomplete |
-| 2026-12-04T11:58:13.327002+00:00 | 47329445286-1.json | Historical archive and evaluation coverage incomplete |
 

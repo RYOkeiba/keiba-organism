@@ -1,0 +1,22 @@
+[
+  {
+    "candidate_id": "f85f14493b172422866af3aa40d8d24f49abafee5ee865ea551c36b1fac4279f",
+    "features": [
+      "weight"
+    ],
+    "weight_delta": {
+      "weight": 0.05
+    },
+    "source": "historical_archive_registered_features",
+    "status": "shadow_only",
+    "metrics": {},
+    "created_at": "2026-12-05T01:26:19.672344+00:00",
+    "evaluation": {
+      "evaluation_sha256": "b943d2e827ef5c36d2d4ced429c8f736969121c7eb1d541efbc79fe8e2a0319e",
+      "sample_count": 0,
+      "status": "waiting_for_verified_prestart",
+      "delta_log_loss": null,
+      "delta_brier": null
+    }
+  }
+]
