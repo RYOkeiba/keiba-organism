@@ -32,7 +32,7 @@ assert.equal(predictionTiming({...r,portfolios:[p]},t("10:01")).detail,"発走�
 assert.equal(predictionTiming({...r,portfolios:[{...p,forecast_status:"withheld_uniform"}]},t("10:01")).label,"予想公開の目安");
 assert.equal(hasOfficialResult({...r,result_captured_utc:"2026-12-05T10:50:00Z"}),true);
 assert.equal(isUpcoming({...r,status:"settled"},t("10:19")),false);
-assert.equal(Object.keys(policy).length,5);
+assert.equal(Object.keys(policy).length,6);
 """)
         result = subprocess.run(["node", "-"], input=js, text=True, capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -72,8 +72,8 @@ function choices(parent, title, values, changed, selected=null) {
 const read = id => $("panel-"+id).querySelector(".body");
 const races = data.races.slice().sort(ordered);
 const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
-  "S4_trio_leverage","S5_adaptive_allocator"];
-const strategyNames=["5券種に均等配分","本命の複勝を厚く","馬連・ワイド重視","三連複重視","確信度で配分を調整"];
+  "S4_trio_leverage","S5_adaptive_allocator","S6_equalized_win"];
+const strategyNames=["5券種に均等配分","本命の複勝を厚く","馬連・ワイド重視","三連複重視","確信度で配分を調整","払戻をそろえる"];
 const mainChoices = mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
 const comparisonChoices = [...mainChoices,["fixed100","固定100円（比較用）"]];
 const defaultStrategy = "S5_adaptive_allocator";
@@ -82,7 +82,8 @@ const policy = {
  S2_core_low_variance:"複勝重視：本命の複勝を厚く、単勝とワイドを組み合わせる",
  S3_quinella_wide_focus:"2頭重視：馬連とワイドに絞り、確率が高い組を厚く",
  S4_trio_leverage:"三連複重視：三連複を中心に、本命の単勝も組み合わせる",
- S5_adaptive_allocator:"レースに合わせる：本命が抜けていれば単勝など、拮抗なら馬連・ワイドを厚く"
+ S5_adaptive_allocator:"レースに合わせる：本命が抜けていれば単勝など、拮抗なら馬連・ワイドを厚く",
+ S6_equalized_win:"払戻均等配分：発走前の単勝オッズで、当たったときの見込み払戻を近づける"
 };
 const publishedAt = Date.parse(data.generated_at||data.generated_utc);
 const now = () => Math.max(Date.now(), Number.isFinite(publishedAt)?publishedAt:0);
@@ -108,8 +109,8 @@ function predictionTiming(r,at) {
 function strategyLine(parent,id) {
   if(policy[id]) parent.append(node("p",short(id)+"｜"+policy[id],"strategy-line"));
 }
-function ticket(parent,p) {
-  if (!p) return desc(parent,"この戦略の予想は未記録");
+function ticket(parent,p,strategy) {
+  if (!p) return desc(parent,strategy==="S6_equalized_win"?"オッズ未取得：配分・仮想収支は未計測":"この戦略の予想は未記録");
   const withheld=p.forecast_status==="withheld_uniform";
   const list=node("ul",null,"bets");
   for (const t of array(p.tickets)) list.append(node("li",clean(names[t.kind] || t.kind) + " " + array(t.numbers).join("–") + " · " + yen(t.stake_jpy)));
@@ -187,7 +188,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
       const detail=z.hits?"的中":z.stake===z.refund?"返還・投資なし":"不的中";
       line.append(node("span",label+"： "+detail+" · "),node("strong",(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
     }
-    if(!chosen.length) desc(article,"この戦略の仮想精算対象なし");
+    if(!chosen.length) desc(article,pick==="S6_equalized_win"?"オッズ未取得：S6の仮想収支は未計測":"この戦略の仮想精算対象なし");
     if(!portfolios.length&&!array(r.marks).length){out.append(article);return;}
     body.append(node("summary","予想・買い目・払戻の内訳"));article.append(body);
   }
@@ -206,7 +207,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     if(base.forecast_status==="withheld_uniform") col.append(node("p","予想保留：全頭同率","badge"));
     else marks(col,base.marks);
     if (base.captured_utc) desc(col,"ロック "+when(base.captured_utc));
-    ticket(col,primary);
+    ticket(col,primary,pick);
     const other=shown.filter(x=>x!==primary);
     if(other.length) {
       const d=node("details");d.append(node("summary","その他の戦略（"+other.length+"）"));
@@ -407,6 +408,7 @@ function returns() {
    const selectPeriod=id=>returnsSelection(races,from,through,domain.value,role.value,model.value,version.value,id);
    const {rows,pending,ambiguous}=selectPeriod(strategy.value);
    policyHint.textContent=policy[strategy.value]||(strategy.value==="fixed100"?"同じ予想で配分の効果を比べる研究用": "");
+   if(strategy.value==="S6_equalized_win"&&!rows.length) desc(out,"発走前オッズの記録があるレースだけを比較します。未取得は未計測で、損益0円にはしません。");
    desc(out,"未精算 "+pending+"R（ロック済み・損益集計外）"+(ambiguous?" ／ 重複比較を除外 "+ambiguous+"R":""));
    const gs=div(out,"kpis");
    if(rows.length) {
