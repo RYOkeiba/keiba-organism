@@ -220,6 +220,8 @@ def publish_paper(root,plan,state,*,write_summary=True,source_ref=None):
     c.atomic(root/MD,("\n".join(src)+"\n").encode())
     c.atomic(root/HTML,rendered.encode())
     c.atomic(root/DATA,(payload+"\n").encode())
+    from .public_predictions import publish
+    publish(root,dashboard)
 
 
 if __name__=="__main__":

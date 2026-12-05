@@ -1,0 +1,49 @@
+import unittest
+from unified.public_predictions import project, render
+
+
+class PublicPredictionsTest(unittest.TestCase):
+    def fixture(self):
+        p={"strategy_id":"fixed100","forecast_status":"published","model_id":"candidate",
+           "captured_utc":"2026-12-06T00:14:00+00:00","tickets":["SECRET_TICKET"],"marks":[
+               {"mark":"◎","horse_name":"<Horse>","number":2,"probability":0.7},
+               {"mark":"○","horse_name":"Other","number":1,"probability":0.3}]}
+        r={"domain":"jra","race_id":"one","race_no":1,"venue":"阪神","scheduled_start_utc":"2026-12-06T00:40:00+00:00",
+           "status":"locked","pre_race_valid":True,
+           "pre_race_snapshot_window":["2026-12-06T00:05:00+00:00","2026-12-06T00:35:00+00:00"],
+           "portfolios":[p],"internal":{"PRIVATE_LEDGER":"yes"}}
+        return {"generated_at":"2026-12-06T00:15:00+00:00","races":[r]}
+
+    def test_publish_is_allowlisted_and_searchable_without_js(self):
+        early=self.fixture()
+        v=project(early)
+        page=render(v)
+        self.assertIn("12月6日",page)
+        self.assertIn("阪神 1R",page)
+        self.assertIn("&lt;Horse&gt;",page)
+        self.assertNotIn("<Horse>",page)
+        for secret in ("PRIVATE_LEDGER","SECRET_TICKET","candidate","probability","unified_tips_roi","note"):
+            self.assertNotIn(secret,repr(v))
+        self.assertEqual(v["races"][0]["prediction"]["marks"][0]["number"],2)
+
+    def test_never_backfill_and_preserve_early_marks_after_result(self):
+        early=self.fixture()
+        v=project(early)
+        later=self.fixture()
+        later.update(generated_at="2026-12-06T01:11:00+00:00")
+        later["races"][0].update(status="settled",result_sha256="a"*64,
+           result_captured_utc="2026-12-06T01:10:00+00:00",top_finish=[{"place":1,"number":2,"horse_name":"Winner"}])
+        self.assertIsNone(project(later)["races"][0]["prediction"])
+        end=project(later,v)
+        self.assertEqual(end["races"][0]["prediction"],v["races"][0]["prediction"])
+        self.assertIn("◎が1着",render(end))
+
+    def test_tie_missed_and_prelaunch_not_shown(self):
+        early=self.fixture()
+        early["races"][0]["portfolios"][0]["marks"][0]["probability"]=0.3
+        self.assertIsNone(project(early)["races"][0]["prediction"])
+        early["races"][0]["pre_race_valid"]=False
+        self.assertIsNone(project(early)["races"][0]["prediction"])
+        early.update(generated_at="2026-12-05T14:00:00+00:00")
+        self.assertEqual(project(early)["date"],"2026-12-06")
+        self.assertIsNone(project(early)["races"][0]["prediction"])
