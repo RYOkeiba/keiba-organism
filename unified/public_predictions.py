@@ -9,14 +9,15 @@ from . import core as c
 START_DAY = dt.date(2026, 12, 6)
 FEED = Path("docs/race-live.json")
 PAGE = Path("docs/race-live.html")
+ARCHIVE = Path("docs/race-archive")
 CANONICAL = "https://ryokeiba.github.io/keiba-organism/race-live.html"
 MARKS = "◎○▲△★"
 
 
-def project(dashboard, previous=None):
+def project(dashboard, previous=None, *, day=None):
     now = c.stamp(dashboard["generated_at"])
     current = now.astimezone(c.JST).date()
-    day = max(current, START_DAY)
+    day = day or max(current, START_DAY)
     prior = {r["id"]:r for r in (previous or {}).get("races", [])}
     out = []
     for race in dashboard["races"]:
@@ -118,8 +119,39 @@ setInterval(refresh,45000);document.addEventListener("visibilitychange",refresh)
 </script></body></html>"""
 
 
+def _save_feed(path, feed):
+    c.atomic(path,(json.dumps(feed,ensure_ascii=False,allow_nan=False,separators=(",",":"))+"\n").encode())
+
+
 def publish(root, dashboard):
     previous=c.read_json(root/FEED, {})
     feed=project(dashboard,previous)
-    c.atomic(root/FEED,(json.dumps(feed,ensure_ascii=False,allow_nan=False,separators=(",",":"))+"\n").encode())
+    _save_feed(root/FEED,feed)
     c.atomic(root/PAGE,render(feed).encode())
+    # Preserve the same allowlisted public view by race day. Earlier cards can
+    # gain officially confirmed results, never first-time post-start marks.
+    directory=root/ARCHIVE
+    current=dt.date.fromisoformat(feed["date"])
+    now=c.stamp(dashboard["generated_at"]).astimezone(c.JST).date()
+    if feed["races"] and current<=now:
+        _save_feed(directory/(feed["date"]+".json"),feed)
+    for offset in range(1,8):
+        day=current-dt.timedelta(days=offset)
+        if day<START_DAY:
+            break
+        path=directory/(day.isoformat()+".json")
+        old_feed=previous if previous.get("date")==day.isoformat() else c.read_json(path,{})
+        if not old_feed.get("races"):
+            continue
+        revised=project(dashboard,old_feed,day=day)
+        latest={r["id"]:r for r in revised["races"]}
+        # A race can age out of the live horizon; absence is not removal.
+        existing={r["id"]:r for r in old_feed["races"]}
+        existing.update(latest)
+        revised["races"]=sorted(existing.values(),key=lambda r:(r["start"],r["domain"],r["id"]))
+        if not path.exists() or revised["races"]!=old_feed["races"]:
+            _save_feed(path,revised)
+    dates=sorted((p.stem for p in directory.glob("20??-??-??.json")),reverse=True)
+    archive_index={"days":dates}
+    if dates and c.read_json(directory/"index.json",{})!=archive_index:
+        _save_feed(directory/"index.json",archive_index)

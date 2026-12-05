@@ -1,5 +1,8 @@
 import unittest
-from unified.public_predictions import project, render
+from unified.public_predictions import ARCHIVE, project, publish, render
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
 
 
 class PublicPredictionsTest(unittest.TestCase):
@@ -47,3 +50,24 @@ class PublicPredictionsTest(unittest.TestCase):
         early.update(generated_at="2026-12-05T14:00:00+00:00")
         self.assertEqual(project(early)["date"],"2026-12-06")
         self.assertIsNone(project(early)["races"][0]["prediction"])
+
+    def test_past_race_keeps_early_marks_and_accepts_only_official_results(self):
+        first=self.fixture()
+        second=self.fixture()
+        second["generated_at"]="2026-12-07T00:00:00+00:00"
+        second["races"][0].update(status="settled",result_sha256="a"*64,
+            result_captured_utc="2026-12-06T01:10:00+00:00",
+            top_finish=[{"place":1,"number":2,"horse_name":"Winner"}])
+        with TemporaryDirectory() as d:
+            root=Path(d)
+            publish(root,first)
+            record=root/ARCHIVE/"2026-12-06.json"
+            original=json.loads(record.read_text())["races"][0]["prediction"]
+            publish(root,second)
+            result=json.loads(record.read_text())["races"][0]
+            self.assertEqual(result["prediction"],original)
+            self.assertEqual(result["finish"][0]["place"],1)
+            saved=record.read_bytes()
+            second["races"]=[]
+            publish(root,second)
+            self.assertEqual(record.read_bytes(),saved)
