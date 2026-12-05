@@ -103,3 +103,21 @@ class DashboardDataTests(unittest.TestCase):
         core.write_json(path, summary)
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             self.project()
+
+    def test_uniform_ranking_and_stakes_stay_off_public_payload(self):
+        self.set_snapshot(True)
+        self.set_ticket()
+        row=self.state["paper_tickets"][0]
+        row["model_id"]="uniform_no_training_v1"
+        row["allocation_reason"]="Do not show a horse-number order as a recommendation"
+        view=self.project()
+        public=view["races"][0]["portfolios"][0]
+        self.assertEqual(public["forecast_status"],"withheld_uniform")
+        self.assertEqual(public["marks"],[])
+        self.assertEqual(public["tickets"],[])
+        self.assertIsNone(public["allocation_reason"])
+        self.assertEqual(self.state["paper_tickets"][0]["tickets"][0]["numbers"],[1])
+        # A non-uniform model is not hidden merely because its first pick is #1.
+        row.update(model_id="race_relative_calibrated_v4",model_role="shadow",
+                   probabilities={"1":0.65,"2":0.35})
+        self.assertEqual(self.project()["races"][0]["portfolios"][0]["marks"][0]["number"],1)

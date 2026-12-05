@@ -27,3 +27,9 @@ class DashboardPublicationTests(unittest.TestCase):
             self.assertEqual(json.loads(embedded[1]), json.loads(bundle))
             self.assertIn("予想", (root / paper_dashboard.MD).read_text(encoding="utf-8"))
             self.assertIn("精算済みの仮想買い目はまだありません。", rendered)
+
+    def test_uniform_fallback_hides_ranks_and_tickets(self):
+        row={"model_id":"uniform_no_training_v1","marks":[{"mark":"◎","number":1}],
+             "tickets":[{"kind":"win","numbers":[1],"stake_jpy":100}]}
+        self.assertEqual(paper_dashboard.marks(row),"予想保留：全頭同率")
+        self.assertEqual(paper_dashboard.amounts(row),"—")

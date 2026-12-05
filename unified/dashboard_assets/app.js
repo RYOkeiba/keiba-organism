@@ -61,10 +61,11 @@ const strategyIDs = [...new Set([...races.flatMap(r => array(r.portfolios).map(s
 const strategyChoices = [...new Set(["fixed100",...strategyIDs])].map(x=>[x,short(x)]);
 function ticket(parent,p) {
   if (!p) return desc(parent,"この戦略の予想は未記録");
+  const withheld=p.forecast_status==="withheld_uniform";
   const list=node("ul",null,"bets");
   for (const t of array(p.tickets)) list.append(node("li",clean(names[t.kind] || t.kind) + " " + array(t.numbers).join("–") + " · " + yen(t.stake_jpy)));
   if (list.childNodes.length) parent.append(list);
-  else desc(parent,"買い目の記録なし");
+  else if (!withheld) desc(parent,"買い目の記録なし");
   if (p.allocation_reason) desc(parent,p.allocation_reason);
   const z=settlement(p);
   if (z) {
@@ -126,7 +127,8 @@ function card(out,r, pick) {
     const primary=ps.find(x=>sid(x)===pick);
     const base=primary || ps.find(x=>sid(x)==="fixed100") || ps[0], col=div(byRole,"");
     col.append(node("h4",(roles[role]||clean(role))+" · "+clean(base.model_id)));
-    marks(col,base.marks);
+    if(base.forecast_status==="withheld_uniform") col.append(node("p","予想保留：全頭同率","badge"));
+    else marks(col,base.marks);
     if (base.captured_utc) desc(col,"ロック "+when(base.captured_utc));
     ticket(col,primary);
     const other=ps.filter(x=>x!==primary);

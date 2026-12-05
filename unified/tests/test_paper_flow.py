@@ -66,7 +66,8 @@ class PaperWorld(unittest.TestCase):
                ("total","all","baseline","S5_adaptive_allocator"))
         self.assertEqual((b["eligible_races"],b["bet_races"],b["roi_pct"]),(2,2,85.0))
         self.assertTrue((self.root/"docs/unified_tips_roi.html").exists())
-        self.assertIn("競走馬1",(self.root/"UNIFIED_TIPS_ROI.md").read_text())
+        self.assertIn("予想保留：全頭同率",(self.root/"UNIFIED_TIPS_ROI.md").read_text())
+        self.assertNotIn("◎1 競走馬1",(self.root/"UNIFIED_TIPS_ROI.md").read_text())
         saved=state["paper_settlements"]
         self.run_at("run",self.after+dt.timedelta(minutes=50))
         self.assertEqual(c.inspect(self.root)["paper_settlements"],saved)

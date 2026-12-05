@@ -9,7 +9,7 @@ from pathlib import Path
 from . import core as c, paper, autonomous, study_view
 from .budget_metrics import evaluate_budget
 from .mobile_view import enhance_paper
-from .dashboard_data import build_dashboard_data
+from .dashboard_data import WITHHELD, build_dashboard_data, is_uniform
 
 MD=Path("UNIFIED_TIPS_ROI.md")
 HTML=Path("docs/unified_tips_roi.html")
@@ -18,6 +18,8 @@ DATA=Path("docs/dashboard_data.json")
 
 
 def marks(row):
+    if is_uniform(row):
+        return WITHHELD
     return " / ".join(f"{m['mark']}{m['number']} {m['horse_name']} {m['probability']:.1%}" for m in row["marks"])
 
 
@@ -36,6 +38,8 @@ def pct(value):
 
 
 def amounts(ticket):
+    if is_uniform(ticket):
+        return "—"
     bets=" / ".join(f"{paper.LABELS[t['kind']]} {'-'.join(map(str,t['numbers']))} ¥{t['stake_jpy']:,}"
                     for t in ticket["tickets"]) or "見送り"
     return f"{bets}。未投資 ¥{ticket['unspent_cash_jpy']:,}。{ticket['allocation_reason']}"
@@ -141,7 +145,7 @@ def publish_paper(root,plan,state,*,write_summary=True):
             display.append((when,label,status,"―","―","―"))
         for ticket in possible:
             status="精算済" if ticket["sha256"] in settled_ticket else "発走前ロック"
-            detail=amounts(ticket) if "strategy_id" in ticket else "固定100円版（別集計）"
+            detail="—" if is_uniform(ticket) else amounts(ticket) if "strategy_id" in ticket else "固定100円版（別集計）"
             display.append((when,label,status,ticket["model_id"]+" / "+ticket.get("strategy_id","固定100円"),marks(ticket),detail))
     title="# 仮想売買・予想カード"
     src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。",

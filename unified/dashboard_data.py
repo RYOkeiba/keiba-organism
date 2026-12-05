@@ -14,6 +14,7 @@ VENUES = {
 }
 ACTIONS = "https://github.com/RYOkeiba/keiba-organism/actions"
 STRATEGY_ORDER = {"fixed100": 0}
+WITHHELD = "予想保留：全頭同率"
 SAFE_CODE = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 
@@ -40,12 +41,27 @@ def _settlement(row):
             "result_sha256": row["result_sha256"], "outcomes": outcomes}
 
 
+def is_uniform(row):
+    """An all-field tie is a research benchmark, not a horse ranking."""
+    if row.get("model_id") == "uniform_no_training_v1":
+        return True
+    values = row.get("probabilities")
+    if not isinstance(values, dict) or len(values) < 2:
+        return False
+    probs = list(values.values())
+    return all(type(x) in (int, float) and math.isfinite(x) for x in probs) and max(probs)-min(probs) <= 1e-12
+
+
 def _ticket(row, settlements, frames):
     diag = row.get("diagnostics", {})
+    withheld = is_uniform(row)
     return {
         **_project(row, ("model_id", "model_role", "captured_utc", "snapshot_sha256", "sha256",
-                         "tickets", "allocation_reason", "regime", "training_count")),
-        "marks": [{**mark, "frame": frames.get(mark["number"])} for mark in row["marks"]],
+                         "training_count")),
+        "tickets": [] if withheld else row.get("tickets", []),
+        "allocation_reason": None if withheld else row.get("allocation_reason"),
+        "forecast_status": "withheld_uniform" if withheld else "published",
+        "marks": [] if withheld else [{**mark, "frame": frames.get(mark["number"])} for mark in row["marks"]],
         "strategy_id": row.get("strategy_id", "fixed100"),
         "allocation_version": diag.get("allocation_version", "legacy") if "strategy_id" in row else "fixed100",
         "regime": diag.get("regime"), "entropy": diag.get("entropy"),
