@@ -1,0 +1,9 @@
+{
+ "domain": "jra",
+ "status": "fetch_failed",
+ "error": "SourceError: www.jra.go.jp HTTP 403",
+ "attempted_dates": [
+  "2026-11-29"
+ ],
+ "note": "JRADB/calendar via unified.jra.plan with requests transport; see report caveats"
+}

@@ -1,0 +1,93 @@
+{
+ "auto_promote": false,
+ "lockbox_cutoff_jst": "2026-12-04",
+ "domains": {
+  "jra": {
+   "date_range": null,
+   "fetched_races": 0,
+   "usable_races": 0,
+   "warmup_races": 0,
+   "excluded": {},
+   "nan_inf_excluded": 0,
+   "max_date_jst": null,
+   "models": {},
+   "candidates": {
+    "hist_gradient_boosting": {
+     "upper_ll": null,
+     "upper_brier": null,
+     "p_ll": null,
+     "p_brier": null,
+     "delta_ll": null,
+     "delta_brier": null,
+     "holm_p_ll": null,
+     "holm_p_brier": null,
+     "backtest_significant": false
+    },
+    "hist_gradient_boosting_regularized": {
+     "upper_ll": null,
+     "upper_brier": null,
+     "p_ll": null,
+     "p_brier": null,
+     "delta_ll": null,
+     "delta_brier": null,
+     "holm_p_ll": null,
+     "holm_p_brier": null,
+     "backtest_significant": false
+    }
+   }
+  },
+  "nar": {
+   "date_range": [
+    "2026-11-16",
+    "2026-12-04"
+   ],
+   "fetched_races": 648,
+   "usable_races": 648,
+   "warmup_races": 229,
+   "excluded": {},
+   "nan_inf_excluded": 0,
+   "max_date_jst": "2026-12-04",
+   "models": {
+    "logistic_regression": {
+     "eval_races": 419,
+     "log_loss": 2.0477093006887443,
+     "brier": 0.831587841167277
+    },
+    "hist_gradient_boosting": {
+     "eval_races": 419,
+     "log_loss": 2.3721781244033586,
+     "brier": 0.9292059141494787
+    },
+    "hist_gradient_boosting_regularized": {
+     "eval_races": 419,
+     "log_loss": 2.17473395697163,
+     "brier": 0.8645980680411718
+    }
+   },
+   "candidates": {
+    "hist_gradient_boosting": {
+     "upper_ll": 0.4106704626796243,
+     "upper_brier": 0.12149515333174905,
+     "p_ll": 1.0,
+     "p_brier": 1.0,
+     "delta_ll": 0.3244688237146143,
+     "delta_brier": 0.09761807298220171,
+     "holm_p_ll": 1.0,
+     "holm_p_brier": 1.0,
+     "backtest_significant": false
+    },
+    "hist_gradient_boosting_regularized": {
+     "upper_ll": 0.1551695254020587,
+     "upper_brier": 0.04189981710598843,
+     "p_ll": 1.0,
+     "p_brier": 1.0,
+     "delta_ll": 0.12702465628288584,
+     "delta_brier": 0.033010226873894766,
+     "holm_p_ll": 1.0,
+     "holm_p_brier": 1.0,
+     "backtest_significant": false
+    }
+   }
+  }
+ }
+}

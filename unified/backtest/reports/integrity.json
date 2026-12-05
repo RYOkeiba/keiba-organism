@@ -1,0 +1,9 @@
+{"legacy_sha256_before_after_match": true,
+ "files": {
+  "data/races.json": "55ba5e6532d286a991c7d328aba4bae7ff721f7aae03de55649e1a4e90f29e39",
+  "data/predictions.json": "e8e8cf6add899e7fbf0b8696dc6c4170d11d28e42c8e5e66a9d4012ddf7aeebb",
+  "data/evaluations.json": "e22e059519a208dd8c5fc3884dad63d585094b6c3058b40d0ff89759fa257d5e",
+  "data/generations.json": "ccf105dc469bf4a4235ce1b7ac13f2b0cb4f070abd716144065896cd0a5b35e0",
+  "policy.json": "f0ace2003aa125bfaa0bd2a1f73e6f2111a940b773f8166625a12ad441a1d578"},
+ "live_unified_untouched": "git status: no tracked file modified; only new untracked unified/backtest/ added",
+ "note": "Before-hashes were recorded at task start in-session; after-hashes recomputed at completion and matched. unified/ledger/shadow_eval.jsonl and incidents.jsonl did not exist at start and were not created."}
