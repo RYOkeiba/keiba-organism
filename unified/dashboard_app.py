@@ -1,0 +1,55 @@
+"""Render the self-contained read-only display. No network or third-party code."""
+import html
+import json
+from pathlib import Path
+import re
+
+
+_TABS = (
+    ("live", "LIVE", "予想と結果"), ("returns", "収支", "仮想収支"),
+    ("brain", "AI頭脳", "モデルと昇格"), ("study", "自律研究", "独立した研究"),
+    ("ops", "稼働", "取得・検証・配信"),
+)
+_ASSETS = Path(__file__).with_name("dashboard_assets")
+
+
+def embed_json(payload):
+    return (json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            .replace("&", r"\u0026").replace("<", r"\u003c").replace(">", r"\u003e")
+            .replace("\u2028", r"\u2028").replace("\u2029", r"\u2029"))
+
+
+def render(payload, *, fallback_html=""):
+    """fallback_html is a trusted, server-escaped fragment from the legacy renderer."""
+    title = "競馬研究ダッシュボード"
+    buttons, panels = [], []
+    for i, (id_, label, heading) in enumerate(_TABS):
+        selected = str(i == 0).lower()
+        buttons.append(
+            f'<button type="button" id="tab-{id_}" role="tab" aria-controls="panel-{id_}" '
+            f'aria-selected="{selected}" tabindex="{0 if i == 0 else -1}">{label}</button>'
+        )
+        panels.append(f'<section id="panel-{id_}" role="tabpanel" aria-labelledby="tab-{id_}" '
+                      f'tabindex="0"{"" if i == 0 else " hidden"}>'
+                      f'<h2>{heading}</h2><div class="body"></div></section>')
+    css = (_ASSETS / "app.css").read_text(encoding="utf-8")
+    js = (_ASSETS / "app.js").read_text(encoding="utf-8")
+    main = (f'<header class="mast"><div><span class="brand">JRA / NAR · 研究専用</span>'
+            f'<h1>{title}</h1><p>発走前に固定した予想と、公式結果による仮想精算</p></div>'
+            f'<span class="receipt" id="source"></span></header><main id="dashboard" hidden>'
+            f'{"".join(panels)}<footer><a href="#archive">互換テーブルを表示</a>・'
+            f'<a href="unified_monitor.html">統合研究モニター</a>・実購入なし</footer></main>'
+            f'<main id="archive"><h2>互換テーブル</h2>{fallback_html or "<p>互換データはありません。</p>"}</main>'
+            f'<nav id="navigation" hidden><div role="tablist" aria-label="ダッシュボード">{"".join(buttons)}</div></nav>')
+    return (f'<!doctype html>\n<html lang="ja"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f'<meta name="theme-color" content="#f4f6f8"><title>{title}</title><style>{css}</style>'
+            f'</head><body>{main}<script type="application/json" id="dashboard-data">{embed_json(payload)}</script>'
+            f'<script>{js}</script></body></html>\n')
+
+
+def enhance(page, dashboard):
+    """Embed the app alongside the previous report, which works without JavaScript."""
+    m = re.search(r"<main\b[^>]*>(.*?)</main\s*>", page, re.DOTALL | re.IGNORECASE)
+    fallback = m[1] if m else f'<pre>{html.escape(page)}</pre>'
+    return render(dashboard, fallback_html=fallback)

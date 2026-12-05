@@ -28,12 +28,12 @@ else
   if [ "$mode" = capture ]; then
     paths='unified/data unified/ledger/capture_status.jsonl unified/ledger/incidents.jsonl'
   else
-    paths='unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html'
+    paths='unified/data unified/ledger unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html unified/docs/dashboard_data.json'
   fi
   for path in $paths; do
     if [ -e "$path" ]; then git add -- "$path"; fi
   done
-  git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md' ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html'
+  git diff --cached --quiet -- . ':!unified/data' ':!unified/ledger' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md' ':!unified/docs/unified_monitor.html' ':!unified/docs/unified_tips_roi.html' ':!unified/docs/dashboard_data.json'
 fi
 if [ -n "$(git diff --cached --name-only --diff-filter=D)" ]; then
   echo 'refusing deletions'

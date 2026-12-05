@@ -1,0 +1,55 @@
+import json
+import re
+import unittest
+from html.parser import HTMLParser
+
+from unified import dashboard_app as app
+
+
+def ratio(lighter, darker):
+    def light(hex_):
+        rgb = [int(hex_[i:i+2], 16)/255 for i in (0, 2, 4)]
+        rgb = [x/12.92 if x <= 0.04045 else ((x+.055)/1.055)**2.4 for x in rgb]
+        return sum(x*y for x,y in zip(rgb,(.2126,.7152,.0722)))
+    a,b = sorted((light(lighter), light(darker)), reverse=True)
+    return (a+.05)/(b+.05)
+
+
+class Structure(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = []
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag,dict(attrs)))
+
+
+class DashboardAppTests(unittest.TestCase):
+    def test_gate_badges_meet_aa(self):
+        css = (app._ASSETS/"app.css").read_text()
+        gates = re.findall(r"\.g([1-8])\{background:#([a-f0-9]+);color:#([a-f0-9]+)", css)
+        self.assertEqual(len(gates), 8)
+        for n, back, fg in gates:
+            with self.subTest(gate=n):
+                self.assertGreaterEqual(ratio(back.ljust(6, back[0]), fg.ljust(6, fg[0])), 4.5)
+
+    def test_five_tabs_keyboard_dom_and_fallback(self):
+        page = app.enhance('<main><table><tr><td>互換集計</td></tr></table></main>',
+                           {"schema_version":1, "races":[], "strategies":[]})
+        p = Structure()
+        p.feed(page)
+        tabs = [d for t,d in p.tags if t=="button" and d.get("role")=="tab"]
+        self.assertEqual([d["id"] for d in tabs], ["tab-live","tab-returns","tab-brain","tab-study","tab-ops"])
+        panels = {d.get("id"): d for t,d in p.tags if d.get("role")=="tabpanel"}
+        for tab in tabs:
+            self.assertEqual(panels[tab["aria-controls"]]["aria-labelledby"],tab["id"])
+        self.assertIn('<main id="archive"><h2>互換テーブル</h2><table>',page)
+        self.assertFalse(any(d.get("src") for t,d in p.tags if t=="script"))
+        self.assertNotIn("fetch(",page)
+
+    def test_json_escapes_script_termination_without_data_loss(self):
+        payload = {"bad":"</script><img src=x>&\u2028\u2029"}
+        escaped = app.embed_json(payload)
+        self.assertNotRegex(escaped, "[<>&\u2028\u2029]")
+        self.assertEqual(json.loads(escaped),payload)
+        with self.assertRaises(ValueError):
+            app.embed_json({"bad":float("nan")})

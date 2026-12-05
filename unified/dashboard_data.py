@@ -1,0 +1,310 @@
+"""Read-only, ledger-backed projection for the public unified dashboard."""
+import math
+import re
+from collections import defaultdict, deque
+
+from . import core as c
+
+VENUES = {
+    "jra": dict(zip((f"{n:02d}" for n in range(1, 11)),
+                    ("札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉"))),
+    "nar": dict(zip(("10", "11", "18", "19", "20", "21", "22", "23", "24", "27", "28", "31", "32", "36"),
+                    ("盛岡", "水沢", "浦和", "船橋", "大井", "川崎", "金沢", "笠松", "名古屋", "園田",
+                     "姫路", "高知", "佐賀", "門別"))),
+}
+ACTIONS = "https://github.com/RYOkeiba/keiba-organism/actions"
+STRATEGY_ORDER = {"fixed100": 0}
+SAFE_CODE = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
+SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
+
+
+def _project(row, keys):
+    return {key: row[key] for key in keys if key in row}
+
+
+def _verified(root, name):
+    row = c.read_json(root / "ledger" / (name + ".json"), {})
+    if row:
+        c.verify(row)
+    return row
+
+
+def _settlement(row):
+    if row is None:
+        return None
+    outcomes = [_project(r, ("kind", "tickets", "hits", "stake_jpy", "refund_jpy", "payout_jpy"))
+                for r in row["outcomes"]]
+    money = {key: sum(r[key] for r in outcomes) for key in ("stake_jpy", "refund_jpy", "payout_jpy")}
+    return {**money, "net_jpy": money["refund_jpy"] + money["payout_jpy"] - money["stake_jpy"],
+            "captured_utc": row["captured_utc"], "sha256": row["sha256"],
+            "result_sha256": row["result_sha256"], "outcomes": outcomes}
+
+
+def _ticket(row, settlements, frames):
+    diag = row.get("diagnostics", {})
+    return {
+        **_project(row, ("model_id", "model_role", "captured_utc", "snapshot_sha256", "sha256",
+                         "tickets", "allocation_reason", "regime", "training_count")),
+        "marks": [{**mark, "frame": frames.get(mark["number"])} for mark in row["marks"]],
+        "strategy_id": row.get("strategy_id", "fixed100"),
+        "allocation_version": diag.get("allocation_version", "legacy") if "strategy_id" in row else "fixed100",
+        "regime": diag.get("regime"), "entropy": diag.get("entropy"),
+        "settlement": _settlement(settlements.get(row["sha256"])),
+    }
+
+
+def _race(race, snapshots, results, by_version, settlements, capture):
+    version = c.race_version(race)
+    snapshot, result = snapshots.get(version, {}), results.get(version, {})
+    runners = [_project(row, ("number", "frame", "horse_name")) for row in snapshot.get("runners", ())]
+    roster = {row["number"]: row for row in runners}
+    frames = {num: row.get("frame") for num, row in roster.items()}
+    portfolios = sorted(
+        (_ticket(row, settlements, frames) for row in by_version.get(version, [])),
+        key=lambda row: (row["model_role"] != "baseline", row["model_id"],
+                         STRATEGY_ORDER.get(row["strategy_id"], 1), row["strategy_id"], row["sha256"]),
+    )
+    primary = next((row for row in portfolios if row["strategy_id"] == "fixed100"
+                    and row["model_role"] == "baseline"), {})
+    cap = capture.get(version, {})
+    if race.get("cancelled"):
+        status = "cancelled"
+    elif portfolios:
+        status = "settled" if all(row["settlement"] is not None for row in portfolios) else "locked"
+    elif snapshot.get("pre_race_valid") is True:
+        status = "captured_incomplete"
+    elif snapshot.get("pre_race_valid") is False:
+        status = "missed_window"
+    else:
+        status = "unconfirmed" if race.get("status") == "unconfirmed" else "pending"
+    top_finish = sorted((_project(r, ("number", "place")) for r in result.get("finish", ())
+                         if r["place"] <= 3), key=lambda r: (r["place"], r["number"]))
+    for entry in top_finish:
+        entry.update({key: val for key, val in roster.get(entry["number"], {}).items() if key != "number"})
+    settled = primary.get("settlement") or {}
+    diag = next((row for row in portfolios if row["model_role"] == "baseline" and row["entropy"] is not None), {})
+    return {
+        **_project(race, ("domain", "race_id", "race_number", "venue_code", "grade", "surface",
+                          "distance", "scheduled_start_utc")),
+        "venue": VENUES[race["domain"]].get(race["venue_code"], race["venue_code"]),
+        "race_no": race["race_number"],
+        "scheduled_start_jst": c.stamp(race["scheduled_start_utc"]).astimezone(c.JST).isoformat(),
+        "status": status,
+        "captured_utc": snapshot.get("captured_utc"),
+        "locked_utc": primary.get("captured_utc"),
+        "snapshot_sha256": snapshot.get("sha256"),
+        "result_captured_utc": result.get("captured_utc"),
+        "result_sha256": result.get("sha256"),
+        "run_id": _run_id(cap.get("run_id")),
+        "model_id": primary.get("model_id"),
+        "marks": primary.get("marks", []),
+        "runners": runners, "regime": diag.get("regime"), "entropy": diag.get("entropy"),
+        "top_finish": top_finish,
+        "portfolios": portfolios,
+        **{key: settled.get(key) for key in ("stake_jpy", "refund_jpy", "payout_jpy", "net_jpy")},
+    }
+
+
+def _run_id(value):
+    value = str(value)
+    return value if re.fullmatch(r"[1-9][0-9]{0,19}", value) else None
+
+
+def _run_url(value):
+    run_id = _run_id(value)
+    return f"{ACTIONS}/runs/{run_id}" if run_id else None
+
+
+def _incident(row):
+    # Do not publish operational exception text, URL parameters, or arbitrary payloads.
+    public = _project(row, ("captured_utc", "domain", "venue_code", "race_id", "scheduled_start_utc"))
+    for key in ("stage", "type"):
+        value = row.get(key)
+        public[key] = value if isinstance(value, str) and SAFE_CODE.fullmatch(value) else "unknown"
+    public["run_id"] = _run_id(row.get("run_id"))
+    public["run_url"] = _run_url(row.get("run_id"))
+    return public
+
+
+def _research_queue(root, report):
+    prereg = c.read_json(root/"ledger/research_queue.json", {})
+    evidence = defaultdict(dict)
+    for domain, block in report.get("domains", {}).items():
+        for finding in block.get("hypotheses", ()):
+            evidence[finding["id"]][domain] = _project(finding, ("status", "reason", "assessment", "replication"))
+    return [{**_project(row, ("id", "category", "slice", "expected", "assessment_period", "replication_period")),
+             "verdicts": evidence[row["id"]]} for row in prereg.get("hypotheses", ())]
+
+
+def _analytics(races):
+    cohorts = defaultdict(list)
+    for race in races:
+        per_race = defaultdict(list)
+        for portfolio in race["portfolios"]:
+            if portfolio["settlement"] is not None:
+                per_race[(portfolio["model_role"], portfolio["strategy_id"])].append(portfolio["settlement"])
+        for (role, strategy), outcomes in per_race.items():
+            if len(outcomes) != 1:
+                continue  # Ambiguous candidates are not consolidated into one race.
+            for scope in ("total", race["domain"]):
+                cohorts[(scope, role, strategy)].append((race, outcomes[0]))
+    result = []
+    for (scope, role, strategy), events in sorted(cohorts.items()):
+        # Settle chronology, with deterministic tie-breaker.
+        events.sort(key=lambda item: (c.stamp(item[0]["scheduled_start_utc"]), item[0]["race_id"]))
+        peak = equity = 0
+        recent = deque(maxlen=20)
+        points = []
+        splits = {name: defaultdict(lambda: [0, 0, 0, 0])
+                  for name in ("venue", "surface", "distance", "market")}
+        def add(kind, key, stake, refund, payout):
+            row = splits[kind][key]
+            row[0] += stake
+            row[1] += refund
+            row[2] += payout
+            row[3] += payout + refund - stake
+        for race, outcome in events:
+            stake, refund, payout, net = (outcome[k] for k in ("stake_jpy", "refund_jpy", "payout_jpy", "net_jpy"))
+            risk = stake-refund
+            equity += net
+            peak = max(peak, equity)
+            if risk > 0:
+                recent.append((risk, net, bool(payout)))
+            denom = sum(x[0] for x in recent)
+            started = race["scheduled_start_jst"]
+            # Short rolling windows are labeled with their actual sample size.
+            points.append({"race_id": race["race_id"], "jst": started, "equity_jpy": equity,
+                           "drawdown_jpy": peak-equity, "rolling_n": len(recent),
+                           "rolling_roi_pct": round(100*sum(x[1] for x in recent)/denom, 4) if denom else None,
+                           "rolling_hit_rate_pct": round(100*sum(x[2] for x in recent)/len(recent), 4) if recent else None})
+            for key in ("venue", "surface", "distance"):
+                add(key,str(race.get(key) or "未計測"),stake,refund,payout)
+            for market in outcome["outcomes"]:
+                add("market",market["kind"],market["stake_jpy"],market["refund_jpy"],market["payout_jpy"])
+        columns = ("stake_jpy", "refund_jpy", "payout_jpy", "net_jpy")
+        result.append({"scope": scope, "model_role": role, "strategy_id": strategy, "points": points,
+                       "breakdown": {key: [{"key": name, **dict(zip(columns, values, strict=True))}
+                                           for name, values in sorted(items.items())]
+                                     for key, items in splits.items()}})
+    return result
+
+
+def _sealed_calibration(state, model_info):
+    """Display-only top-label calibration from officially settled sealed v4 forecasts."""
+    snapshots = {c.race_version(row) for row in state["snapshots"] if row.get("pre_race_valid") is True}
+    results = {c.race_version(row): row for row in sorted(state["results"], key=lambda r: c.stamp(r["captured_utc"]))}
+    groups = defaultdict(list)
+    for row in state["paper_tickets"]:
+        if row.get("model_role") == "shadow" and row.get("strategy_id") is None:
+            groups[(row["domain"],row["race_id"],row["model_id"])].append(row)
+    out = {}
+    for domain, info in model_info.items():
+        model = info.get("candidate_model")
+        if model != "race_relative_calibrated_v4":
+            out[domain] = {"model_id": model, "races": 0, "bins": []}
+            continue
+        bins = defaultdict(list)
+        for (market, _, model_id), entries in groups.items():
+            if (market, model_id) != (domain, model) or len(entries) != 1:
+                continue
+            ticket = entries[0]
+            version = c.race_version(ticket)
+            result = results.get(version)
+            if result is None or version not in snapshots or c.stamp(ticket["captured_utc"]) >= c.stamp(ticket["scheduled_start_utc"]):
+                continue
+            winners = [x["number"] for x in result.get("finish", ()) if x["place"] == 1]
+            p = ticket.get("probabilities", {})
+            field = {x["number"] for x in result["finish"]}
+            if len(winners) != 1 or not p or field != {int(n) for n in p}:
+                continue
+            number, confidence = max(p.items(), key=lambda pair: (pair[1], -int(pair[0])))
+            if not math.isfinite(confidence) or not 0 <= confidence <= 1:
+                continue
+            bins[min(9, int(confidence*10))].append((confidence, int(number)==winners[0]))
+        count = sum(map(len, bins.values()))
+        out[domain] = {"model_id": model, "races": count, "bins": [
+            {"bucket": i, "predicted": math.fsum(v[0] for v in rows)/len(rows),
+             "observed": sum(v[1] for v in rows)/len(rows), "count": len(rows)}
+            for i, rows in sorted(bins.items())] if count>=30 else []}
+    return out
+
+
+def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit=None,
+                         budget_summary=None, fixed_summary=None):
+    """Build JSON values only; callers own output, transactions and deploys."""
+    if plan is None:
+        plan = c.validated_plan(root)
+    if state is None:
+        state = c.inspect(root)
+    snapshots = {c.race_version(row): row for row in state["snapshots"]}
+    results = {c.race_version(row): row for row in sorted(
+        state["results"], key=lambda row: c.stamp(row["captured_utc"]))}
+    settlements = {row["ticket_sha256"]: row for row in state["paper_settlements"]}
+    by_version = defaultdict(list)
+    for row in state["paper_tickets"]:
+        by_version[c.race_version(row)].append(row)
+    capture = {}
+    for row in sorted(c.read_rows(root / "ledger/capture_status.jsonl"),
+                      key=lambda value: c.stamp(value["captured_utc"])):
+        capture[c.race_version(row)] = row
+    # Active plan wins over revisions; archived races retain their latest signed schedule.
+    races = {}
+    for row in sorted(state["schedule"], key=lambda row: c.stamp(row["captured_utc"])):
+        races[row["domain"], row["race_id"]] = row
+    for row in plan["races"]:
+        races[row["domain"], row["race_id"]] = row
+    race_rows = [_race(row, snapshots, results, by_version, settlements, capture)
+                 for row in sorted(races.values(), key=lambda row: (c.stamp(row["scheduled_start_utc"]),
+                                                                    row["domain"], row["race_id"]))]
+    if budget_summary is None or fixed_summary is None:
+        published = _verified(root, "paper_roi_summary")
+        if budget_summary is None:
+            budget_summary = published.get("budget_efficiency", {})
+        if fixed_summary is None:
+            fixed_summary = published.get("by_market", [])
+    learning = _verified(root, "autonomous_learning")
+    models = {domain: _project(learning.get("domains", {}).get(domain, {}), (
+        "active_model", "candidate_model", "eligible_settled", "training_ready", "evaluation", "drift",
+        "trials", "promotion_utc")) for domain in c.DOMAINS}
+    study = _verified(root, "study_report")
+    incidents = sorted(c.read_rows(root / c.INCIDENTS), key=lambda row: c.stamp(row["captured_utc"]))
+    generated = c.stamp(c.iso(now if now is not None else c.now()))
+    capture_items = sorted(capture.values(), key=lambda row: c.stamp(row["captured_utc"]), reverse=True)
+    return {
+        "schema_version": 1,
+        "generated_at": c.iso(generated),
+        "generated_at_jst": generated.astimezone(c.JST).isoformat(),
+        "source_commit": source_commit if isinstance(source_commit, str) and SHA.fullmatch(source_commit) else None,
+        "races": race_rows,
+        "strategies": budget_summary.get("cohort_metrics", []),
+        "strategy_totals": budget_summary.get("metrics", []),
+        "recommendations": budget_summary.get("cohort_recommendations", []),
+        "fixed100": fixed_summary,
+        "analytics": _analytics(race_rows),
+        "research_queue": _research_queue(root, study),
+        "models": models,
+        "calibration_bins": _sealed_calibration(state, models),
+        "study": _project(study, ("as_of_utc", "candidate_captured_races", "domains", "promotion_eligible",
+                                  "quality", "sealed_races_excluded", "settled_dataset_sha256", "source_commit",
+                                  "study_only")),
+        "operations": {
+            "coverage": plan.get("coverage", {}),
+            "captured_races": sum(row["status"] in ("captured_incomplete","locked","settled") for row in race_rows),
+            "settled_races": sum(row["status"] == "settled" for row in race_rows),
+            "horizon_start_jst": plan.get("horizon_start_jst"),
+            "horizon_end_jst": plan.get("horizon_end_jst"),
+            "plan_generated_utc": plan.get("generated_utc"),
+            "capture_statuses": [{**_project(row, ("domain", "race_id", "status", "captured_utc",
+                                                    "scheduled_start_utc")), "run_id": _run_id(row.get("run_id"))}
+                                 for row in capture_items[:50]],
+            "incident_count": len(incidents),
+            "workflow_links": {key: f"{ACTIONS}/workflows/unified_{key}.yml"
+                               for key in ("runner", "study", "pages", "planner")},
+            "latest_capture_run_url": next((_run_url(row.get("run_id")) for row in capture_items
+                                            if _run_id(row.get("run_id"))), None),
+            "incidents": [_incident(row) for row in reversed(incidents[-20:])],
+            "evaluation_min": learning.get("evaluation_min"),
+            "training_min": learning.get("training_min"),
+            "auto_promote": learning.get("auto_promote"),
+        },
+    }

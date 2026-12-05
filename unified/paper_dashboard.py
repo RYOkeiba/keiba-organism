@@ -1,14 +1,20 @@
 """Render standalone mobile-first paper cards and settled-only accounting."""
 import html
+import json
+import os
+import re
+import subprocess
 from pathlib import Path
 
 from . import core as c, paper, autonomous, study_view
 from .budget_metrics import evaluate_budget
-from .mobile_view import enhance
+from .mobile_view import enhance_paper
+from .dashboard_data import build_dashboard_data
 
 MD=Path("UNIFIED_TIPS_ROI.md")
 HTML=Path("docs/unified_tips_roi.html")
 SUMMARY=Path("ledger/paper_roi_summary.json")
+DATA=Path("docs/dashboard_data.json")
 
 
 def marks(row):
@@ -95,12 +101,26 @@ def budget_tables(src,budget):
 
 
 
-def publish_paper(root,plan,state):
+def input_commit(ref="HEAD"):
+    """Use the actual checked-out input revision, not the scheduler event SHA."""
+    try:
+        raw = subprocess.check_output(("git", "rev-parse", ref), stderr=subprocess.DEVNULL,
+                                      text=True, timeout=2).strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return raw if re.fullmatch(r"[0-9a-f]{40}", raw) else None
+
+
+def publish_paper(root,plan,state,*,write_summary=True):
     tickets=state["paper_tickets"]
     settlements=state["paper_settlements"]
     summary=paper.summary(tickets,settlements)
     strategy=evaluate_budget(tickets,settlements)
-    c.write_json(root/SUMMARY,c.signed({"schema_version":2,"paper_only":True,"roi_diagnostic_only":True,
+    dashboard=build_dashboard_data(root,plan=plan,state=state,source_commit=input_commit("HEAD" if write_summary else "origin/main"),
+                                   budget_summary=strategy,fixed_summary=summary)
+    payload=json.dumps(dashboard,ensure_ascii=False,allow_nan=False,separators=(",",":"))
+    if write_summary:
+        c.write_json(root/SUMMARY,c.signed({"schema_version":2,"paper_only":True,"roi_diagnostic_only":True,
                                        "net_roi_denominator":"stake_minus_refund",
                                        "by_market":summary,"budget_efficiency":strategy}))
     by_version={}
@@ -124,7 +144,8 @@ def publish_paper(root,plan,state):
             detail=amounts(ticket) if "strategy_id" in ticket else "固定100円版（別集計）"
             display.append((when,label,status,ticket["model_id"]+" / "+ticket.get("strategy_id","固定100円"),marks(ticket),detail))
     title="# 仮想売買・予想カード"
-    src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。","",
+    src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。",
+         "[公開5タブモニター](https://ryokeiba.github.io/keiba-organism/unified_tips_roi.html) ｜ [表示用JSON](docs/dashboard_data.json)","",
          *autonomous.monitor_lines(root),"## 当日・今後の予想（JST）"]
     table(src,("発走","場コード・レース","状態","モデル","印・馬名・勝率","S5の仮想配分・理由／S1の対照"),display)
     budget_tables(src,strategy)
@@ -160,7 +181,6 @@ def publish_paper(root,plan,state):
         src.append("精算済みの仮想買い目はまだありません。")
     src.extend(study_view.lines(root))
     src.extend(["","[統合研究モニターへ戻る](UNIFIED_MONITOR.md)"])
-    c.atomic(root/MD,("\n".join(src)+"\n").encode())
     output=['<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
             '<title>仮想売買・予想カード</title><style>body{font:16px system-ui;margin:0;color:#eef;background:#0d1728}main{max-width:75rem;margin:auto;padding:1rem}a{color:#a9d9ff}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;min-width:5rem;padding:.6rem;border-bottom:1px solid #45516b}td:last-child{min-width:8rem}th{position:sticky;top:0;background:#202d47}</style><main>']
     in_table=False
@@ -182,4 +202,13 @@ def publish_paper(root,plan,state):
         elif line and not line.startswith("["):
             output.append("<p>"+html.escape(line)+"</p>")
     output.append('<p><a href="unified_monitor.html">統合研究モニターへ戻る</a></p></main></html>')
-    c.atomic(root/HTML,enhance("\n".join(output)+"\n").encode())
+    rendered=enhance_paper("\n".join(output)+"\n",dashboard)
+    c.atomic(root/MD,("\n".join(src)+"\n").encode())
+    c.atomic(root/HTML,rendered.encode())
+    c.atomic(root/DATA,(payload+"\n").encode())
+
+
+if __name__=="__main__":
+    # Regenerate only the three presentation artifacts from a clean checkout.
+    root=Path("unified")
+    publish_paper(root,c.validated_plan(root),c.inspect(root),write_summary=False)

@@ -184,3 +184,9 @@ def enhance(page: str) -> str:
         raise ValueError("Unexpected dashboard document structure")
     return (page.replace("<main>", "<style id=\"mobile-research-style\">" + CSS + "</style><main>", 1)
             .replace("</main></html>", "</main><script id=\"mobile-research-script\">" + SCRIPT + "</script></html>", 1))
+
+
+def enhance_paper(page: str, payload: dict) -> str:
+    """Upgrade only the paper dashboard; keep the operational monitor unchanged."""
+    from .dashboard_app import enhance as enhance_dashboard
+    return enhance_dashboard(page, payload)
