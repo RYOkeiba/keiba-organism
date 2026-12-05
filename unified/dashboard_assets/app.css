@@ -56,3 +56,44 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 .race{scroll-margin-top:.65rem}
 .strategy-line{font-size:.86rem;color:var(--muted);border-left:3px solid #bbd0fa;padding-left:.5rem}
 .race-result-line{font-size:.92rem;overflow-wrap:anywhere;margin:.4rem 0}
+
+#navigation [role=tablist]{grid-template-columns:repeat(6,minmax(0,1fr))}
+#navigation button{font-size:clamp(.67rem,3vw,.92rem);overflow-wrap:anywhere}
+.calendar-controls{display:flex;align-items:center;gap:.35rem;justify-content:space-between;max-width:46rem}
+.calendar-controls button{margin:0;color:var(--blue)}
+.calendar-controls button:disabled{color:var(--muted);opacity:.55}
+.calendar-board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(.1rem,.8vw,.45rem);max-width:46rem;margin:1rem 0}
+.calendar-weekday{text-align:center;color:var(--muted);font-size:.8rem}
+.calendar-day{display:grid;place-content:center;text-align:center;min-height:47px;min-width:0;padding:.12rem;border:1px solid var(--rule);border-radius:.4rem;background:white;color:var(--ink);cursor:pointer}
+.calendar-day small{font-size:.67rem}.calendar-day[aria-current=date]{border-color:var(--blue)}
+.calendar-day[aria-pressed=true]{background:#dbeafe;color:#1e3a8a;border:2px solid var(--blue)}
+.calendar-race{border-top:1px solid var(--rule)}
+.calendar-race summary strong{display:inline-block;min-width:2.4rem;margin-left:.25rem}
+.calendar-race summary .badge{margin-left:.5rem}
+.calendar-card{padding:.5rem .2rem .8rem}
+.calendar-card a,.calendar-notes a{display:inline-flex;align-items:center;min-height:44px}
+.filter-policy{flex:1 0 100%;font-size:.85rem;border-left:3px solid #bbd0fa;padding-left:.55rem}
+
+/* Keep currency and rates intact; small screens get one card per row. */
+.mobile-metric-table td:not(:first-child){white-space:nowrap;overflow-wrap:normal}
+.mobile-metric-table th{word-break:keep-all}
+@media(max-width:620px){
+ .mobile-metric-table table,.mobile-metric-table tbody{display:block;width:100%}
+ .mobile-metric-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .mobile-metric-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .6rem;
+    background:#f8fafc;border:1px solid var(--rule);border-radius:.65rem;margin:.35rem 0 .65rem;padding:.7rem}
+ .mobile-metric-table td{display:block;border:0;padding:0;font-size:.94rem;line-height:1.35}
+ .mobile-metric-table td:not(.metric-key)::before{content:attr(data-label);display:block;color:var(--muted);font-size:.72rem;margin-bottom:.15rem}
+ .mobile-metric-table .metric-key{grid-column:1/-1;font-weight:750;color:var(--ink);padding-bottom:.28rem;border-bottom:1px solid var(--rule)}
+ .mobile-metric-table .metric-major{font-weight:750}
+}
+
+/* Technical tables remain horizontally scrollable at mobile widths. */
+.scroll [data-numeric]{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:620px){
+ .scroll:not(.mobile-metric-table) table:has(thead th:nth-child(5)){min-width:36rem}
+ .scroll:not(.mobile-metric-table) th{white-space:nowrap}
+ .calendar-board + .hint{margin-bottom:1rem}
+}
+#panel-ops .kpi strong{font-size:clamp(1rem,4vw,1.3rem)}
+.ops-detail>summary{font-weight:700}

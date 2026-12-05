@@ -156,7 +156,7 @@ def publish_paper(root,plan,state,*,write_summary=True):
             display.append((when,label,status,ticket["model_id"]+" / "+ticket.get("strategy_id","固定100円"),marks(ticket),detail))
     title="# 仮想売買・予想カード"
     src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。",
-         "[公開5タブモニター](https://ryokeiba.github.io/keiba-organism/unified_tips_roi.html) ｜ [表示用JSON](docs/dashboard_data.json)","",
+         "[公開モニター](https://ryokeiba.github.io/keiba-organism/unified_tips_roi.html) ｜ [開催カレンダー](https://ryokeiba.github.io/keiba-organism/unified_tips_roi.html#calendar) ｜ [表示用JSON](docs/dashboard_data.json)","",
          "予想と収支は、発走前に差が出たモデルの仮想記録だけを表示します。","",
          "公開モニターでは「これから／結果」と収支の開催日を切り替えられます。この文書の収支表は累計です。","",
          *[line.replace("uniform_no_training_v1","非公開の研究対照") for line in autonomous.monitor_lines(root)],

@@ -123,3 +123,20 @@ class DashboardDataTests(unittest.TestCase):
         self.state["paper_tickets"][0]["probabilities"]={"1":0.5,"2":0.5}
         self.assertEqual(self.project()["races"][0]["portfolios"],[])
         self.assertEqual(self.project()["operations"]["captured_races"],1)
+
+    def test_calendar_card_projects_only_verified_race_links_and_roster_fields(self):
+        url = "https://www.jra.go.jp/JRADB/accessD.html?CNAME=pw01dde0107202604010120261206/47"
+        self.race.update(race_id="202607040101", scheduled_start_jst="2026-12-06T09:30:00+09:00",
+                         card_url=url, result_url="https://not-jra.example/secret")
+        view = self.project()["races"][0]
+        self.assertEqual(view["card_url"], url)
+        self.assertNotIn("result_url", view)
+        self.race["card_url"] = url.replace("20261206", "20261205")
+        self.assertNotIn("card_url", self.project()["races"][0])
+        self.version["race_id"] = self.race["race_id"]
+        self.set_snapshot(True)
+        self.state["snapshots"][0]["runners"][0].update(
+            horse_name="テスト馬", horse_weight=484, weight_carried=56, horse_id="not-shown")
+        shown = self.project()["races"][0]["runners"][0]
+        self.assertEqual(shown, {"number": 1, "frame": 2, "horse_name": "テスト馬",
+                                 "horse_weight": 484, "weight_carried": 56})

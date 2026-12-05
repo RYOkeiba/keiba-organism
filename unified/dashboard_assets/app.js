@@ -40,12 +40,26 @@ function node(tag, text, cls) {
 function div(parent, cls, text) { const n=node("div",text,cls); parent.append(n); return n; }
 function desc(parent, text) { parent.append(node("p",text,"hint")); }
 function group(parent,title) { const n=node("section",null,"section"); n.append(node("h3",title)); parent.append(n); return n; }
-function table(parent, cols, rows) {
+function table(parent, cols, rows, mobileCards=false) {
   if (!rows.length) return desc(parent,"該当データなし");
-  const wrap=div(parent,"scroll"), t=node("table"), head=node("thead"), body=node("tbody");
-  const tr=node("tr"); cols.forEach(x=>{const th=node("th",x);th.scope="col";tr.append(th);});head.append(tr);t.append(head,body);wrap.append(t);
+  const wrap=div(parent,mobileCards?"scroll mobile-metric-table":"scroll"), t=node("table"), head=node("thead"), body=node("tbody");
+  if(mobileCards){t.setAttribute("role","table");head.setAttribute("role","rowgroup");body.setAttribute("role","rowgroup");}
+  const tr=node("tr");if(mobileCards)tr.setAttribute("role","row"); cols.forEach(x=>{const th=node("th",x);th.scope="col";if(mobileCards)th.setAttribute("role","columnheader");tr.append(th);});head.append(tr);t.append(head,body);wrap.append(t);
   for (const row of rows) {
-    const line=node("tr"); row.forEach(x=> line.append(x instanceof HTMLElement ? x : node("td",clean(x)))); body.append(line);
+    const line=node("tr");
+    if(mobileCards)line.setAttribute("role","row");
+    row.forEach((x,i)=>{
+      const td=x instanceof HTMLElement?x:node("td",clean(x));
+      if (/^[+−-]?(?:¥\s*)?\d[\d,]*(?:\.\d+)?(?:%|円|R|m)?$/.test(td.textContent.trim())) {
+        td.setAttribute("data-numeric","");
+      }
+      if(mobileCards){
+        td.dataset.label=cols[i];td.setAttribute("role","cell");td.classList.toggle("metric-key",i===0);
+        td.classList.toggle("metric-major",["純損益","ROI"].includes(cols[i]));
+      }
+      line.append(td);
+    });
+    body.append(line);
   }
 }
 function signed(x) { return node("td",yen(x),!num(x)?"missing":x<0?"neg":x>0?"pos":""); }
@@ -59,7 +73,8 @@ const read = id => $("panel-"+id).querySelector(".body");
 const races = data.races.slice().sort(ordered);
 const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
   "S4_trio_leverage","S5_adaptive_allocator"];
-const mainChoices = mainStrategies.map(x=>[x,short(x)]);
+const strategyNames=["5券種に均等配分","本命の複勝を厚く","馬連・ワイド重視","三連複重視","確信度で配分を調整"];
+const mainChoices = mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
 const comparisonChoices = [...mainChoices,["fixed100","固定100円（比較用）"]];
 const defaultStrategy = "S5_adaptive_allocator";
 const policy = {
@@ -213,6 +228,9 @@ function live() {
   const sites=[...new Map(races.map(r=>[r.domain+":"+r.venue_code,r])).values()];
   const venue=choices(f,"競馬場",[["","すべて"],...sites.map(r=>[r.domain+":"+r.venue_code,r.venue||r.venue_code])],()=>{activeVenue=venue.value;reset();});
   const strategy=choices(f,"表示戦略",mainChoices,draw,defaultStrategy);
+  const policyHint=div(f,"filter-policy hint");
+  policyHint.id="live-strategy-policy";policyHint.setAttribute("aria-live","polite");
+  strategy.setAttribute("aria-describedby",policyHint.id);
   function reset(){limit=12;draw();}
   function glance(r,label,modeToShow){
     const box=div(quick,"kpi");
@@ -235,6 +253,7 @@ function live() {
   function draw() {
     const at=now();
     quick.replaceChildren();out.replaceChildren();
+    policyHint.textContent=policy[strategy.value]||"";
     const publicResults=races.filter(hasOfficialResult);
     glance(races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"),"次の発走","upcoming");
     glance(publicResults.at(-1),"直近の確定結果","results");
@@ -326,7 +345,7 @@ function breakdown(parent, label, rows, by) {
   for(const row of rows){const key=by(row.r);if(!grouped.has(key)) grouped.set(key,[]);grouped.get(key).push(row);}
   table(group(parent,label),["分類","精算","実質投資","払戻","純損益","ROI"],[...grouped.entries()].map(([key, rs])=>{
     const t=sum(rs);return [key,rs.length,yen(t.stake-t.refund),yen(t.payout),signed(t.net),pct(roi(t))];
-  }));
+  }),true);
 }
 const returnsPeriods = [["1","今日"],["7","直近7日"],["30","直近30日"],["90","直近90日"],["all","全期間"]];
 function returnsRange(period,today,availableDays) {
@@ -369,6 +388,9 @@ function returns() {
  const versions=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.allocation_version||"legacy")))];
  const version=choices(f,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
  const strategy=choices(f,"戦略",comparisonChoices,draw,defaultStrategy);
+ const policyHint=div(f,"filter-policy hint");
+ policyHint.id="returns-strategy-policy";policyHint.setAttribute("aria-live","polite");
+ strategy.setAttribute("aria-describedby",policyHint.id);
  function draw() {
    out.replaceChildren();
    const today=day(new Date(now()));
@@ -381,7 +403,7 @@ function returns() {
    range.setAttribute("role","status");out.append(range);
    const selectPeriod=id=>returnsSelection(races,from,through,domain.value,role.value,model.value,version.value,id);
    const {rows,pending,ambiguous}=selectPeriod(strategy.value);
-   strategyLine(out,strategy.value);
+   policyHint.textContent=policy[strategy.value]||(strategy.value==="fixed100"?"同じ予想で配分の効果を比べる研究用": "");
    desc(out,"未精算 "+pending+"R（ロック済み・損益集計外）"+(ambiguous?" ／ 重複比較を除外 "+ambiguous+"R":""));
    const gs=div(out,"kpis");
    if(rows.length) {
@@ -392,7 +414,7 @@ function returns() {
      chart(plots,"ドローダウン",p.dd,yen,{zero:"¥0",drawdown:true,last:span,xTitle:"発走順 →"});
      chart(plots,"直近20投資レースのROI",p.rolling,pct,{zero:"0%",last:"見送り・全額返還を除外",xTitle:"発走順 →"});
      breakdown(out,"開催場別",rows,r=>market(r)+" "+clean(r.venue||r.venue_code));
-     breakdown(out,"馬場別",rows,r=>clean(r.surface));
+     breakdown(out,"馬場別",rows,r=>({turf:"芝",dirt:"ダート"}[r.surface]||clean(r.surface)));
      chart(plots,"直近20投資レースの的中率",p.rollingHit,pct,{zero:"0%",last:"見送り・全額返還を除外",xTitle:"発走順 →"});
      breakdown(out,"距離別",rows,r=>num(r.distance)?r.distance+"m":"未記録");
      breakdown(out,"JRA / NAR別",rows,market);
@@ -405,7 +427,7 @@ function returns() {
        const t=sum(result.rows),measured=result.rows.length>0;
        return [label,result.rows.length,result.pending,yen(measured?t.stake-t.refund:null),yen(measured?t.payout:null),
                signed(measured?t.net:null),pct(measured?roi(t):null)];
-     }));
+     }),true);
    const archive=node("details");archive.append(node("summary","全期間の台帳資料（期間選択の対象外）"));out.append(archive);
    const moves=data.strategies.filter(m=>clean(m.scope||m.domain).toLowerCase()===(domain.value||"total")&&
       (!m.regime||m.regime==="all")&&(!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&
@@ -585,7 +607,26 @@ function study(){
  }
 }
 function ops(){
- const panel=read("ops"), o=data.operations||{}, sec=group(panel,"配信証跡");
+ const panel=read("ops"), o=data.operations||{};
+ const at=now(), dayJst=day(new Date(at)), shown=races.filter(r=>day(getStart(r))===dayJst);
+ const past=shown.filter(r=>r.status!=="unconfirmed"&&r.status!=="cancelled"&&!isUpcoming(r,at));
+ const incidents=array(o.incidents);
+ const todaysIncidents=incidents.filter(r=>day(r.captured_utc||r.at)===dayJst);
+ const intro=group(panel,"いまの状況");
+ desc(intro,"画面のデータがいつ更新されたか、出馬表や結果がどこまでそろったかを確認できます。");
+ const counters=div(intro,"kpis");
+ kpi(counters,"データ最終更新",when(data.generated_at||data.generated_utc));
+ kpi(counters,"きょうの掲載番組",shown.length?shown.length+"レース":"掲載なし");
+ kpi(counters,"発走前の出馬表を取得",past.length?past.filter(r=>r.pre_race_valid===true).length+" / "+past.length+"レース":"対象なし");
+ kpi(counters,"公式結果が届いた",past.length?past.filter(hasOfficialResult).length+" / "+past.length+"レース":"対象なし");
+ desc(intro,"取得・結果の割合は、発走予定時刻を過ぎたレースが対象。取消と時刻未確定は除外しています。");
+ const checks=group(panel,"気をつけること");
+ if(todaysIncidents.length)desc(checks,"公開記録に、きょうの処理上の注意が "+todaysIncidents.length+"件あります。過去に発生した記録で、今も止まっているとは限りません。");
+ else desc(checks,num(o.incident_count)?"公開されている直近の記録には、きょうの障害はありません。":"障害記録の有無は未確認です。");
+ desc(checks,"この画面は最後に配信された記録です。現在の稼働をリアルタイムで確認する画面ではありません。");
+ const detail=node("details",null,"section ops-detail");
+ detail.append(node("summary","詳しく見る：取得・配信・障害の記録"));panel.append(detail);
+ const sec=group(detail,"配信証跡");
  desc(sec,"元コミット "+clean(data.source_commit));desc(sec,"生成 "+when(data.generated_at||data.generated_utc));
  function link(out,label,value) {
    if(typeof value!=="string" || !/^https:\/\/github\.com\/RYOkeiba\/keiba-organism\/actions(?:\/workflows\/[a-z0-9_.-]+|\/runs\/[1-9][0-9]*)?$/i.test(value)) return;
@@ -606,7 +647,7 @@ function ops(){
       else if(typeof value!=="object"||value===null) desc(out,key+"："+clean(value));
    }
  }
- const coverage=group(panel,"取得・公開のカバレッジ");
+ const coverage=group(detail,"全期間の取得・公開範囲");
  const r=div(coverage,"kpis");
  kpi(r,"取得済み",num(o.captured_races)?o.captured_races+"R":"未計測");
  kpi(r,"精算済み",num(o.settled_races)?o.settled_races+"R":"未計測");
@@ -617,15 +658,121 @@ function ops(){
  }
  info(coverage,c);
  const capture=array(o.capture_statuses).slice().sort((a,b)=>Date.parse(b.captured_utc)-Date.parse(a.captured_utc));
- table(group(panel,"最新のキャプチャ記録（20件）"),["時刻","区分","対象","状態","実行ID"],capture.slice(0,20).map(i=>[when(i.captured_utc),market(i),i.race_id,status[i.status]||i.status,i.run_id]));
+ table(group(detail,"出馬表の取得記録（新しい20件）"),["時刻","区分","対象","状態","実行ID"],capture.slice(0,20).map(i=>[when(i.captured_utc),market(i),i.race_id,status[i.status]||i.status,i.run_id]));
  const health = o.scheduler_health || o.health || o.cron_health;
- if (vals(health).length) info(group(panel,"スケジューラ"),health);
- else desc(panel,"スケジューラの状態：未計測");
- const errs=group(panel,"最新の障害記録");
+ if (vals(health).length) info(group(detail,"定期起動の詳細"),health);
+ else desc(detail,"定期起動のリアルタイム状態：未計測");
+ const errs=group(detail,"最新の障害記録");
  if(!array(o.incidents).length) desc(errs,num(o.incident_count)&&o.incident_count===0?"記録なし":"未計測");
  else table(errs,["時刻","段階","内容","対象","実行ID"],array(o.incidents).slice(0,20).map(i=>[when(i.captured_utc||i.at),i.stage,i.code||i.type||i.reason||i.message,i.race_id,i.run_id]));
 }
-live();returns();brain();study();ops();
+function calendar() {
+  const panel=read("calendar"), controls=div(panel,"calendar-controls"), board=div(panel,"calendar-board"), out=div(panel,"");
+  const coverage=data.operations?.coverage||{};
+  const dates=[...new Set([...races.map(r=>day(getStart(r))),...Object.keys(coverage.jra||{}),...Object.keys(coverage.nar||{})])].filter(Boolean).sort();
+  const today=day(new Date(now()));
+  const months=[...new Set(dates.map(d=>d.slice(0,7)).concat(today.slice(0,7)))].sort();
+  let selected=today, monthAt=months.indexOf(today.slice(0,7));
+  const prev=node("button","‹ 前の月","more"), next=node("button","次の月 ›","more"), title=node("strong");
+  prev.type=next.type="button";
+  controls.append(prev,title,next);
+  const instruction=node("p","カレンダーの日付を押して、下のレース一覧から出馬表を開けます。","hint");
+  board.after(instruction);
+  const filters=div(panel,"filters calendar-domain");
+  controls.after(filters);
+  const domain=choices(filters,"主催",[["","JRA＋NAR"],["jra","JRA（中央）"],["nar","NAR（地方）"]],()=>paint());
+  const scope=div(panel,"calendar-notes");filters.after(scope);
+  desc(scope,"日本時間。モニターが取得した公式番組の全レースを掲載（中央・地方の平地）。未公表・未取得は、開催なしとは別です。");
+  const from=data.operations?.horizon_start_jst, through=data.operations?.horizon_end_jst;
+  if(from&&through) desc(scope,"直近の番組収集範囲： "+from+" ～ "+through+"（過去の記録も閲覧可）");
+  const officialSchedule=div(scope,"row");
+  addLink(officialSchedule,"JRA 公式開催日程","https://www.jra.go.jp/keiba/calendar/");
+  addLink(officialSchedule,"NAR 公式開催日程","https://www.keiba.go.jp/KeibaWeb/MonthlyConveneInfo/MonthlyConveneInfoTop");
+  const domains=()=>domain.value?[domain.value]:["jra","nar"];
+  const selectedRaces=d=>races.filter(r=>day(getStart(r))===d&&domains().includes(r.domain));
+  function addLink(parent,text,url){
+    if(!url) return;
+    const a=node("a",text);a.href=url;a.target="_blank";a.rel="noopener";parent.append(a);
+  }
+  function move(by){
+    const n=monthAt+by;if(n<0||n>=months.length)return;
+    monthAt=n;const m=months[n];selected=dates.find(d=>d.startsWith(m))||m+"-01";paint();
+  }
+  prev.addEventListener("click",()=>move(-1)); next.addEventListener("click",()=>move(1));
+  function stateText(d,v,count){
+    const raw=coverage[v]?.[d];
+    if(raw==="no_meeting"&&!count) return "開催なし";
+    if(raw==="unpublished") return count?"一部掲載・未公表あり":"番組未公表";
+    if(raw==="published") return count?count+"レース掲載":"取得記録なし";
+    return count?count+"レース掲載":"番組未確認";
+  }
+  function runnerCard(parent,r){
+    const d=node("details",null,"calendar-race");
+    const head=node("summary");
+    const start=Date.parse(getStart(r)), surface={turf:"芝",dirt:"ダート"}[r.surface]||"";
+    head.append(node("strong",(r.race_no??r.race_number)+"R"),
+      node("span",(Number.isFinite(start)?hhmm(start)+"発走":"発走時刻未定")+
+      (surface?" · "+surface:"")+(num(r.distance)?" "+r.distance+"m":"")),
+      node("span",r.status==="cancelled"?"取消":r.status==="unconfirmed"?"時刻未確定":"出馬表","badge"));
+    d.append(head);parent.append(d);
+    // Build only the race card opened on screen; retain native details keyboard support.
+    d.addEventListener("toggle",()=>{
+      if(!d.open||d.dataset.drawn)return;
+      d.dataset.drawn="1";
+      const body=div(d,"calendar-card");
+      const links=div(body,"row");
+      addLink(links,r.card_url?"公式出馬表を開く":market(r)+"公式で出馬表を探す",
+        r.card_url||(r.domain==="jra"?"https://www.jra.go.jp/keiba/":"https://www.keiba.go.jp/KeibaWeb/MonthlyConveneInfo/MonthlyConveneInfoTop"));
+      if(r.result_url&&hasOfficialResult(r))addLink(links,"公式結果を開く",r.result_url);
+      if(r.status==="cancelled"){desc(body,"このレースは取り消されました。");return;}
+      const rows=array(r.runners).slice().sort((a,b)=>a.number-b.number);
+      if(!rows.length){desc(body,"モニターには出馬表がまだありません。発表・変更は公式出馬表でご確認ください。");return;}
+      desc(body,"取得時点の出馬表："+when(r.captured_utc)+"。取消・変更は公式出馬表でご確認ください。");
+      table(body,["枠","馬番","馬名","斤量","馬体重"],rows.map(row=>{
+        const frame=node("td"),weight=num(row.horse_weight)?row.horse_weight+" kg":"—";
+        if(Number.isInteger(row.frame)&&row.frame>=1&&row.frame<=8) frame.append(node("span",row.frame,"gate g"+row.frame));
+        else frame.textContent="—";
+        return [frame,row.number,row.horse_name||"未記録",num(row.weight_carried)?row.weight_carried+" kg":"—",weight];
+      }));
+    });
+  }
+  function paint(focus=false) {
+    const m=months[monthAt], [y,mo]=m.split("-").map(Number);
+    prev.disabled=monthAt===0;next.disabled=monthAt===months.length-1;
+    title.textContent=y+"年"+mo+"月";
+    board.replaceChildren();out.replaceChildren();
+    for(const v of ["月","火","水","木","金","土","日"])board.append(node("span",v,"calendar-weekday"));
+    const offset=(new Date(Date.UTC(y,mo-1,1)).getUTCDay()+6)%7;
+    for(let i=0;i<offset;i++)board.append(node("span",null));
+    let active;
+    for(let d=1;d<=new Date(Date.UTC(y,mo,0)).getUTCDate();d++){
+      const id=m+"-"+String(d).padStart(2,"0"), n=selectedRaces(id).length;
+      const b=node("button",null,"calendar-day");b.type="button";
+      const brief=domains().map(v=>v.toUpperCase()+"："+stateText(id,v,selectedRaces(id).filter(r=>r.domain===v).length)).join("、");
+      b.setAttribute("aria-label",id+" "+brief);b.setAttribute("aria-pressed",String(id===selected));
+      if(id===today)b.setAttribute("aria-current","date");
+      b.append(node("strong",d),node("small",n?n+"R":domains().some(v=>coverage[v]?.[id]==="unpublished")?"未公表":"—"));
+      if(id===selected)active=b;
+      b.addEventListener("click",()=>{selected=id;paint(true);});
+      board.append(b);
+    }
+    const current=selectedRaces(selected), summary=group(out,selected+"（JST） · "+current.length+"レース");
+    for(const v of domains())desc(summary,v.toUpperCase()+"： "+stateText(selected,v,current.filter(r=>r.domain===v).length));
+    const byVenue=new Map();
+    for(const r of current){
+      const id=r.domain+":"+r.venue_code;if(!byVenue.has(id))byVenue.set(id,[]);byVenue.get(id).push(r);
+    }
+    for(const rows of byVenue.values()){
+      const title=market(rows[0])+" "+(rows[0].venue||rows[0].venue_code)+" · "+rows.length+"レース";
+      const g=group(out,title);
+      for(const r of rows)runnerCard(g,r);
+    }
+    if(focus)active?.focus({preventScroll:true});
+  }
+  paint();
+}
+
+live();calendar();returns();brain();study();ops();
 const aliases={predictions:"live",performance:"returns",analysis:"returns",settlements:"returns"};
 const buttons=Array.from($("navigation").querySelectorAll("button"));
 function activate(focus=false) {

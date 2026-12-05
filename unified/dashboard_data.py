@@ -3,7 +3,8 @@ import math
 import re
 from collections import defaultdict, deque
 
-from . import core as c
+from . import core as c, jra, nar
+from .source import SourceError
 
 VENUES = {
     "jra": dict(zip((f"{n:02d}" for n in range(1, 11)),
@@ -69,10 +70,30 @@ def _ticket(row, settlements, frames):
     }
 
 
+def _official_race_links(race):
+    """Expose verified official deep links, never arbitrary ledger URLs."""
+    if not any(race.get(key) for key in ("card_url", "result_url")):
+        return {}
+    try:
+        if race["domain"] == "jra":
+            day, venue, meeting, meeting_day, n, _ = jra.race_context(race)
+            identity = jra.row_identity(day, venue, meeting, meeting_day, n)
+            links = ((key, jra.locator(race.get(key), path, identity))
+                     for key, path in (("card_url", jra.D), ("result_url", jra.S)))
+            return {key: value for key, value in links if value}
+        if race["domain"] == "nar":
+            day, venue, n, _ = nar._identity(race)
+            return {key: race[key] for key, path in (("card_url", "DebaTable"), ("result_url", "RaceMarkTable"))
+                    if race.get(key) == nar._url(path, day, venue, n)}
+    except (SourceError, ValueError, TypeError, KeyError):
+        pass
+    return {}
+
+
 def _race(race, snapshots, results, by_version, settlements, capture):
     version = c.race_version(race)
     snapshot, result = snapshots.get(version, {}), results.get(version, {})
-    runners = [_project(row, ("number", "frame", "horse_name")) for row in snapshot.get("runners", ())]
+    runners = [_project(row, ("number", "frame", "horse_name", "weight_carried", "horse_weight")) for row in snapshot.get("runners", ())]
     roster = {row["number"]: row for row in runners}
     frames = {num: row.get("frame") for num, row in roster.items()}
     portfolios = sorted(
@@ -98,12 +119,13 @@ def _race(race, snapshots, results, by_version, settlements, capture):
     top_finish = sorted((_project(r, ("number", "place")) for r in result.get("finish", ())
                          if r["place"] <= 3), key=lambda r: (r["place"], r["number"]))
     for entry in top_finish:
-        entry.update({key: val for key, val in roster.get(entry["number"], {}).items() if key != "number"})
+        entry.update(_project(roster.get(entry["number"], {}), ("frame", "horse_name")))
     settled = primary.get("settlement") or {}
     diag = next((row for row in portfolios if row["model_role"] == "baseline" and row["entropy"] is not None), {})
     return {
         **_project(race, ("domain", "race_id", "race_number", "venue_code", "grade", "surface",
                           "distance", "scheduled_start_utc", "pre_race_snapshot_window")),
+        **_official_race_links(race),
         "venue": VENUES[race["domain"]].get(race["venue_code"], race["venue_code"]),
         "race_no": race["race_number"],
         "scheduled_start_jst": c.stamp(race["scheduled_start_utc"]).astimezone(c.JST).isoformat(),

@@ -29,8 +29,8 @@ page["dashboard-data"]={textContent:JSON.stringify({
 })};
 const document={getElementById:id=>page[id],createElement:tag=>new Element(tag)};
 const input=fs.readFileSync(process.argv[1],"utf8");
-assert.match(input,/live\(\);returns\(\);brain\(\);study\(\);ops\(\);/);
-const app=input.split("live();returns();brain();study();ops();")[0] + "\nbrain();study();\n};tryLoad();})();";
+assert.match(input,/live\(\);calendar\(\);returns\(\);brain\(\);study\(\);ops\(\);/);
+const app=input.split("live();calendar();returns();brain();study();ops();")[0] + "\nbrain();study();\n};tryLoad();})();";
 vm.runInNewContext(app,{document,HTMLElement:Element,console});
 const txt=(x,skip=false)=>x instanceof Element ? (skip&&x.tag==="details" ? "" : x.textContent+x.children.map(k=>txt(k,skip)).join(" ")) : String(x);
 const brain=page["panel-brain"], study=page["panel-study"];
