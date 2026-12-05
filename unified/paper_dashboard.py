@@ -71,7 +71,7 @@ def _budget_metric_table(src,metrics,*,cohort=False):
                      f"{roi}（{interval}）",m["max_drawdown_jpy"],"未計測" if volatility is None else f"{volatility:.2f}","未計測" if sr is None else f"{sr:.3f}"))
     identifiers=("モデルID","配分版") if cohort else ()
     table(src,("区分","モデル",*identifiers,"戦略","投資レース","見送り","的中","トリガミ","投資","返還","払戻",
-               "損益","ROI・95%区間","最大DD","変動(pp)","Sharpe相当"),rows)
+               "損益","純損益率・推定範囲（95%）","最大の落ち込み","変動幅（ポイント）","値動きに対する成績"),rows)
 
 
 def _budget_recommendation_table(src,recommendations,*,cohort=False):
@@ -92,7 +92,7 @@ def _budget_recommendation_table(src,recommendations,*,cohort=False):
 def budget_tables(src,budget):
     src.extend(["## 1万円枠・戦略別効率","累計は公開対象の仮想精算だけを集計します。"
                 "新規ロックは全戦略で1万円を配分し、旧版の見送りは変更しません。"
-                "ROIは純損益÷実質投資。見送りは損失に含めません。単一のモデル・配分版の95%区間はJST開催日単位の再標本化。",""])
+                "純損益率は純損益÷実質投資。見送りは損失に含めません。単一のモデル・配分版の95%区間はJST開催日単位の再標本化。",""])
     _budget_metric_table(src,budget["metrics"])
     if budget.get("cohort_metrics"):
         src.extend(["モデルID・配分版別の精算。legacyは配分版の記載がない旧記録です。",""])
@@ -155,7 +155,7 @@ def publish_paper(root,plan,state,*,write_summary=True):
             detail="—" if is_uniform(ticket) else amounts(ticket) if "strategy_id" in ticket else "固定100円版（別集計）"
             display.append((when,label,status,ticket["model_id"]+" / "+ticket.get("strategy_id","固定100円"),marks(ticket),detail))
     title="# 仮想売買・予想カード"
-    src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。",
+    src=[title,"","研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・確率の二乗誤差のみ。",
          "[公開モニター](https://ryokeiba.github.io/keiba-organism/unified_tips_roi.html) ｜ [開催カレンダー](https://ryokeiba.github.io/keiba-organism/unified_tips_roi.html#calendar) ｜ [表示用JSON](docs/dashboard_data.json)","",
          "予想と収支は、発走前に差が出たモデルの仮想記録だけを表示します。","",
          "公開モニターでは「これから／結果」と収支の開催日を切り替えられます。この文書の収支表は累計です。","",
@@ -165,14 +165,14 @@ def publish_paper(root,plan,state,*,write_summary=True):
     budget_tables(src,strategy)
     src.extend(["## 固定100円の比較用集計（1万円戦略とは別）",
                 "公開対象に残ったモデル別の仮想成績。モデルごとに対象レース数が異なります。",
-                "ROI＝純損益÷（投資−返還）。的中率は全額返還レースを除く。払戻と返還は別表示。",""])
+                "純損益率＝純損益÷（投資−返還）。的中率は全額返還レースを除く。払戻と返還は別表示。",""])
     rows=[]
     for r in summary:
         rows.append((r["scope"].upper(),r["model_role"],
                      r["model_id"],paper.LABELS[r["kind"]],r["eligible_races"],r["hit_count"],pct(r["hit_rate_pct"]),
                      r["total_stake_jpy"],r["total_refund_jpy"],r["total_payout_jpy"],r["net_profit_jpy"],pct(r["roi_pct"]),
                      r["max_drawdown_jpy"]))
-    table(src,("区分","役割","モデル","券種","件数","的中","的中率","投資","返還","払戻","純損益","ROI","最大DD"),rows)
+    table(src,("区分","役割","モデル","券種","件数","的中","的中率","投資","返還","払戻","純損益","純損益率","最大の落ち込み"),rows)
     src.extend(["## 直近の精算（20レースまで）",""])
     by_sha={t["sha256"]:t for t in tickets}
     result_for={r["sha256"]:r for r in state["results"]}

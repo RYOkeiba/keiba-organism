@@ -24,7 +24,12 @@ const day = x => {
 const getStart = r => r.scheduled_start_utc || r.scheduled_start_jst;
 const key = r => r.race_id + " " + getStart(r);
 const ordered = (a,b) => Date.parse(getStart(a)) - Date.parse(getStart(b)) || key(a).localeCompare(key(b));
-const roles = {baseline:"本番",shadow:"シャドー"};
+const roles = {baseline:"本番",shadow:"検証中の候補"};
+const modelNames={race_relative_calibrated_v4:"レース内比較モデル v4",regularized_blend_challenger_v3:"統合モデル v3",
+ uniform_no_training_v1:"学習前の比較基準",regularized_logistic_v1:"統計モデル"};
+const modelText=id=>modelNames[id]||clean(id);
+const scopeText=id=>({jra:"中央（JRA）",nar:"地方（NAR）",total:"中央＋地方"}[String(id).toLowerCase()]||clean(id));
+const metricText=id=>({log_loss:"対数損失",brier:"確率の二乗誤差"}[id]||clean(id));
 const status = {result_only:"公式結果のみ",cancelled:"取消",settled:"精算済",locked:"発走前ロック",captured_with_tickets:"発走前ロック",captured_incomplete:"出馬表のみ",missed_window:"取得窓を逃した",unconfirmed:"未確定",pending:"未ロック"};
 const names = {win:"単勝",place:"複勝",quinella:"馬連",wide:"ワイド",trio:"三連複",fixed100:"固定100円"};
 const market = r => r.domain?.toUpperCase() || "不明";
@@ -55,7 +60,7 @@ function table(parent, cols, rows, mobileCards=false) {
       }
       if(mobileCards){
         td.dataset.label=cols[i];td.setAttribute("role","cell");td.classList.toggle("metric-key",i===0);
-        td.classList.toggle("metric-major",["純損益","ROI"].includes(cols[i]));
+        td.classList.toggle("metric-major",["純損益","純損益率"].includes(cols[i]));
       }
       line.append(td);
     });
@@ -183,7 +188,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     const chosen=portfolios.filter(p=>sid(p)===pick);
     for(const p of chosen){
       const z=settlement(p), line=div(article,"race-result-line");
-      const label=(roles[p.model_role]||clean(p.model_role))+" · "+clean(p.model_id);
+      const label=(roles[p.model_role]||clean(p.model_role))+" · "+modelText(p.model_id);
       if(!z){line.append(node("span",label+"：未精算"));continue;}
       const detail=z.hits?"的中":z.stake===z.refund?"返還・投資なし":"不的中";
       line.append(node("span",label+"： "+detail+" · "),node("strong",(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
@@ -202,7 +207,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     const shown=ps.filter(x=>sid(x)!=="fixed100");
     const primary=shown.find(x=>sid(x)===pick);
     const base=primary || ps.find(x=>sid(x)==="fixed100") || ps[0], col=div(byRole,"");
-    col.append(node("h4",(roles[role]||clean(role))+" · "+clean(base.model_id)));
+    col.append(node("h4",(roles[role]||clean(role))+" · "+modelText(base.model_id)));
     strategyLine(col,pick);
     if(base.forecast_status==="withheld_uniform") col.append(node("p","予想保留：全頭同率","badge"));
     else marks(col,base.marks);
@@ -347,7 +352,7 @@ function studyMetric(t, n) {
 function breakdown(parent, label, rows, by) {
   const grouped = new Map();
   for(const row of rows){const key=by(row.r);if(!grouped.has(key)) grouped.set(key,[]);grouped.get(key).push(row);}
-  table(group(parent,label),["分類","精算","実質投資","払戻","純損益","ROI"],[...grouped.entries()].map(([key, rs])=>{
+  table(group(parent,label),["分類","精算","実質投資","払戻","純損益","純損益率"],[...grouped.entries()].map(([key, rs])=>{
     const t=sum(rs);return [key,rs.length,yen(t.stake-t.refund),yen(t.payout),signed(t.net),pct(roi(t))];
   }),true);
 }
@@ -385,10 +390,10 @@ function returns() {
  const dayLabel=node("label","指定する開催日（JST）"), selectedDay=node("input");
  selectedDay.type="date";selectedDay.value=day(new Date(now()));selectedDay.max=selectedDay.value;
  dayLabel.append(selectedDay);f.append(dayLabel);selectedDay.addEventListener("change",draw);
- const domain=choices(f,"区分",[["","TOTAL"],["jra","JRA"],["nar","NAR"]],draw);
- const role=choices(f,"モデル役割",[["shadow","シャドー"],["baseline","本番"]],draw);
+ const domain=choices(f,"区分",[["","中央＋地方"],["jra","中央（JRA）"],["nar","地方（NAR）"]],draw);
+ const role=choices(f,"モデルの種類",[["shadow","検証中の候補"],["baseline","本番"]],draw);
  const modelIDs=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.model_id)).filter(Boolean))];
- const model=choices(f,"モデルID",[["","全モデル（参考）"],...modelIDs.map(i=>[i,i])],draw,modelIDs.includes("race_relative_calibrated_v4")?"race_relative_calibrated_v4":"");
+ const model=choices(f,"予想モデル",[["","全モデル（参考）"],...modelIDs.map(i=>[i,modelText(i)])],draw,modelIDs.includes("race_relative_calibrated_v4")?"race_relative_calibrated_v4":"");
  const versions=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.allocation_version||"legacy")))];
  const version=choices(f,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
  const strategy=choices(f,"戦略",comparisonChoices,draw,defaultStrategy);
@@ -409,24 +414,25 @@ function returns() {
    const {rows,pending,ambiguous}=selectPeriod(strategy.value);
    policyHint.textContent=policy[strategy.value]||(strategy.value==="fixed100"?"同じ予想で配分の効果を比べる研究用": "");
    if(strategy.value==="S6_equalized_win"&&!rows.length) desc(out,"発走前オッズの記録があるレースだけを比較します。未取得は未計測で、損益0円にはしません。");
+   desc(out,"回収率は元の金額を100%とした割合。純損益率はそこからの増減で、100%回収なら0%です。");
    desc(out,"未精算 "+pending+"R（ロック済み・損益集計外）"+(ambiguous?" ／ 重複比較を除外 "+ambiguous+"R":""));
    const gs=div(out,"kpis");
    if(rows.length) {
      const t=sum(rows), p=series(rows), span="累積 "+rows.length+"R";
-     [["精算レース",rows.length+"R"],["投資額",yen(t.stake)],["払戻",yen(t.payout)],["返還",yen(t.refund)],["純損益",yen(t.net),t.net],["回収率",pct(num(roi(t))?100+roi(t):null),roi(t)],["純損益率（ROI）",pct(roi(t)),roi(t)],["最大DD",yen(Math.min(...p.dd))]].forEach(x=>kpi(gs,...x));
+     [["精算レース",rows.length+"R"],["投資額",yen(t.stake)],["払戻",yen(t.payout)],["返還",yen(t.refund)],["純損益",yen(t.net),t.net],["回収率",pct(num(roi(t))?100+roi(t):null),roi(t)],["純損益率",pct(roi(t)),roi(t)],["最大の落ち込み",yen(Math.min(...p.dd))]].forEach(x=>kpi(gs,...x));
      const plots=group(out,"レース順の損益推移");
      chart(plots,"累積損益",p.equity,yen,{zero:"¥0",last:span,xTitle:"発走順 →"});
      chart(plots,"ドローダウン",p.dd,yen,{zero:"¥0",drawdown:true,last:span,xTitle:"発走順 →"});
-     chart(plots,"直近20投資レースのROI",p.rolling,pct,{zero:"0%",last:"見送り・全額返還を除外",xTitle:"発走順 →"});
+     chart(plots,"直近20レースの純損益率",p.rolling,pct,{zero:"0%",last:"見送り・全額返還を除外",xTitle:"発走順 →"});
      breakdown(out,"開催場別",rows,r=>market(r)+" "+clean(r.venue||r.venue_code));
      breakdown(out,"馬場別",rows,r=>({turf:"芝",dirt:"ダート"}[r.surface]||clean(r.surface)));
      chart(plots,"直近20投資レースの的中率",p.rollingHit,pct,{zero:"0%",last:"見送り・全額返還を除外",xTitle:"発走順 →"});
      breakdown(out,"距離別",rows,r=>num(r.distance)?r.distance+"m":"未記録");
-     breakdown(out,"JRA / NAR別",rows,market);
+     breakdown(out,"中央・地方別",rows,r=>scopeText(r.domain));
      const coupons=rows.flatMap(row=>row.outcomes.map(o=>({r:{kind:o.kind},stake:o.stake_jpy,payout:o.payout_jpy,refund:o.refund_jpy,net:o.payout_jpy+o.refund_jpy-o.stake_jpy})));
      breakdown(out,"券種別",coupons,r=>names[r.kind]||clean(r.kind));
    } else desc(out,"選択条件に一致する精算済レースはありません。");
-   table(group(out,"選択期間の戦略別集計"),["戦略","精算R","未精算R","実質投資","払戻","純損益","ROI"],
+   table(group(out,"選択期間の戦略別集計"),["戦略","精算R","未精算R","実質投資","払戻","純損益","純損益率"],
      comparisonChoices.map(([id,label])=>{
        const result=selectPeriod(id);
        const t=sum(result.rows),measured=result.rows.length>0;
@@ -437,18 +443,18 @@ function returns() {
    const moves=data.strategies.filter(m=>clean(m.scope||m.domain).toLowerCase()===(domain.value||"total")&&
       (!m.regime||m.regime==="all")&&(!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&
       (!version.value||m.allocation_version===version.value));
-   table(group(archive,"戦略別の台帳集計"),["戦略","モデル","配分版","投資R","投資","払戻","純損益","ROI","95%区間"],moves.map(m=>{
+   table(group(archive,"戦略別の台帳集計"),["戦略","モデル","配分版","投資R","投資","払戻","純損益","純損益率","95%区間"],moves.map(m=>{
      const ci=m.roi_ci95_pct;
      return [short(sid(m)),m.model_id,m.allocation_version,m.bet_races,yen(money(m,"stake_jpy","total_stake_jpy")),yen(money(m,"payout_jpy","total_payout_jpy")),signed(m.net_profit_jpy),pct(m.roi_pct),
        ci ? pct(ci.lower)+" 〜 "+pct(ci.upper) : (m.mixed_cohorts ? "版混在" : "標本不足（保留）")];
    }));
    const recs=array(data.recommendations).filter(m=>clean(m.scope).toLowerCase()===(domain.value||"total")&&
       (!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&(!version.value||m.allocation_version===version.value));
-   table(group(archive,"配分分析（参考・自動変更なし）"),["確信度","モデル","配分版","状態","次の検証"],recs.map(m=>[m.regime,m.model_id,m.allocation_version,m.status,m.next_hypothesis||m.next_rule_hypothesis||m.suggestion]));
+   table(group(archive,"配分分析（参考・自動変更なし）"),["確信度","モデル","配分版","状態","次の検証"],recs.map(m=>[m.regime,m.model_id,m.allocation_version,researchStatus(m.status),m.next_hypothesis||m.next_rule_hypothesis||m.suggestion]));
    if(strategy.value==="fixed100") {
        desc(out,"同じ予想で配分の効果を比較する研究用の対照です。実購入ではありません。");
        const summary=array(data.fixed100).filter(m=>clean(m.scope).toLowerCase()===(domain.value||"total")&&m.model_role===role.value);
-       table(group(archive,"固定100円・券種別の台帳集計"),["分析対象","券種","件数","投資","返還","払戻","純損益","ROI"],summary.map(m=>[m.model_id,names[m.kind]||m.kind,m.eligible_races,yen(m.total_stake_jpy),yen(m.total_refund_jpy),yen(m.total_payout_jpy),signed(m.net_profit_jpy),pct(m.roi_pct)]));
+       table(group(archive,"固定100円・券種別の台帳集計"),["分析対象","券種","件数","投資","返還","払戻","純損益","純損益率"],summary.map(m=>[m.model_id,names[m.kind]||m.kind,m.eligible_races,yen(m.total_stake_jpy),yen(m.total_refund_jpy),yen(m.total_payout_jpy),signed(m.net_profit_jpy),pct(m.roi_pct)]));
    }
    if (data.race_history_complete===false || data.race_history_truncated===true) desc(out,"グラフ・カードは掲載範囲のレースのみ。累計は台帳集計を参照してください。");
  }
@@ -498,12 +504,12 @@ function brain() {
       }
    }
    desc(detail,"モデルID：本番 "+clean(m.active_model)+"／候補 "+clean(m.candidate_model));
-   desc(detail,"判定記録："+clean(e.decision)+" · "+clean(e.reason)+"。差と補正CI上限がどちらもマイナスなら、候補の誤差が小さいという根拠になります。");
+   desc(detail,"判定記録："+clean(e.decision)+" · "+clean(e.reason)+"。差と補正した推定範囲の上限がどちらもマイナスなら、候補の誤差が小さいという根拠になります。");
    const comps=[];
    for(const k of ["active","logistic"].filter(key=>e.comparisons?.[key])){
-    for(const met of ["log_loss","brier"]){const item=e.comparisons?.[k]?.[met]||{};comps.push([k==="active"?"本番モデル":"ロジスティック基準",met,dec(item.reference),dec(item.candidate),dec(item.delta),dec(item.upper)]);}
+    for(const met of ["log_loss","brier"]){const item=e.comparisons?.[k]?.[met]||{};comps.push([k==="active"?"本番モデル":"統計モデルの基準",metricText(met)+"（"+met+"）",dec(item.reference),dec(item.candidate),dec(item.delta),dec(item.upper)]);}
    }
-   table(detail,["基準","指標","基準値","候補値","差（候補−基準）","補正CI上限"],comps);
+   table(detail,["基準","指標","基準値","候補値","差（候補−基準）","補正した推定範囲の上限"],comps);
    const study=data.study?.domains?.[d]||data.study?.domains?.[d.toUpperCase()];
    const sealed=data.calibration_bins?.[d]||{};
    const sealedBins=array(sealed.bins);
@@ -526,7 +532,7 @@ function brain() {
    } else {
      desc(detail,num(sealed.races)&&sealed.races<30?"信頼度曲線：標本不足（"+sealed.races+" / 30R）":"信頼度曲線：未計測");
      const cb=study?.scored?.calibration;
-     if(cb) desc(detail,"独立研究 · ECE "+dec(cb.ece_top_label)+" · Brier信頼性 "+dec(cb.reliability)+" · 分解能 "+dec(cb.resolution)+" · 不確実性 "+dec(cb.uncertainty));
+     if(cb) desc(detail,"独立研究 · 予測確率と実績のずれ "+dec(cb.ece_top_label)+" · 確率のずれ "+dec(cb.reliability)+" · 予想の見分けやすさ "+dec(cb.resolution)+" · 不確実性 "+dec(cb.uncertainty));
    }
    if(vals(study?.ablation).length){
       const features=group(detail,"特徴群の除外実験");
@@ -542,7 +548,7 @@ function brain() {
         });
         const fig=node("figure");fig.append(graph);features.append(fig);
       }
-      table(features,["特徴群","状態","対数損失差","Brier差"],vals(study.ablation).map(([k,a])=>[featureLabel(k),researchStatus(a.status),dec(studyMetric(a.metrics,"log_loss")),dec(studyMetric(a.metrics,"brier"))]));
+      table(features,["特徴群","状態","対数損失差","確率の二乗誤差の差"],vals(study.ablation).map(([k,a])=>[featureLabel(k),researchStatus(a.status),dec(studyMetric(a.metrics,"log_loss")),dec(studyMetric(a.metrics,"brier"))]));
    } else desc(detail,"特徴群の除外実験：未計測");
  }
  if(!vals(data.models).length) desc(panel,"モデルの測定結果はまだありません。");
@@ -588,7 +594,7 @@ function study(){
    desc(detail,"独立研究の最低目安は30レース・8開催日。採点指標はいずれも誤差で、小さいほど予想と結果のずれが少ないことを示します。");
    table(detail,["仮説","区分","状態","評価期間","別期間での確認"],h.map(x=>[x.id,hypothesisCategory(x.category),researchStatus(x.status),periods(x.assessment_period),periods(x.replication_period)]));
    for(const [category, slices] of vals(report.slices)) {
-     table(group(detail,"切り口 · "+sliceLabel(category)),["区分","標本","状態","対数損失","Brier"],vals(slices).map(([label,q])=>[label,q.races??q.eligible,researchStatus(q.status),dec(studyMetric(q.metrics,"log_loss")),dec(studyMetric(q.metrics,"brier"))]));
+     table(group(detail,"切り口 · "+sliceLabel(category)),["区分","標本","状態","対数損失","確率の二乗誤差"],vals(slices).map(([label,q])=>[label,q.races??q.eligible,researchStatus(q.status),dec(studyMetric(q.metrics,"log_loss")),dec(studyMetric(q.metrics,"brier"))]));
    }
  }
  const queue=group(panel,"これから確かめる仮説");
@@ -604,7 +610,7 @@ function study(){
    desc(detail,"仮説ID："+clean(x.id)+"／対象："+(vals(x.slice).map(([k,v])=>sliceLabel(k)+"="+({turf:"芝",dirt:"ダート"}[v]||clean(v))).join("／")||"全レース"));
    desc(detail,"最初の検証："+periods(x.assessment_period)+"／別期間での確認："+periods(x.replication_period));
    for(const [d,entry] of results) {
-     table(group(detail,d.toUpperCase()),["期間","採点レース","対数損失の差","Brierの差"],[
+     table(group(detail,d.toUpperCase()),["期間","採点レース","対数損失の差","確率の二乗誤差の差"],[
       ["最初の検証",entry.assessment?.races,dec(studyMetric(entry.assessment?.metrics,"log_loss")),dec(studyMetric(entry.assessment?.metrics,"brier"))],
       ["別期間での確認",entry.replication?.races,dec(studyMetric(entry.replication?.metrics,"log_loss")),dec(studyMetric(entry.replication?.metrics,"brier"))]
      ]);
@@ -637,14 +643,14 @@ function ops(){
    if(typeof value!=="string" || !/^https:\/\/github\.com\/RYOkeiba\/keiba-organism\/actions(?:\/workflows\/[a-z0-9_.-]+|\/runs\/[1-9][0-9]*)?$/i.test(value)) return;
    const a=node("a",label); a.href=value; out.append(a,document.createTextNode("　"));
  }
- const workflowNames={runner:"Runner 履歴",study:"Study 診断・成果物履歴",pages:"Pages 配信履歴",planner:"Planner 履歴"};
+ const workflowNames={runner:"出馬表・結果の処理履歴",study:"研究の実行履歴",pages:"モニターの配信履歴",planner:"開催日程の取得履歴"};
  for(const [k,v] of vals(o.workflow_links)) link(sec,workflowNames[k]||k,v);
- link(sec,"最新の Runner キャプチャ実行",o.latest_capture_run_url);
- if(!o.latest_capture_run_url) desc(sec,"最新の Runner キャプチャ実行：未計測");
- link(sec,"最新の Study 成果物",o.latest_study_run_url);
- if(!o.latest_study_run_url) desc(sec,"最新の Study 成果物URL：未計測（履歴で確認）");
- link(sec,"最新の Pages 配信実行",o.latest_pages_run_url);
- if(!o.latest_pages_run_url) desc(sec,"最新の Pages 配信実行：未計測（履歴で確認）");
+ link(sec,"最新の出馬表取得",o.latest_capture_run_url);
+ if(!o.latest_capture_run_url) desc(sec,"最新の出馬表取得：未計測");
+ link(sec,"最新の研究結果",o.latest_study_run_url);
+ if(!o.latest_study_run_url) desc(sec,"最新の研究結果のリンク：未計測（履歴で確認）");
+ link(sec,"最新のモニター配信",o.latest_pages_run_url);
+ if(!o.latest_pages_run_url) desc(sec,"最新のモニター配信：未計測（履歴で確認）");
  const c=o.capture_totals??o.capture_counts??o.capture_coverage??o.coverage;
  function info(out,x,depth=0){
    for(const [key,value] of vals(x)) {

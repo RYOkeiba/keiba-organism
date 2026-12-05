@@ -36,9 +36,9 @@ const txt=(x,skip=false)=>x instanceof Element ? (skip&&x.tag==="details" ? "" :
 const brain=page["panel-brain"], study=page["panel-study"];
 assert.match(txt(brain,true),/予想は良くなった/);
 assert.match(txt(brain,true),/判断にはまだ早い.*5 \/ 300レース.*2 \/ 10日.*次にすること/);
-assert.doesNotMatch(txt(brain,true),/log_loss|補正CI上限|insufficient_paired_races/);
+assert.doesNotMatch(txt(brain,true),/log_loss|補正した推定範囲の上限|insufficient_paired_races/);
 assert.match(txt(brain,false),/詳しく見る.*log_loss.*−?0\.1250/);
-assert.match(txt(brain,false),/補正CI上限/);
+assert.match(txt(brain,false),/補正した推定範囲の上限/);
 assert.match(txt(study,true),/今なにを試してる.*判断に使えるレース数・開催日数が不足.*次にすること/);
 assert.match(txt(study,true),/同じ競馬場での経験.*登録済み・まだ採点結果なし/);
 assert.match(txt(study,true),/別の期間でも改善するとは確認できず/);
