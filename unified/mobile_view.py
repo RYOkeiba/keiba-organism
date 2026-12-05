@@ -40,6 +40,7 @@ summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--green);font-wei
 .result-count{font-size:.88rem;color:var(--muted)}
 [data-profit="negative"]{color:#a32629;font-weight:700}
 [data-profit="positive"]{color:#14563d;font-weight:700}
+.profit-meter{display:block;height:6px;margin:5px 0;background:#e5ebe6;border-radius:6px;overflow:hidden;min-width:35px}.profit-meter i{display:block;height:100%;background:#14563d;border-radius:6px}[data-profit="negative"] .profit-meter i{background:#a32629}
 [hidden]{display:none!important}
 @media(max-width:720px){
  main{padding:16px 12px 100px}
@@ -86,6 +87,10 @@ SCRIPT = r"""
         }
       });
     }
+    const profits=[...wrap.querySelectorAll("[data-profit]")];
+    const numbers=profits.map(td=>Math.abs(Number(td.textContent.replace(/[,¥円\s]/g,""))));
+    const peak=Math.max(0,...numbers);
+    if(peak>0)profits.forEach((td,i)=>{const meter=el("span","profit-meter"),bar=el("i");meter.setAttribute("aria-hidden","true");bar.style.width=(numbers[i]/peak*100)+"%";meter.append(bar);td.append(meter)});
     wrap.classList.add("mobile-table");
   }
   function select(panel,label,values){
@@ -162,7 +167,9 @@ SCRIPT = r"""
     const data=rows.slice(1).map(row=>({row,values:[...row.querySelectorAll("td")].map(x=>x.textContent.trim())}));
     const panel=el("div","table-filter");
     const controls=indexes.map(i=>({i,s:select(panel,labels[i],data.map(x=>x.values[i]))}));
-    panel.addEventListener("change",()=>{for(const x of data)x.row.hidden=!controls.every(({i,s})=>!s.value||s.value===x.values[i])});
+    for(const {i,s} of controls){if(labels[i]==="区分"&&data.some(x=>x.values[i]==="TOTAL"))s.value="TOTAL";if(labels[i]==="モデル"&&data.some(x=>x.values[i]==="baseline"))s.value="baseline";}
+    const apply=()=>{for(const x of data)x.row.hidden=!controls.every(({i,s})=>!s.value||s.value===x.values[i])};
+    panel.addEventListener("change",apply);apply();
     wrap.before(panel);
   }
 })();
