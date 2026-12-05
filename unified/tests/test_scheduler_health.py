@@ -1,6 +1,8 @@
 """Fixtures for trusted origin, one-way fallback, and heartbeat provenance."""
+from contextlib import redirect_stdout
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+import io
 import json
 import os
 from pathlib import Path
@@ -77,9 +79,9 @@ class SchedulerHealthTests(unittest.TestCase):
                 "PULSE_SOURCE": "native_schedule", "PULSE_DUE": "no",
                 "PULSE_RUNTIME": "skipped", "PULSE_PUBLISH": "skipped",
             }
-            with patch.dict(os.environ, env), patch("sys.argv", ["scheduler_health", "gate"]):
+            with patch.dict(os.environ, env), patch("sys.argv", ["scheduler_health", "gate"]), redirect_stdout(io.StringIO()):
                 main()
-            with patch.dict(os.environ, env), patch("sys.argv", ["scheduler_health", "finish"]):
+            with patch.dict(os.environ, env), patch("sys.argv", ["scheduler_health", "finish"]), redirect_stdout(io.StringIO()):
                 main()
             self.assertEqual((root / "output").read_text(), "allowed=yes\nsource=native_schedule\n")
             pulse = json.loads((root / "unified-scheduler-finish.json").read_text())
