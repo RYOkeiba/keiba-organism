@@ -64,12 +64,30 @@ class PaperWorld(unittest.TestCase):
             all_tickets,state["paper_settlements"])
         b=next(m for m in budget["metrics"] if (m["scope"],m["regime"],m["model_role"],m["strategy_id"])==
                ("total","all","baseline","S5_adaptive_allocator"))
-        self.assertEqual((b["eligible_races"],b["bet_races"],b["roi_pct"]),(2,0,None))
+        self.assertEqual((b["eligible_races"],b["bet_races"],b["roi_pct"]),(2,2,85.0))
         self.assertTrue((self.root/"docs/unified_tips_roi.html").exists())
         self.assertIn("競走馬1",(self.root/"UNIFIED_TIPS_ROI.md").read_text())
         saved=state["paper_settlements"]
         self.run_at("run",self.after+dt.timedelta(minutes=50))
         self.assertEqual(c.inspect(self.root)["paper_settlements"],saved)
+
+    def test_legacy_zero_stake_lock_is_preserved_and_settles(self):
+        orig=paper.budget_locks
+        with patch.object(paper,"budget_locks",side_effect=lambda *a,**kw:
+                          orig(*a,**({"allocation_version":None}|kw))):
+            self.run_at("plan",self.before)
+            self.run_at("run",self.before)
+        old=c.all_rows(self.root,"paper_tickets")
+        legacy=[row for row in old if row.get("strategy_id")=="S5_adaptive_allocator"]
+        self.assertEqual(len(legacy),2)
+        self.assertTrue(all(not row["tickets"] and row["unspent_cash_jpy"]==10_000 for row in legacy))
+        for provider in self.sources.values():
+            provider.result=lambda _f,_r:{"finish":FINISH,"paper":EVIDENCE}
+        self.run_at("run",self.after)
+        self.assertEqual(c.inspect(self.root)["paper_tickets"],old)
+        old_s5=[s for s in c.inspect(self.root)["paper_settlements"]
+                if s.get("strategy_id")=="S5_adaptive_allocator"]
+        self.assertEqual([s["outcomes"] for s in old_s5],[[],[]])
 
     def test_missed_race_and_infinite_probability_cannot_lock(self):
         self.run_at("plan",self.before)

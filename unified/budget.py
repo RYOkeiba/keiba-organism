@@ -6,6 +6,7 @@ import math
 BUDGET=10_000
 UNIT=100
 PRECISION=12
+ALLOCATION_VERSION="full_budget_v2"
 STRATEGIES=("S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
             "S4_trio_leverage","S5_adaptive_allocator")
 FIELD_MINIMUM={"win":2,"place":5,"quinella":3,"wide":4,"trio":4}
@@ -85,7 +86,10 @@ def _stake_units(items,budget,weighted):
     return [UNIT*n for n in floors]
 
 
-def recommend(probabilities):
+def recommend(probabilities, *, allocation_version=ALLOCATION_VERSION):
+    if allocation_version not in (None, ALLOCATION_VERSION):
+        raise ValueError("Unknown budget allocation version")
+    legacy=allocation_version is None
     p=_validate(probabilities)
     rank=sorted(p,key=lambda n:(-p[n],n))
     p1=round(p[rank[0]],PRECISION)
@@ -102,12 +106,21 @@ def recommend(probabilities):
         s5=[("win",5000,win,False),("quinella",3000,pair,True),("trio",2000,anchored,True)]
         explanation="首位確率と2位との差が大きいので、単勝を軸に馬連・三連複へ。"
     elif max(p.values())-min(p.values())<=1e-12 or entropy>=.95 and p1<=.24 and gap<=.045:
-        regime,s5="no_bet",[]
-        explanation="一様またはほぼ横並びのため見送り。全額を現金留保。"
+        if legacy:
+            regime,s5="no_bet",[]
+            explanation="一様またはほぼ横並びのため見送り。全額を現金留保。"
+        else:
+            regime="uniform_or_flat"
+            s5=[("place",5000,win,False),("wide",3000,short,True),("win",2000,win,False)]
+            explanation="一様・横並びでも、複勝5,000円・ワイド3,000円・単勝2,000円を仮想配分。"
     elif entropy>=.90:
         regime="high_entropy"
-        s5=[("wide",3000,short,True),("quinella",1000,pair,True)]
-        explanation="予測が分散しているためワイド中心、上限4,000円。"
+        if legacy:
+            s5=[("wide",3000,short,True),("quinella",1000,pair,True)]
+            explanation="予測が分散しているためワイド中心、上限4,000円。"
+        else:
+            s5=[("wide",7500,short,True),("quinella",2500,pair,True)]
+            explanation="予測が分散しているため、ワイド7,500円・馬連2,500円を仮想配分。"
     else:
         regime="balanced"
         s5=[("wide",6000,pair,True),("quinella",4000,pair,True)]
@@ -137,8 +150,25 @@ def recommend(probabilities):
                     tickets.append({"kind":kind,"numbers":list(key),"stake_jpy":amount})
                     chances.append(round(chance,PRECISION))
         allocated=sum(t["stake_jpy"] for t in tickets)
-        portfolios[strategy]={"tickets":tickets,"allocation_reason":reason+(" 対象外の券種分は現金留保。" if missing else "")}
+        remainder=BUDGET-allocated
+        if legacy:
+            reason+=" 対象外の券種分は現金留保。" if missing else ""
+        elif remainder:
+            # Small fields / zero support cannot produce every combination.
+            # Keep those tickets out and place their share on the legal top pick.
+            if not missing or remainder<0:
+                raise ValueError("Unexpected portfolio budget shortfall")
+            top=rank[0]
+            anchor=next((t for t in tickets if t["kind"]=="win" and t["numbers"]==[top]),None)
+            if anchor is None:
+                tickets.append({"kind":"win","numbers":[top],"stake_jpy":remainder})
+                chances.append(p1)
+            else:
+                anchor["stake_jpy"]+=remainder
+            allocated+=remainder
+            reason+=f" 対象外券種の{remainder:,}円は◎の単勝へ振替。"
+        portfolios[strategy]={"tickets":tickets,"allocation_reason":reason}
         audit[strategy]={"allocated_jpy":allocated,"cash_jpy":BUDGET-allocated,
                          "unavailable_groups":missing,"estimated_hit_probabilities_in_ticket_order":chances}
     return {"diagnostics":{"p1":p1,"margin_1_2":gap,"entropy":entropy,"regime":regime,"rank":rank,
-                           "accounting":audit,"paper_only":True},"strategies":portfolios}
+                           "accounting":audit,"paper_only":True,**({} if legacy else {"allocation_version":ALLOCATION_VERSION})},"strategies":portfolios}

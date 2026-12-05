@@ -2,6 +2,8 @@
 from collections import defaultdict
 import math
 
+from .budget import ALLOCATION_VERSION
+
 KINDS={"win":1,"place":1,"quinella":2,"wide":2,"trio":3}
 LABELS={"win":"単勝","place":"複勝","quinella":"馬連","wide":"ワイド","trio":"三連複"}
 ROLES=("baseline","shadow")
@@ -92,19 +94,19 @@ def lock(snapshot, model_id, role, probabilities, training_count, captured):
     return c.signed(data)
 
 
-def budget_locks(snapshot, model_id, role, probabilities, training_count, captured):
+def budget_locks(snapshot, model_id, role, probabilities, training_count, captured, *, allocation_version=ALLOCATION_VERSION):
     """Freeze all policies together, with a shared forecast and no outcome inputs."""
     from . import core as c
     from .budget import recommend
     base=lock(snapshot,model_id,role,probabilities,training_count,captured)
     if base is None:
         return []
-    allocations=recommend(probabilities)
+    allocations=recommend(probabilities, allocation_version=allocation_version)
     common={k:v for k,v in base.items() if k not in {"sha256","tickets"}}
     records=[]
     for strategy,value in allocations["strategies"].items():
         wager=sum(t["stake_jpy"] for t in value["tickets"])
-        if wager>10_000:
+        if wager>10_000 or (allocation_version is not None and wager!=10_000):
             raise ValueError("Invalid virtual budget")
         if any(type(t["stake_jpy"]) is not int or t["stake_jpy"]<=0 or t["stake_jpy"]%100
                for t in value["tickets"]):
