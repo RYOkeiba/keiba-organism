@@ -3,13 +3,11 @@
 研究専用・実購入なし。発走前の固定100円単位で計算。正式採用は対数損失・Brierのみ。
 
 
-## 自律学習・昇格判定（仮想予想のみ）
+## 事前封印の実測採点（自律学習・昇格判定）
 学習開始: 分野ごとに確定10件。昇格: 事前ロックした同一レース300件・10開催日以上。
-JRA: 稼働モデル uniform_no_training_v1。適格学習 14件（学習済み）、候補 regularized_blend_challenger_v3、比較 2件。比較件数不足。
-active: LogLoss 2.83148 → 2.89757、Brier 0.94097 → 0.95114
-uniform: LogLoss 2.83148 → 2.89757、Brier 0.94097 → 0.95114
-logistic: LogLoss 2.90041 → 2.89757、Brier 0.95171 → 0.95114
-NAR: 稼働モデル uniform_no_training_v1。適格学習 10件（学習済み）、候補 regularized_blend_challenger_v3、比較 0件。比較件数不足。
+JRA: 稼働モデル uniform_no_training_v1。適格学習 14件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
+前の試験: regularized_blend_challenger_v3 対 uniform_no_training_v1、2件。
+NAR: 稼働モデル uniform_no_training_v1。適格学習 10件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
 
 ## 当日・今後の予想（JST）
 | 発走 | 場コード・レース | 状態 | モデル | 印・馬名・勝率 | S5の仮想配分・理由／S1の対照 |
@@ -211,15 +209,15 @@ NAR: 稼働モデル uniform_no_training_v1。適格学習 10件（学習済み�
 | 12-07 20:50 | NAR 19 / 12R | 未ロック | ― | ― | ― |
 
 ## 1万円枠・戦略別効率
-新規ロックは全戦略で1万円を配分。過去の見送りは変更せず、累計には旧ルールの記録も含みます。仮想。ROIは純損益÷実質投資。トリガミは公式払戻が投資額未満の的中。自律考察では返還後も赤字の件数を区別。見送りは損失に含めない。同一モデル・レースを比較。95%区間はJST開催日単位の再標本化。
+累計は全配分版・全モデルの仮想精算を合算した参考値です。新規ロックは全戦略で1万円を配分し、旧版の見送りは変更しません。ROIは純損益÷実質投資。見送りは損失に含めません。単一のモデル・配分版の95%区間はJST開催日単位の再標本化。
 
 | 区分 | モデル | 戦略 | 投資レース | 見送り | 的中 | トリガミ | 投資 | 返還 | 払戻 | 損益 | ROI・95%区間 | 最大DD | 変動(pp) | Sharpe相当 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| JRA | baseline | S1_equal_5types | 10 | 0.0% | 70.0% | 30.0% | 100000 | 0 | 340080 | 240080 | 240.1%（標本不足） | 25600 | 744.64 | 0.322 |
-| JRA | baseline | S2_core_low_variance | 10 | 0.0% | 70.0% | 10.0% | 100000 | 0 | 263700 | 163700 | 163.7%（標本不足） | 20000 | 403.45 | 0.406 |
-| JRA | baseline | S3_quinella_wide_focus | 10 | 0.0% | 20.0% | 0.0% | 100000 | 0 | 246960 | 146960 | 147.0%（標本不足） | 61400 | 686.38 | 0.214 |
-| JRA | baseline | S4_trio_leverage | 10 | 0.0% | 40.0% | 0.0% | 100000 | 0 | 315200 | 215200 | 215.2%（標本不足） | 40000 | 736.64 | 0.292 |
-| JRA | baseline | S5_adaptive_allocator | 4 | 60.0% | 75.0% | 25.0% | 40000 | 0 | 158200 | 118200 | 295.5%（標本不足） | 10500 | 621.36 | 0.476 |
+| JRA | baseline | S1_equal_5types | 10 | 0.0% | 70.0% | 30.0% | 100000 | 0 | 340080 | 240080 | 240.1%（版混在・区間なし） | 25600 | 744.64 | 0.322 |
+| JRA | baseline | S2_core_low_variance | 10 | 0.0% | 70.0% | 10.0% | 100000 | 0 | 263700 | 163700 | 163.7%（版混在・区間なし） | 20000 | 403.45 | 0.406 |
+| JRA | baseline | S3_quinella_wide_focus | 10 | 0.0% | 20.0% | 0.0% | 100000 | 0 | 246960 | 146960 | 147.0%（版混在・区間なし） | 61400 | 686.38 | 0.214 |
+| JRA | baseline | S4_trio_leverage | 10 | 0.0% | 40.0% | 0.0% | 100000 | 0 | 315200 | 215200 | 215.2%（版混在・区間なし） | 40000 | 736.64 | 0.292 |
+| JRA | baseline | S5_adaptive_allocator | 4 | 60.0% | 75.0% | 25.0% | 40000 | 0 | 158200 | 118200 | 295.5%（版混在・区間なし） | 10500 | 621.36 | 0.476 |
 | JRA | shadow | S1_equal_5types | 2 | 0.0% | 100.0% | 100.0% | 20000 | 0 | 13600 | -6400 | -32.0%（標本不足） | 6400 | 42.43 | -0.754 |
 | JRA | shadow | S2_core_low_variance | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
 | JRA | shadow | S3_quinella_wide_focus | 2 | 0.0% | 50.0% | 0.0% | 20000 | 0 | 14080 | -5920 | -29.6%（標本不足） | 10000 | 99.56 | -0.297 |
@@ -235,23 +233,63 @@ NAR: 稼働モデル uniform_no_training_v1。適格学習 10件（学習済み�
 | NAR | shadow | S3_quinella_wide_focus | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | NAR | shadow | S4_trio_leverage | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | NAR | shadow | S5_adaptive_allocator | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| TOTAL | baseline | S1_equal_5types | 20 | 0.0% | 45.0% | 25.0% | 200000 | 0 | 347680 | 147680 | 73.8%（標本不足） | 62400 | 540.27 | 0.137 |
-| TOTAL | baseline | S2_core_low_variance | 20 | 0.0% | 45.0% | 10.0% | 200000 | 0 | 279900 | 79900 | 40.0%（標本不足） | 53800 | 306.35 | 0.130 |
-| TOTAL | baseline | S3_quinella_wide_focus | 20 | 0.0% | 15.0% | 5.0% | 200000 | 0 | 252560 | 52560 | 26.3%（標本不足） | 91400 | 488.51 | 0.054 |
-| TOTAL | baseline | S4_trio_leverage | 20 | 0.0% | 20.0% | 0.0% | 200000 | 0 | 315200 | 115200 | 57.6%（標本不足） | 70000 | 532.15 | 0.108 |
-| TOTAL | baseline | S5_adaptive_allocator | 14 | 30.0% | 35.7% | 14.3% | 140000 | 0 | 174400 | 34400 | 24.6%（標本不足） | 53800 | 348.75 | 0.070 |
+| TOTAL | baseline | S1_equal_5types | 20 | 0.0% | 45.0% | 25.0% | 200000 | 0 | 347680 | 147680 | 73.8%（版混在・区間なし） | 62400 | 540.27 | 0.137 |
+| TOTAL | baseline | S2_core_low_variance | 20 | 0.0% | 45.0% | 10.0% | 200000 | 0 | 279900 | 79900 | 40.0%（版混在・区間なし） | 53800 | 306.35 | 0.130 |
+| TOTAL | baseline | S3_quinella_wide_focus | 20 | 0.0% | 15.0% | 5.0% | 200000 | 0 | 252560 | 52560 | 26.3%（版混在・区間なし） | 91400 | 488.51 | 0.054 |
+| TOTAL | baseline | S4_trio_leverage | 20 | 0.0% | 20.0% | 0.0% | 200000 | 0 | 315200 | 115200 | 57.6%（版混在・区間なし） | 70000 | 532.15 | 0.108 |
+| TOTAL | baseline | S5_adaptive_allocator | 14 | 30.0% | 35.7% | 14.3% | 140000 | 0 | 174400 | 34400 | 24.6%（版混在・区間なし） | 53800 | 348.75 | 0.070 |
 | TOTAL | shadow | S1_equal_5types | 2 | 0.0% | 100.0% | 100.0% | 20000 | 0 | 13600 | -6400 | -32.0%（標本不足） | 6400 | 42.43 | -0.754 |
 | TOTAL | shadow | S2_core_low_variance | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
 | TOTAL | shadow | S3_quinella_wide_focus | 2 | 0.0% | 50.0% | 0.0% | 20000 | 0 | 14080 | -5920 | -29.6%（標本不足） | 10000 | 99.56 | -0.297 |
 | TOTAL | shadow | S4_trio_leverage | 2 | 0.0% | 0.0% | 0.0% | 20000 | 0 | 0 | -20000 | -100.0%（標本不足） | 20000 | 0.00 | 未計測 |
 | TOTAL | shadow | S5_adaptive_allocator | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
 
-## 自律考察
-標本不足なら勝者なし。準備済みデータだけで候補を評価し、運用中の配分は自動変更しません。
+モデルID・配分版別の精算。legacyは配分版の記載がない旧記録です。
+
+| 区分 | モデル | モデルID | 配分版 | 戦略 | 投資レース | 見送り | 的中 | トリガミ | 投資 | 返還 | 払戻 | 損益 | ROI・95%区間 | 最大DD | 変動(pp) | Sharpe相当 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| JRA | baseline | uniform_no_training_v1 | full_budget_v2 | S1_equal_5types | 4 | 0.0% | 75.0% | 50.0% | 40000 | 0 | 253200 | 213200 | 533.0%（標本不足） | 19600 | 1196.97 | 0.445 |
+| JRA | baseline | uniform_no_training_v1 | full_budget_v2 | S2_core_low_variance | 4 | 0.0% | 75.0% | 25.0% | 40000 | 0 | 158200 | 118200 | 295.5%（標本不足） | 10500 | 621.36 | 0.476 |
+| JRA | baseline | uniform_no_training_v1 | full_budget_v2 | S3_quinella_wide_focus | 4 | 0.0% | 25.0% | 0.0% | 40000 | 0 | 218360 | 178360 | 445.9%（標本不足） | 30000 | 1091.80 | 0.408 |
+| JRA | baseline | uniform_no_training_v1 | full_budget_v2 | S4_trio_leverage | 4 | 0.0% | 25.0% | 0.0% | 40000 | 0 | 237760 | 197760 | 494.4%（標本不足） | 30000 | 1188.80 | 0.416 |
+| JRA | baseline | uniform_no_training_v1 | full_budget_v2 | S5_adaptive_allocator | 4 | 0.0% | 75.0% | 25.0% | 40000 | 0 | 158200 | 118200 | 295.5%（標本不足） | 10500 | 621.36 | 0.476 |
+| JRA | baseline | uniform_no_training_v1 | legacy | S1_equal_5types | 6 | 0.0% | 66.7% | 16.7% | 60000 | 0 | 86880 | 26880 | 44.8%（標本不足） | 20000 | 155.03 | 0.289 |
+| JRA | baseline | uniform_no_training_v1 | legacy | S2_core_low_variance | 6 | 0.0% | 66.7% | 0.0% | 60000 | 0 | 105500 | 45500 | 75.8%（標本不足） | 20000 | 195.40 | 0.388 |
+| JRA | baseline | uniform_no_training_v1 | legacy | S3_quinella_wide_focus | 6 | 0.0% | 16.7% | 0.0% | 60000 | 0 | 28600 | -31400 | -52.3%（標本不足） | 31400 | 116.76 | -0.448 |
+| JRA | baseline | uniform_no_training_v1 | legacy | S4_trio_leverage | 6 | 0.0% | 50.0% | 0.0% | 60000 | 0 | 77440 | 17440 | 29.1%（標本不足） | 20000 | 157.66 | 0.184 |
+| JRA | baseline | uniform_no_training_v1 | legacy | S5_adaptive_allocator | 0 | 100.0% | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
+| JRA | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S1_equal_5types | 2 | 0.0% | 100.0% | 100.0% | 20000 | 0 | 13600 | -6400 | -32.0%（標本不足） | 6400 | 42.43 | -0.754 |
+| JRA | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S2_core_low_variance | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
+| JRA | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S3_quinella_wide_focus | 2 | 0.0% | 50.0% | 0.0% | 20000 | 0 | 14080 | -5920 | -29.6%（標本不足） | 10000 | 99.56 | -0.297 |
+| JRA | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S4_trio_leverage | 2 | 0.0% | 0.0% | 0.0% | 20000 | 0 | 0 | -20000 | -100.0%（標本不足） | 20000 | 0.00 | 未計測 |
+| JRA | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S5_adaptive_allocator | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
+| NAR | baseline | uniform_no_training_v1 | full_budget_v2 | S1_equal_5types | 10 | 0.0% | 20.0% | 20.0% | 100000 | 0 | 7600 | -92400 | -92.4%（標本不足） | 92400 | 17.71 | -5.218 |
+| NAR | baseline | uniform_no_training_v1 | full_budget_v2 | S2_core_low_variance | 10 | 0.0% | 20.0% | 10.0% | 100000 | 0 | 16200 | -83800 | -83.8%（標本不足） | 83800 | 36.29 | -2.309 |
+| NAR | baseline | uniform_no_training_v1 | full_budget_v2 | S3_quinella_wide_focus | 10 | 0.0% | 10.0% | 10.0% | 100000 | 0 | 5600 | -94400 | -94.4%（標本不足） | 94400 | 17.71 | -5.331 |
+| NAR | baseline | uniform_no_training_v1 | full_budget_v2 | S4_trio_leverage | 10 | 0.0% | 0.0% | 0.0% | 100000 | 0 | 0 | -100000 | -100.0%（標本不足） | 100000 | 0.00 | 未計測 |
+| NAR | baseline | uniform_no_training_v1 | full_budget_v2 | S5_adaptive_allocator | 10 | 0.0% | 20.0% | 10.0% | 100000 | 0 | 16200 | -83800 | -83.8%（標本不足） | 83800 | 36.29 | -2.309 |
+| TOTAL | baseline | uniform_no_training_v1 | full_budget_v2 | S1_equal_5types | 14 | 0.0% | 35.7% | 28.6% | 140000 | 0 | 260800 | 120800 | 86.3%（標本不足） | 62400 | 645.61 | 0.134 |
+| TOTAL | baseline | uniform_no_training_v1 | full_budget_v2 | S2_core_low_variance | 14 | 0.0% | 35.7% | 14.3% | 140000 | 0 | 174400 | 34400 | 24.6%（標本不足） | 53800 | 348.75 | 0.070 |
+| TOTAL | baseline | uniform_no_training_v1 | full_budget_v2 | S3_quinella_wide_focus | 14 | 0.0% | 14.3% | 7.1% | 140000 | 0 | 223960 | 83960 | 60.0%（標本不足） | 64400 | 582.63 | 0.103 |
+| TOTAL | baseline | uniform_no_training_v1 | full_budget_v2 | S4_trio_leverage | 14 | 0.0% | 7.1% | 0.0% | 140000 | 0 | 237760 | 97760 | 69.8%（標本不足） | 70000 | 635.44 | 0.110 |
+| TOTAL | baseline | uniform_no_training_v1 | full_budget_v2 | S5_adaptive_allocator | 14 | 0.0% | 35.7% | 14.3% | 140000 | 0 | 174400 | 34400 | 24.6%（標本不足） | 53800 | 348.75 | 0.070 |
+| TOTAL | baseline | uniform_no_training_v1 | legacy | S1_equal_5types | 6 | 0.0% | 66.7% | 16.7% | 60000 | 0 | 86880 | 26880 | 44.8%（標本不足） | 20000 | 155.03 | 0.289 |
+| TOTAL | baseline | uniform_no_training_v1 | legacy | S2_core_low_variance | 6 | 0.0% | 66.7% | 0.0% | 60000 | 0 | 105500 | 45500 | 75.8%（標本不足） | 20000 | 195.40 | 0.388 |
+| TOTAL | baseline | uniform_no_training_v1 | legacy | S3_quinella_wide_focus | 6 | 0.0% | 16.7% | 0.0% | 60000 | 0 | 28600 | -31400 | -52.3%（標本不足） | 31400 | 116.76 | -0.448 |
+| TOTAL | baseline | uniform_no_training_v1 | legacy | S4_trio_leverage | 6 | 0.0% | 50.0% | 0.0% | 60000 | 0 | 77440 | 17440 | 29.1%（標本不足） | 20000 | 157.66 | 0.184 |
+| TOTAL | baseline | uniform_no_training_v1 | legacy | S5_adaptive_allocator | 0 | 100.0% | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
+| TOTAL | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S1_equal_5types | 2 | 0.0% | 100.0% | 100.0% | 20000 | 0 | 13600 | -6400 | -32.0%（標本不足） | 6400 | 42.43 | -0.754 |
+| TOTAL | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S2_core_low_variance | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
+| TOTAL | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S3_quinella_wide_focus | 2 | 0.0% | 50.0% | 0.0% | 20000 | 0 | 14080 | -5920 | -29.6%（標本不足） | 10000 | 99.56 | -0.297 |
+| TOTAL | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S4_trio_leverage | 2 | 0.0% | 0.0% | 0.0% | 20000 | 0 | 0 | -20000 | -100.0%（標本不足） | 20000 | 0.00 | 未計測 |
+| TOTAL | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S5_adaptive_allocator | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
+
+## 配分分析（budget_metrics）
+標本不足なら勝者なし。異なるモデル・配分版は混ぜて推奨せず、運用中の配分は自動変更しません。
 
 | 区分 | 確信度 | モデル | 候補 | 判定 | 券種構成 | 損益・注意点 | 次の検証 |
 |---|---|---|---|---|---|---|---|
-| JRA | all | baseline | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| JRA | all | baseline | なし | mixed_cohorts | ― | モデル・配分版が混在するため合算は参考値 | モデルID・配分版別の同一レースで比較する。 |
 | JRA | all | shadow | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
 | JRA | no_bet | baseline | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
 | JRA | no_bet | shadow | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
@@ -261,12 +299,31 @@ NAR: 稼働モデル uniform_no_training_v1。適格学習 10件（学習済み�
 | NAR | all | shadow | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
 | NAR | uniform_or_flat | baseline | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
 | NAR | uniform_or_flat | shadow | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
-| TOTAL | all | baseline | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| TOTAL | all | baseline | なし | mixed_cohorts | ― | モデル・配分版が混在するため合算は参考値 | モデルID・配分版別の同一レースで比較する。 |
 | TOTAL | all | shadow | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
 | TOTAL | no_bet | baseline | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
 | TOTAL | no_bet | shadow | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
 | TOTAL | uniform_or_flat | baseline | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
 | TOTAL | uniform_or_flat | shadow | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
+
+モデルID・配分版別の比較は、全戦略が精算された同一レースだけを対象にします。
+
+| 区分 | 確信度 | モデル | モデルID | 配分版 | 候補 | 判定 | 券種構成 | 損益・注意点 | 次の検証 |
+|---|---|---|---|---|---|---|---|---|---|
+| JRA | all | baseline | uniform_no_training_v1 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| JRA | all | baseline | uniform_no_training_v1 | legacy | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| JRA | all | shadow | regularized_blend_challenger_v3 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| JRA | no_bet | baseline | uniform_no_training_v1 | legacy | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
+| JRA | uniform_or_flat | baseline | uniform_no_training_v1 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
+| JRA | uniform_or_flat | shadow | regularized_blend_challenger_v3 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
+| NAR | all | baseline | uniform_no_training_v1 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| NAR | uniform_or_flat | baseline | uniform_no_training_v1 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
+| TOTAL | all | baseline | uniform_no_training_v1 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| TOTAL | all | baseline | uniform_no_training_v1 | legacy | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| TOTAL | all | shadow | regularized_blend_challenger_v3 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 同じレースとモデルで追加観測する。 |
+| TOTAL | no_bet | baseline | uniform_no_training_v1 | legacy | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
+| TOTAL | uniform_or_flat | baseline | uniform_no_training_v1 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
+| TOTAL | uniform_or_flat | shadow | regularized_blend_challenger_v3 | full_budget_v2 | なし | insufficient_sample | ― | 同一5戦略で各30レース・8開催日以上の実質投資が必要 | 高エントロピー帯の全額配分で、ワイドと馬連の比率を次の別標本で比較する。 |
 
 ## 固定100円版の累計（1万円戦略とは別）
 基準と候補が両方精算された同一レースだけを比較。基準のみの参考成績は別集計。
@@ -456,6 +513,11 @@ ROI＝純損益÷（投資−返還）。的中率は全額返還レースを除
 | 12-05 10:30 | JRA 202606050102 | uniform_no_training_v1 | S3_quinella_wide_focus | ◎1 サンプラザマツモト 9.1% / ○2 リアンフィル 9.1% / ▲3 ゴクラクチョウカ 9.1% / △4 エンドレスリピート 9.1% / ★5 スカーレットクラン 9.1% | 1着:2番／2着:8番／3着:4番 | ― | 10000 | 0 | 0 | -10000 |
 | 12-05 10:30 | JRA 202606050102 | uniform_no_training_v1 | S4_trio_leverage | ◎1 サンプラザマツモト 9.1% / ○2 リアンフィル 9.1% / ▲3 ゴクラクチョウカ 9.1% / △4 エンドレスリピート 9.1% / ★5 スカーレットクラン 9.1% | 1着:2番／2着:8番／3着:4番 | ― | 10000 | 0 | 0 | -10000 |
 | 12-05 10:30 | JRA 202606050102 | uniform_no_training_v1 | S5_adaptive_allocator | ◎1 サンプラザマツモト 9.1% / ○2 リアンフィル 9.1% / ▲3 ゴクラクチョウカ 9.1% / △4 エンドレスリピート 9.1% / ★5 スカーレットクラン 9.1% | 1着:2番／2着:8番／3着:4番 | ― | 0 | 0 | 0 | 0 |
+
+
+## 事後の定量診断研究（Layer A/B）
+独立した事後診断。事前封印された昇格用レースを除外し、本番判定や配分を書き換えません。
+診断結果はまだ未公開です。
 
 
 [統合研究モニターへ戻る](UNIFIED_MONITOR.md)

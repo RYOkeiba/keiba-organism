@@ -24,13 +24,16 @@
 |JRA|0|未計測|未計測|保留|
 |NAR|0|未計測|未計測|保留|
 
-## 自律学習・昇格判定（仮想予想のみ）
+## 事前封印の実測採点（自律学習・昇格判定）
 学習開始: 分野ごとに確定10件。昇格: 事前ロックした同一レース300件・10開催日以上。
-JRA: 稼働モデル uniform_no_training_v1。適格学習 14件（学習済み）、候補 regularized_blend_challenger_v3、比較 2件。比較件数不足。
-active: LogLoss 2.83148 → 2.89757、Brier 0.94097 → 0.95114
-uniform: LogLoss 2.83148 → 2.89757、Brier 0.94097 → 0.95114
-logistic: LogLoss 2.90041 → 2.89757、Brier 0.95171 → 0.95114
-NAR: 稼働モデル uniform_no_training_v1。適格学習 10件（学習済み）、候補 regularized_blend_challenger_v3、比較 0件。比較件数不足。
+JRA: 稼働モデル uniform_no_training_v1。適格学習 14件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
+前の試験: regularized_blend_challenger_v3 対 uniform_no_training_v1、2件。
+NAR: 稼働モデル uniform_no_training_v1。適格学習 10件（学習済み）、候補 race_relative_calibrated_v4、比較 0件。比較件数不足。
+
+
+## 事後の定量診断研究（Layer A/B）
+独立した事後診断。事前封印された昇格用レースを除外し、本番判定や配分を書き換えません。
+診断結果はまだ未公開です。
 
 
 ## 障害
