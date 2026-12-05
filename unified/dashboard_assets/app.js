@@ -337,7 +337,7 @@ function chart(parent,title,values,formatter,{guide=false,drawdown=false,zero="0
   values.forEach((v,i)=>{if(!num(v)){started=false;return;}path+=(started?"L":"M")+x(i)+" "+y(v);started=true;});
   svg.append(svgElement("path",{d:path,class:drawdown?"line drawdown":"line"}));
   const end=values.findLastIndex(num);
-  svg.append(svgElement("circle",{cx:x(end),cy:y(values[end]),r:3,fill:drawdown?"#dc2626":"#0f766e"}));
+  svg.append(svgElement("circle",{cx:x(end),cy:y(values[end]),r:3,fill:drawdown?"var(--minus)":"var(--plus)"}));
   if(xTitle) svg.append(svgElement("text",{x:85,y:151},xTitle));
   f.append(svg,node("figcaption","最新 "+formatter(values[end])+(last?" · "+last:""),"hint"));
 }
@@ -524,7 +524,7 @@ function brain() {
      for(const b of reliability) {
        const p=b.predicted??b.predicted_mean,o=b.observed??b.observed_rate;
        if(!num(p)||!num(o))continue;
-       svg.append(svgElement("circle",{cx:x(p),cy:y(o),r:4,fill:"#0f766e"}));
+       svg.append(svgElement("circle",{cx:x(p),cy:y(o),r:4,fill:"var(--plus)"}));
      }
      const fig=node("figure");fig.append(svg);detail.append(fig);
      desc(detail,sealedBins.length?"発走前に記録したv4の最高勝率と公式結果（"+clean(sealed.races)+"R）。独立研究の採点とは別です。":"独立研究で測った予測勝率と実測率。発走前に記録したv4の成績とは別です。");
@@ -544,7 +544,7 @@ function brain() {
         graph.append(svgElement("line",{x1:340,x2:340,y1:0,y2:25*measured.length,class:"axis"}));
         measured.forEach(([label,v],i)=>{
           const y=25*i+12,w=160*Math.abs(v)/max;
-          graph.append(svgElement("text",{x:7,y:y+4},featureLabel(label)),svgElement("rect",{x:v<0?340-w:340,y:y-6,width:w,height:12,fill:v<0?"#0f766e":"#dc2626"}),svgElement("text",{x:505,y:y+4},dec(v)));
+          graph.append(svgElement("text",{x:7,y:y+4},featureLabel(label)),svgElement("rect",{x:v<0?340-w:340,y:y-6,width:w,height:12,fill:v<0?"var(--plus)":"var(--minus)"}),svgElement("text",{x:505,y:y+4},dec(v)));
         });
         const fig=node("figure");fig.append(graph);features.append(fig);
       }
@@ -782,7 +782,69 @@ function calendar() {
   paint();
 }
 
-live();calendar();returns();brain();study();ops();
+function friday(){
+ const panel=read("friday"), o=data.operations||{};
+ const hero=group(panel,"FRIDAY");hero.classList.add("friday-hero");hero.replaceChildren();
+ hero.append($("friday-pet").content.cloneNode(true));
+ const current=div(hero,"");
+ current.append(node("span","FRIDAY ・ 競馬研究ラボ","friday-flag"));
+ const stage=node("h3"), next=node("p"), rec=node("small");current.append(stage,next,rec);
+ const paths=group(panel,"育成レベル");
+ desc(paths,"過去の結果で候補を学習し、発走前に残した予想をあとから採点します。進み具合は実績値です。");
+ const cards=div(paths,"friday-grid");
+ const decisions=group(panel,"いまの判断");
+ const decisionCards=div(decisions,"friday-grid");
+ for(const dom of ["jra","nar"]){
+   const m=data.models?.[dom], e=m?.evaluation, paired=e?.paired_races, days=e?.jst_days;
+   const gateMin=num(o.evaluation_min)?o.evaluation_min:300;
+   const dayMin=10, warmup=num(o.training_min)?o.training_min:10;
+   const active=m?.active_model, ready=m?.training_ready==="training_ready";
+   const area=group(cards,scopeText(dom)), verdict=group(decisionCards,scopeText(dom));
+   area.append(node("span",!m?"育成記録なし":active?"本採用済み":ready?"候補を検証中":"学習データ集め","badge"));
+   const bar=(name,value,max)=>{
+     const track=div(area,"friday-progress");
+     track.append(node("strong",name+" "+(num(value)?value+" / "+max:"未計測")));
+     if(num(value)){const meter=node("progress");meter.max=max;meter.value=Math.min(max,value);meter.setAttribute("aria-label",name);track.append(meter);}
+   };
+   bar("学習データ",m?.eligible_settled,warmup);bar("採点済み",paired,gateMin);bar("開催日数",days,dayMin);
+   let headline="判断材料がまだ記録されていません。";
+   if(m){
+      if(active)headline="現役："+modelText(active)+"。候補とは別に成績を確認します。";
+      else if(!ready)headline="まだ候補を採用しません。まず学習できる確定データを集めます。";
+      else if(!num(paired)||paired<gateMin||!num(days)||days<dayMin)headline="まだ候補を採用しません。発走前予想の採点件数か開催日数が足りません。";
+      else headline="候補は件数条件に到達。採用には、精度の改善が偶然でない証拠も必要です。";
+   }
+   verdict.append(node("p",headline));
+   if(m?.candidate_model)desc(verdict,"候補："+modelText(m.candidate_model));
+   const comparison=e?.comparisons?.active;
+   for(const k of ["log_loss","brier"]){
+     const v=comparison?.[k]?.delta;
+     if(num(v))desc(verdict,metricText(k)+"："+(v>0?"現役より悪い":v<0?"現役より良い":"現役と同値")+"（差 "+dec(v)+"、小さいほど良い）");
+   }
+   if(num(paired))desc(verdict,"次の目安：採点あと"+Math.max(0,gateMin-paired)+"件"+(num(days)?"・開催あと"+Math.max(0,dayMin-days)+"日":"")+"。到達だけでは採用されません。");
+ }
+ const recent=group(panel,"直近に記録した仕事"), events=[];
+ for(const x of array(o.capture_statuses))events.push({at:x.captured_utc,what:(status[x.status]||clean(x.status))+"："+clean(x.race_id)});
+ for(const x of array(o.incidents))events.push({at:x.captured_utc||x.at,what:"要確認："+clean(x.race_id)+"・"+clean(x.stage)});
+ events.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+ const unique=new Set(), entries=[];
+ for(const x of events){if(unique.has(x.what))continue;unique.add(x.what);entries.push([when(x.at),x.what]);if(entries.length===5)break;}
+ if(entries.length)table(recent,["記録時刻","内容"],entries);else desc(recent,"この配信に仕事の記録はありません。");
+ function update(){
+   const at=now(), list=races.filter(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"&&!r.pre_race_valid).map(r=>({r,window:array(r.pre_race_snapshot_window).map(Date.parse)})).filter(x=>x.window.length===2&&x.window.every(Number.isFinite)&&x.window[1]>=at).sort((a,b)=>a.window[0]-b.window[0]);
+   const active=list.filter(x=>x.window[0]<=at), future=list.find(x=>x.window[0]>at);
+   const today=day(new Date(at));
+   const pending=races.filter(r=>day(getStart(r))===today&&r.status!=="unconfirmed"&&r.status!=="cancelled"&&!hasOfficialResult(r)&&Date.parse(getStart(r))+1800000<=at).length;
+   stage.textContent=active.length?"出馬表を取りに行ける時間":pending?"公式結果の記録待ち":future?"次の取得時間を待機":"次の開催・更新を待機";
+   next.textContent=active.length?active.length+"レースが取得時間内。次は "+raceLabel(active[0].r)+" の記録を確認します。":future?"次の取得開始目安 "+hhmm(future.window[0])+" JST · "+raceLabel(future.r):pending?"取得予定時刻を過ぎ、未記録の結果が"+pending+"件あります。":"この画面に次の取得時刻はありません。";
+   rec.textContent="番組と配信記録から見た状態です。実行中かどうかは未確認。最終更新："+when(data.generated_at||data.generated_utc);
+ }
+ update();
+ setInterval(()=>{if(location.hash==="#friday")update();},30000);
+ window.addEventListener("hashchange",()=>{if(location.hash==="#friday")update();});
+}
+
+live();calendar();returns();brain();study();ops();friday();
 const aliases={predictions:"live",performance:"returns",analysis:"returns",settlements:"returns"};
 const buttons=Array.from($("navigation").querySelectorAll("button"));
 function activate(focus=false) {

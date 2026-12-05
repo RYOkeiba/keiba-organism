@@ -38,13 +38,21 @@ class DashboardAppTests(unittest.TestCase):
         p = Structure()
         p.feed(page)
         tabs = [d for t,d in p.tags if t=="button" and d.get("role")=="tab"]
-        self.assertEqual([d["id"] for d in tabs], ["tab-live","tab-calendar","tab-returns","tab-brain","tab-study","tab-ops"])
+        self.assertEqual([d["id"] for d in tabs], ["tab-live","tab-calendar","tab-returns","tab-brain","tab-study","tab-ops","tab-friday"])
         panels = {d.get("id"): d for t,d in p.tags if d.get("role")=="tabpanel"}
         for tab in tabs:
             self.assertEqual(panels[tab["aria-controls"]]["aria-labelledby"],tab["id"])
         self.assertIn('<main id="archive"><h2>互換テーブル</h2><table>',page)
         self.assertFalse(any(d.get("src") for t,d in p.tags if t=="script"))
         self.assertNotIn("fetch(",page)
+
+    def test_theme_and_friday_are_embedded(self):
+        page = app.render({"schema_version":1, "races":[], "strategies":[]})
+        self.assertIn("prefers-color-scheme:dark", page)
+        self.assertIn('id="theme-mode"', page)
+        self.assertIn('data:image/webp;base64,UklGR', page)
+        self.assertIn("採点済み", page)
+        self.assertIn("実行中かどうかは未確認", page)
 
     def test_json_escapes_script_termination_without_data_loss(self):
         payload = {"bad":"</script><img src=x>&\u2028\u2029"}

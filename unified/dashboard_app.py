@@ -8,7 +8,7 @@ import re
 _TABS = (
     ("live", "LIVE", "予想と結果"), ("calendar", "日程", "開催カレンダー"), ("returns", "収支", "仮想収支"),
     ("brain", "予想の成績", "予想の成績"), ("study", "改善の実験", "改善の実験"),
-    ("ops", "稼働", "取得・検証・配信"),
+    ("ops", "稼働", "取得・検証・配信"), ("friday", "育成", "FRIDAY 育成室"),
 )
 _ASSETS = Path(__file__).with_name("dashboard_assets")
 
@@ -34,8 +34,13 @@ def render(payload, *, fallback_html=""):
                       f'<h2>{heading}</h2><div class="body"></div></section>')
     css = (_ASSETS / "app.css").read_text(encoding="utf-8")
     js = (_ASSETS / "app.js").read_text(encoding="utf-8")
+    theme_js = (_ASSETS / "theme.js").read_text(encoding="utf-8")
+    pet = (_ASSETS / "friday.webp.b64").read_text(encoding="ascii").strip()
     main = (f'<header class="mast"><div><span class="brand">JRA / NAR · 研究専用</span>'
             f'<h1>{title}</h1><p>発走前に固定した予想と、公式結果による仮想精算</p></div>'
+            f'<label class="theme-control" id="theme-control" hidden>画面の配色 <select id="theme-mode">'
+            f'<option value="auto">端末設定に合わせる</option><option value="light">ライト</option>'
+            f'<option value="dark">ダーク</option></select></label>'
             f'<span class="receipt" id="source"></span></header><main id="dashboard" hidden>'
             f'{"".join(panels)}<footer><a href="#archive">互換テーブルを表示</a>・'
             f'<a href="unified_monitor.html">統合研究モニター</a>・実購入なし</footer></main>'
@@ -43,8 +48,10 @@ def render(payload, *, fallback_html=""):
             f'<nav id="navigation" hidden><div role="tablist" aria-label="ダッシュボード">{"".join(buttons)}</div></nav>')
     return (f'<!doctype html>\n<html lang="ja"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-            f'<meta name="theme-color" content="#f4f6f8"><title>{title}</title><style>{css}</style>'
-            f'</head><body>{main}<script type="application/json" id="dashboard-data">{embed_json(payload)}</script>'
+            f'<meta name="theme-color" content="#f4f6f8" id="theme-light" media="(prefers-color-scheme: light)">'
+            f'<meta name="theme-color" content="#0f1724" id="theme-dark" media="(prefers-color-scheme: dark)">'
+            f'<title>{title}</title><style>{css}</style><script id="theme-script">{theme_js}</script>'
+            f'</head><body>{main}<template id="friday-pet"><img src="data:image/webp;base64,{pet}" width="144" height="156" alt="FRIDAYのペットアバター"></template><script type="application/json" id="dashboard-data">{embed_json(payload)}</script>'
             f'<script>{js}</script></body></html>\n')
 
 
