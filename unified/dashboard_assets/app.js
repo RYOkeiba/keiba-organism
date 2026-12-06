@@ -990,6 +990,17 @@ function kairiRecap(parent) {
    ready_to_design_pairwise_diagnostics:"予備調査に必要な記録がそろいました。まだ採点結果や採用判定はありません。"
  };
  desc(panel,"中央競馬専用。F.R.I.D.A.Y.の本番予想や市場モデルとは別に、人気と実力のズレを調べます。");
+ const collection=k.collection;
+ const sources=group(panel,"オッズが出る前に拾った話題");
+ if (!collection) desc(sources,"確認できる収集記録はまだありません。");
+ else {
+   desc(sources,"最終確認："+when(collection.created_utc)+"。"+(collection.status==="ok"?"確認完了":"一部の情報源を確認できませんでした。"));
+   const labels={official_fan_vote:"公式ファン投票",retirement_notice_review:"引退告知の確認",race_change_notice_review:"開催・出走変更の確認",jockey_event_review:"騎手の復帰・初騎乗など"};
+   table(sources,["情報源","記録件数"],Object.entries(labels).map(([key,label])=>[label,collection.known?.[key]??"未計測"]));
+   if(num(collection.added)) desc(sources,"今回の追加："+collection.added+"件。");
+ }
+ desc(sources,"公式告知の検知件数です。対象馬やレースを確認できるまでは、予想や注目度にしません。前日予想オッズは参考情報で、当日の実オッズとは別です。");
+ group(panel,"当日の市場との比較");
  desc(panel,statuses[k.status]||"研究状況は未確認です。");
  const gate=k.diagnostic_gate||{};
  table(panel,["発走前オッズを確認","公式結果と照合","照合できた開催日"],[[
@@ -998,15 +1009,6 @@ function kairiRecap(parent) {
    k.jst_days==null?"未計測":k.jst_days+" / "+(gate.days??"—")+"日"
  ]]);
  desc(panel,"ここにあるのは調査用の件数です。予想・採点・世代はまだありません。本番のモデルや配分は変更しません。");
- const collection=k.collection;
- const sources=group(panel,"情報収集の記録");
- if (!collection) desc(sources,"確認できる収集記録はまだありません。");
- else {
-   desc(sources,"最終確認："+when(collection.created_utc)+"。"+(collection.status==="ok"?"確認完了":"一部の情報源を確認できませんでした。"));
-   const labels={official_fan_vote:"公式ファン投票",retirement_notice_review:"引退告知の確認",race_change_notice_review:"開催・出走変更の確認"};
-   table(sources,["情報源","記録件数"],Object.entries(labels).map(([key,label])=>[label,collection.known?.[key]??"未計測"]));
-   if(num(collection.added)) desc(sources,"今回の追加："+collection.added+"件。");
- }
  const scale=group(panel,"注目度と判定理由");
  desc(scale,"数字は確認できた根拠の段階。勝率や的中率ではありません。");
  const levels=[

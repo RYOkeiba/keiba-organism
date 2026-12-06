@@ -55,8 +55,7 @@ def validate_record(record, snapshot):
     if not isinstance(record.get("win_odds"), dict):
         raise ValueError("Missing official pre-race win odds")
     start = c.stamp(snapshot["scheduled_start_utc"])
-    task = dict(snapshot, pre_race_snapshot_window=[
-        c.iso(start-c.dt.timedelta(minutes=35)), c.iso(start-c.dt.timedelta(minutes=5))])
+    task = dict(snapshot, pre_race_snapshot_window=c.capture_window(snapshot["domain"], start))
     expected = pre_start_record(task, snapshot, c.stamp(record["captured_utc"]), record["win_odds"])
     if expected != record:
         raise ValueError("Orphan, late, or malformed win-odds receipt")

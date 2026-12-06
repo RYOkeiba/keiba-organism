@@ -13,7 +13,8 @@ REPORT = Path("kairi_data/status.json")
 INDEX = "https://www.jra.go.jp/news/"
 ARTICLE = re.compile(r"/news/(20[0-9]{2})([01][0-9])/([01][0-9])([0-3][0-9])[0-9]{2}\.html")
 EVENTS = ("有馬記念", "宝塚記念")
-CATEGORIES = ("official_fan_vote", "retirement_notice_review", "race_change_notice_review")
+CATEGORIES = ("official_fan_vote", "retirement_notice_review", "race_change_notice_review",
+              "jockey_event_review")
 
 
 def official_article(url):
@@ -35,6 +36,8 @@ def kind(text):
         return CATEGORIES[1]
     if any(s in text for s in ("取消・変更","騎手変更")):
         return CATEGORIES[2]
+    if "騎手" in text and any(word in text for word in ("騎乗再開", "復帰", "初騎乗", "短期免許")):
+        return CATEGORIES[3]
     return None
 
 

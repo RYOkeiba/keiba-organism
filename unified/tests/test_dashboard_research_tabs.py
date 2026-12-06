@@ -63,7 +63,8 @@ assert.match(txt(study,false),/詳しく見る.*2027-01-17/);
 const kairi=txt(page["kairi-note"]);
 assert.match(kairi,/K\.A\.I\.R\.I\. .*中央競馬専用.*発走前の単勝オッズを待っています/);
 assert.match(kairi,/0 \/ 30レース.*0 \/ 8日.*予想・採点・世代はまだありません/);
-assert.match(kairi,/情報収集の記録.*12:00 JST.*一部の情報源.*公式ファン投票 2.*今回の追加：2件/);
+assert.match(kairi,/オッズが出る前に拾った話題.*12:00 JST.*一部の情報源.*公式ファン投票 2.*今回の追加：2件/);
+assert.match(kairi,/オッズが出る前に拾った話題.*騎手の復帰・初騎乗など.*当日の市場との比較/);
 assert.match(kairi,/注目度と判定理由.*30 ｜ 気になる ｜ 0件.*90 ｜ ウマいレース ｜ 保留.*判定材料なし：20レース/);
 assert.match(kairi,/これから検証する仮説.*引退予告/);
 """

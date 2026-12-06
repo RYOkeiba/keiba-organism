@@ -53,3 +53,13 @@ class CollectionTests(unittest.TestCase):
             self.assertNotIn("races",report["attention"])
             self.assertEqual(report["attention"]["counts"]["unrated"],0)
             self.assertEqual((root/s.OBS).read_bytes(),before)
+
+
+    def test_jockey_event_is_detected_without_an_odds_feed(self):
+        notice="テスト騎手の騎乗再開について"
+        html=f'<title>JRAニュース</title><a href="{NOTICE}">{notice}</a>'
+        self.assertEqual(s.links(html,AT),[(NOTICE,"jockey_event_review")])
+        row=s.observation(NOTICE,"jockey_event_review",f"<h1>{notice}</h1>",AT)
+        self.assertFalse(row["feature_eligible"])
+        self.assertFalse(s.eligible_before(row,AT+c.dt.timedelta(hours=1)))
+        self.assertIsNone(s.kind("テスト騎手のコラム"))

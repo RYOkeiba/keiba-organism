@@ -68,8 +68,32 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(set(map(c.race_key,plan["races"])),{("jra",RID),("nar",RID)})
         self.assertEqual(len(self.sources["jra"].requested),7)
         self.assertEqual(plan["races"][0]["pre_race_snapshot_window"],
-                         [c.iso(START-dt.timedelta(minutes=n)) for n in (35,5)])
+                         [c.iso(START-dt.timedelta(minutes=n)) for n in (50,5)])
         self.assertEqual(plan["races"][0]["result_fetch_after"],c.iso(START+dt.timedelta(minutes=30)))
+
+    def test_early_jra_capture_adds_one_attempt_without_changing_nar_or_close(self):
+        self.update("plan")
+        t=START-dt.timedelta(minutes=45)
+        self.assertTrue(p.due(self.root,t,phase="capture"))
+        self.update("run",t)
+        self.assertEqual(self.sources["jra"].snapshot_calls,1)
+        self.assertEqual(self.sources["nar"].snapshot_calls,0)
+        self.assertEqual([r["domain"] for r in c.inspect(self.root)["snapshots"]],["jra"])
+        r=c.task(race("jra"))
+        self.assertFalse(c.snapshot_record(r,START-dt.timedelta(minutes=4),RUNNERS)["pre_race_valid"])
+
+    def test_legacy_signed_plan_still_valid_but_arbitrary_window_is_not(self):
+        self.update("plan")
+        plan=c.validated_plan(self.root)
+        jra=next(r for r in plan["races"] if r["domain"]=="jra")
+        jra["pre_race_snapshot_window"]=[c.iso(START-dt.timedelta(minutes=n)) for n in (35,5)]
+        del plan["sha256"]
+        c.write_json(self.root/c.PLAN,c.signed(plan))
+        self.assertFalse(p.due(self.root,START-dt.timedelta(minutes=45),phase="capture"))
+        jra["pre_race_snapshot_window"][1]=c.iso(START)
+        c.write_json(self.root/c.PLAN,c.signed(plan))
+        with self.assertRaisesRegex(ValueError,"Plan windows"):
+            c.validated_plan(self.root)
 
     def test_midwindow_capture_result_and_exactly_once(self):
         self.update("plan")

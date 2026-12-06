@@ -47,7 +47,8 @@ def _kairi_collection(root):
         known = block["known"]
         added = block.get("added")
         counts = {}
-        for key in ("official_fan_vote", "retirement_notice_review", "race_change_notice_review"):
+        for key in ("official_fan_vote", "retirement_notice_review", "race_change_notice_review",
+                    "jockey_event_review"):
             value = known.get(key)
             if type(value) is int and value >= 0:
                 counts[key] = value

@@ -146,6 +146,12 @@ def race_version(row):
     return *race_key(row), iso(stamp(row["scheduled_start_utc"]))
 
 
+def capture_window(domain, start, *, legacy=False):
+    """Give JRA one more runner pulse, without relaxing the closing deadline."""
+    lead = 50 if domain == "jra" and not legacy else 35
+    return [iso(start-dt.timedelta(minutes=lead)), iso(start-dt.timedelta(minutes=5))]
+
+
 def task(row):
     """Return a canonical task, or None only for explicitly excluded races."""
     if not isinstance(row, dict) or not RACE_FIELDS <= set(row) or set(row) - RACE_FIELDS - SOURCE_FIELDS:
@@ -171,7 +177,7 @@ def task(row):
     return {**row, "surface":{"芝":"turf","ダ":"dirt","ダート":"dirt"}.get(row["surface"],row["surface"]),
             "cancelled":row.get("cancelled", False) or row.get("status") == "cancelled",
             "scheduled_start_utc":iso(start), "scheduled_start_jst":start.astimezone(JST).isoformat(),
-            "pre_race_snapshot_window":[iso(start-dt.timedelta(minutes=35)),iso(start-dt.timedelta(minutes=5))],
+            "pre_race_snapshot_window":capture_window(domain, start),
             "result_fetch_after":iso(start+dt.timedelta(minutes=30))}
 
 
@@ -186,7 +192,10 @@ def validated_plan(root):
         raise ValueError("Repeated plan race")
     for row in all_rows:
         r = task({k:v for k,v in row.items() if k not in ("pre_race_snapshot_window","result_fetch_after")})
-        if r is None or r != row:
+        if r is None:
+            raise ValueError("Plan windows do not match start time")
+        legacy = capture_window(r["domain"], stamp(r["scheduled_start_utc"]), legacy=True)
+        if r != row and {**r, "pre_race_snapshot_window": legacy} != row:
             raise ValueError("Plan windows do not match start time")
     return rows
 
@@ -306,7 +315,8 @@ def inspect(root):
             start=stamp(row["scheduled_start_utc"])
             if kind=="snapshots":
                 if row.get("pre_race_valid") is True:
-                    if not start-dt.timedelta(minutes=35)<=value<=start-dt.timedelta(minutes=5):
+                    early, late = map(stamp, capture_window(row["domain"], start))
+                    if not early<=value<=late:
                         raise ValueError("Late snapshot marked valid")
                     validate_runners(row["runners"],cutoff=value)
                     evidence_by_sha[row["sha256"]] = v
