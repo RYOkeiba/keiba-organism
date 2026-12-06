@@ -27,6 +27,18 @@ class PublicPredictionsTest(unittest.TestCase):
             self.assertNotIn(secret,repr(v))
         self.assertEqual(v["races"][0]["prediction"]["marks"][0]["number"],2)
 
+    def test_known_race_metadata_is_public_but_not_full_roster(self):
+        d = self.fixture()
+        d["races"][0].update(race_id="202607040211",grade="G1",surface="dirt",distance=1800,
+            runners=[{"number":1,"horse_name":"Secret1","weight_carried":54},{"number":2,"horse_name":"Secret2"}])
+        row = project(d)["races"][0]
+        self.assertEqual([(key,row[key]) for key in ("name","grade","surface","distance","field_size")],
+          [("name","チャンピオンズカップ"),("grade","G1"),("surface","dirt"),("distance",1800),("field_size",2)])
+        self.assertNotIn("runners",row)
+        self.assertNotIn("Secret1",repr(row))
+        d["races"][0]["pre_race_valid"]=False
+        self.assertNotIn("field_size",project(d)["races"][0])
+
     def test_never_backfill_and_preserve_early_marks_after_result(self):
         early=self.fixture()
         v=project(early)

@@ -9,6 +9,30 @@ START_DAY = dt.date(2026, 12, 6)
 FEED = Path("docs/race-live.json")
 ARCHIVE = Path("docs/race-archive")
 MARKS = "◎○▲△★"
+# A verified featured race name, keyed by the exact official race identity.
+# The current general schedule does not store names, so do not infer others.
+RACE_NAMES = {("jra", "202607040211", "2026-12-06"): "チャンピオンズカップ"}
+PUBLIC_GRADES = frozenset(("G1", "G2", "G3", "Jpn1", "Jpn2", "Jpn3",
+                           "L", "重賞", "準重賞", "リステッド"))
+
+
+def public_metadata(race, day):
+    out = {}
+    name = RACE_NAMES.get((race["domain"], race["race_id"], day.isoformat()))
+    if name:
+        out["name"] = name
+    if race.get("surface") in ("dirt", "turf"):
+        out["surface"] = race["surface"]
+    distance = race.get("distance")
+    if type(distance) is int and 600 <= distance <= 5000:
+        out["distance"] = distance
+    if race.get("grade") in PUBLIC_GRADES:
+        out["grade"] = race["grade"]
+    numbers = {r.get("number") for r in race.get("runners", ())
+               if type(r.get("number")) is int and 1 <= r["number"] <= 30}
+    if race.get("pre_race_valid") is True and 2 <= len(numbers) <= 30:
+        out["field_size"] = len(numbers)
+    return out
 
 
 def project(dashboard, previous=None, *, day=None):
@@ -44,7 +68,8 @@ def project(dashboard, previous=None, *, day=None):
             finish = [{"place":r["place"],"number":r["number"],"name":r.get("horse_name", "")} for r in race["top_finish"]]
         out.append({"id":key,"domain":race["domain"],"venue":race["venue"],"number":race["race_no"],
                     "start":start.astimezone(c.JST).isoformat(timespec="minutes"),
-                    "cancelled":race["status"]=="cancelled","prediction":posted,"finish":finish})
+                    "cancelled":race["status"]=="cancelled","prediction":posted,"finish":finish,
+                    **public_metadata(race, day)})
     return {"date":day.isoformat(),"updated":now.astimezone(c.JST).isoformat(timespec="seconds"),"races":out}
 
 
