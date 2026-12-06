@@ -51,6 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 14
     env:
+      PUBLIC_FEED_PULSE: ${{ needs.scheduler.outputs.source }}
       UNIFIED_STAGE: runner
       PYTHONDONTWRITEBYTECODE: '1'
       OMP_NUM_THREADS: '1'

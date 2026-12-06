@@ -2,6 +2,8 @@
 import datetime as dt
 import json
 import math
+import os
+import re
 from pathlib import Path
 from . import core as c
 
@@ -74,25 +76,56 @@ def project(dashboard, previous=None, *, day=None):
     return {"date":day.isoformat(),"updated":now.astimezone(c.JST).isoformat(timespec="seconds"),"races":out}
 
 
-def _save_feed(path, feed):
+PUBLICATION_EVENTS = {
+    "native_schedule": "schedule",
+    "schedule_rerun": "schedule",
+    "manual_dispatch": "workflow_dispatch",
+    "workflow_run_fallback": "workflow_run",
+}
+PUBLICATION_WORKFLOW = (
+    "RYOkeiba/keiba-organism/.github/workflows/unified_runner.yml@refs/heads/main"
+)
+
+
+def publication_provenance(env):
+    """Return only allowlisted GitHub metadata; dispatch can come from a UI or API."""
+    if env.get("GITHUB_ACTIONS") != "true" or env.get("GITHUB_WORKFLOW_REF") != PUBLICATION_WORKFLOW:
+        return {"source": "unattributed"}
+    raw = env.get("GITHUB_EVENT_NAME", "")
+    source = env.get("PUBLIC_FEED_PULSE", "")
+    run = env.get("GITHUB_RUN_ID", "")
+    attempt = env.get("GITHUB_RUN_ATTEMPT", "")
+    if (not raw or PUBLICATION_EVENTS.get(source) != raw
+            or not re.fullmatch(r"[1-9][0-9]{0,19}", run)
+            or not re.fullmatch(r"[1-9][0-9]{0,5}", attempt)
+            or (source == "native_schedule" and attempt != "1")
+            or (source == "schedule_rerun" and attempt == "1")
+            or (source == "workflow_run_fallback" and attempt != "1")):
+        return {"source": "unattributed"}
+    return {"event": raw, "source": "dispatch" if source == "manual_dispatch" else source,
+            "run_id": run, "run_attempt": int(attempt)}
+
+
+def _save_feed(path, feed, publication):
     previous=c.read_json(path,{})
     if ("races" in feed and previous.get("date")==feed["date"] and
             previous.get("races")==feed["races"]):
         return  # A retry or report refresh is not a change to public forecasts or results.
-    c.atomic(path,(json.dumps(feed,ensure_ascii=False,allow_nan=False,separators=(",",":"))+"\n").encode())
+    c.atomic(path,(json.dumps(feed | {"publication": publication},ensure_ascii=False,allow_nan=False,separators=(",",":"))+"\n").encode())
 
 
 def publish(root, dashboard):
     previous=c.read_json(root/FEED, {})
     feed=project(dashboard,previous)
-    _save_feed(root/FEED,feed)
+    publication=publication_provenance(os.environ)
+    _save_feed(root/FEED,feed,publication)
     # Preserve the same allowlisted public view by race day. Earlier cards can
     # gain officially confirmed results, never first-time post-start marks.
     directory=root/ARCHIVE
     current=dt.date.fromisoformat(feed["date"])
     now=c.stamp(dashboard["generated_at"]).astimezone(c.JST).date()
     if feed["races"] and current<=now:
-        _save_feed(directory/(feed["date"]+".json"),feed)
+        _save_feed(directory/(feed["date"]+".json"),feed,publication)
     for offset in range(1,8):
         day=current-dt.timedelta(days=offset)
         if day<START_DAY:
@@ -108,8 +141,8 @@ def publish(root, dashboard):
         existing.update(latest)
         revised["races"]=sorted(existing.values(),key=lambda r:(r["start"],r["domain"],r["id"]))
         if not path.exists() or revised["races"]!=old_feed["races"]:
-            _save_feed(path,revised)
+            _save_feed(path,revised,publication)
     dates=sorted((p.stem for p in directory.glob("20??-??-??.json")),reverse=True)
     archive_index={"days":dates}
     if dates and c.read_json(directory/"index.json",{})!=archive_index:
-        _save_feed(directory/"index.json",archive_index)
+        c.atomic(directory/"index.json", (json.dumps(archive_index,separators=(",",":"))+"\n").encode())

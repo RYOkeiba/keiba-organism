@@ -1,8 +1,9 @@
 import unittest
-from unified.public_predictions import ARCHIVE, FEED, project, publish
+from unified.public_predictions import ARCHIVE, FEED, PUBLICATION_WORKFLOW, project, publication_provenance, publish
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+from unittest.mock import patch
 
 
 class PublicPredictionsTest(unittest.TestCase):
@@ -117,3 +118,53 @@ class PublicPredictionsTest(unittest.TestCase):
             self.assertEqual(json.loads((root/FEED).read_text())["races"][0]["finish"][0]["number"],2)
             self.assertEqual(json.loads(archive.read_text())["races"][0]["prediction"],
                              json.loads(originals[1])["races"][0]["prediction"])
+
+    def test_publication_sources_are_distinct_and_allowlisted(self):
+        env={"GITHUB_ACTIONS":"true","GITHUB_WORKFLOW_REF":PUBLICATION_WORKFLOW,
+             "GITHUB_RUN_ID":"20000000000","GITHUB_RUN_ATTEMPT":"1","GH_TOKEN":"do-not-publish"}
+        for event,pulse,attempt,source in (
+            ("schedule","native_schedule","1","native_schedule"),
+            ("schedule","schedule_rerun","2","schedule_rerun"),
+            ("workflow_dispatch","manual_dispatch","1","dispatch"),
+            ("workflow_run","workflow_run_fallback","1","workflow_run_fallback"),
+        ):
+            with self.subTest(event=event,attempt=attempt):
+                values=env|{"GITHUB_EVENT_NAME":event,"PUBLIC_FEED_PULSE":pulse,
+                            "GITHUB_RUN_ATTEMPT":attempt}
+                self.assertEqual(publication_provenance(values),
+                                 {"event":event,"source":source,"run_id":"20000000000","run_attempt":int(attempt)})
+        self.assertEqual(publication_provenance({}),{"source":"unattributed"})
+        bad=env|{"GITHUB_EVENT_NAME":"schedule","PUBLIC_FEED_PULSE":"manual_dispatch"}
+        self.assertEqual(publication_provenance(bad),{"source":"unattributed"})
+        correct=bad|{"PUBLIC_FEED_PULSE":"native_schedule"}
+        for changes in ({"GITHUB_RUN_ID":"../../test"},{"GITHUB_RUN_ATTEMPT":"2"},
+                        {"GITHUB_WORKFLOW_REF":PUBLICATION_WORKFLOW.replace("main","test")}):
+            self.assertEqual(publication_provenance(correct|changes),{"source":"unattributed"})
+
+    def test_clock_only_retry_cannot_replace_publication_source(self):
+        base={"GITHUB_ACTIONS":"true","GITHUB_WORKFLOW_REF":PUBLICATION_WORKFLOW,
+              "GITHUB_RUN_ATTEMPT":"1"}
+        manual=base | {"GITHUB_EVENT_NAME":"workflow_dispatch","PUBLIC_FEED_PULSE":"manual_dispatch",
+                       "GITHUB_RUN_ID":"111"}
+        scheduled=base | {"GITHUB_EVENT_NAME":"schedule","PUBLIC_FEED_PULSE":"native_schedule",
+                          "GITHUB_RUN_ID":"222"}
+        d=self.fixture()
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with patch.dict("os.environ",manual,clear=True):
+                publish(root,d)
+            live=root/FEED
+            archive=root/ARCHIVE/"2026-12-06.json"
+            original=live.read_bytes()
+            self.assertEqual(json.loads(original)["publication"]["source"],"dispatch")
+            with patch.dict("os.environ",scheduled,clear=True):
+                d["generated_at"]="2026-12-06T00:16:00+00:00"
+                publish(root,d)
+                self.assertEqual(live.read_bytes(),original)
+                self.assertEqual(archive.read_bytes(),original)
+                d["generated_at"]="2026-12-07T00:00:00+00:00"
+                d["races"][0].update(status="settled",result_sha256="b"*64,
+                    result_captured_utc="2026-12-06T01:10:00+00:00",top_finish=[{"place":1,"number":2}])
+                publish(root,d)
+            self.assertEqual(json.loads(live.read_text())["publication"]["run_id"],"222")
+            self.assertEqual(json.loads(archive.read_text())["publication"]["source"],"native_schedule")

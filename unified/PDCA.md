@@ -34,3 +34,5 @@
   on the next eligible card; the active training fold is frozen at promotion
   time, retained unless a future distinct candidate earns the gate. The
   imported legacy production and the S1–S5 allocation rules are independent.
+
+公開フィードの `publication` は、日付またはレース内容が変わって書き出した際の GitHub イベント・実行 ID・試行番号。単なる再実行で同じ内容なら、更新時刻も起動元も変えない。`native_schedule` は定期の初回、`schedule_rerun` はその再実行、`workflow_run_fallback` は連鎖起動、`dispatch` は UI/API の区別がつかない明示起動。`unattributed` や項目のない既存データは、自動更新の証拠にしない。
