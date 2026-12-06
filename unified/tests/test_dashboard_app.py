@@ -61,7 +61,7 @@ class DashboardAppTests(unittest.TestCase):
         self.assertEqual(json.loads(serialized.split("</script>", 1)[0]), payload)
         js = (app._ASSETS/"app.js").read_text()
         self.assertNotIn("S6_equalized_win", js.split("const mainStrategies", 1)[1].split("const archivedChoices", 1)[0])
-        self.assertIn("data.strategies.filter(m=>visibleStrategy(m)", js)
+        self.assertIn("data.strategies.filter(m=>!researchStrategy(sid(m))", js)
 
     def test_refresh_link_and_status_are_accessible(self):
         page = app.render({"schema_version":1, "races":[], "strategies":[]})
@@ -140,7 +140,9 @@ assert.equal(incidentDisposition({...failure,stage:"settle"},{official:true,stat
         self.assertNotIn('固定100円', live)
         self.assertNotIn('comparisonChoices', live)
         self.assertIn('strategyPicker(f,"戦略",draw,readDefaultStrategy())', performance)
-        self.assertIn('研究用の詳細', performance)
+        self.assertIn('詳細フィルター', performance)
+        self.assertNotIn('研究用', live)
+        self.assertNotIn('研究用', performance)
         self.assertIn('固定100円（比較用）を表示', performance)
         for label in ("純損益","回収率","的中／精算","判定待ち"):
             self.assertIn('kpi(gs,"'+label+'"', performance)
