@@ -747,6 +747,17 @@ function study(){
    }
  }
 }
+function incidentDisposition(i,r,at,publishedAt) {
+ const incidentAt=Date.parse(i.captured_utc||i.at);
+ if(i.stage==="settle"&&r&&hasOfficialResult(r)&&r.status==="settled")return "resolved";
+ if(i.stage==="capture"){
+   if(r?.pre_race_valid===true)return "resolved";
+   const start=Date.parse(r?getStart(r):i.scheduled_start_utc);
+   if(Number.isFinite(start)&&start<=at)return "missed";
+ }
+ if(i.stage==="runner"&&i.type==="publication_failure"&&Number.isFinite(incidentAt)&&publishedAt>incidentAt)return "published";
+ return "open";
+}
 function ops(){
  const panel=read("ops"), o=data.operations||{};
  const at=now(), dayJst=day(new Date(at)), shown=races.filter(r=>day(getStart(r))===dayJst);
@@ -754,13 +765,15 @@ function ops(){
  const incidents=array(o.incidents);
  const todaysIncidents=incidents.filter(r=>day(r.captured_utc||r.at)===dayJst)
    .sort((a,b)=>Date.parse(b.captured_utc||b.at)-Date.parse(a.captured_utc||a.at));
- const issues=new Map();
+ const issues=new Map(), history=new Map();
+ const publishedAt=/^[0-9a-f]{40}$/i.test(data.source_commit||"")?Date.parse(data.generated_at||data.generated_utc):NaN;
  for(const i of todaysIncidents){
    const r=races.find(x=>x.race_id===i.race_id&&(!i.scheduled_start_utc||getStart(x)===i.scheduled_start_utc));
-   if(i.stage==="settle"&&r&&hasOfficialResult(r)&&r.status==="settled")continue;
-   if(i.stage==="capture"&&r?.pre_race_valid===true)continue;
-   const key=JSON.stringify([i.race_id||null,i.scheduled_start_utc||null,i.stage||null]);
-   if(!issues.has(key))issues.set(key,{i,r});
+   const disposition=incidentDisposition(i,r,at,publishedAt);
+   if(disposition==="resolved")continue;
+   const key=JSON.stringify([i.race_id||null,i.scheduled_start_utc||null,i.stage||null,disposition]);
+   const bucket=disposition==="open"?issues:history;
+   if(!bucket.has(key))bucket.set(key,{i,r,disposition});
  }
  const next=races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed");
  const waiting=next?predictionTiming(next,at):null;
@@ -782,7 +795,15 @@ function ops(){
    desc(notice,date+target+"｜"+reason);
    desc(notice,"最新の失敗記録： "+when(i.captured_utc||i.at));
  }
- if(issues.size)desc(notice,"この件数はまだ解決を確認できない記録です。システム全体の停止を示すものではありません。");
+ if(issues.size)desc(notice,"公式結果の取得や配信は後続の処理で再試行します。原因の修正や再試行の成功を保証する表示ではありません。");
+ if(history.size){
+   const earlier=group(panel,"いま対応待ちではない記録");
+   for(const {i,r,disposition} of history.values()){
+     const target=r?raceLabel(r):i.race_id?clean(i.race_id):"配信";
+     desc(earlier,target+"｜"+(disposition==="missed"?"発走前の取得窓が終了。予想は後付けしません。":"その後のダッシュボード配信を確認。失敗した回の全処理の復旧は未確認。"));
+     desc(earlier,"失敗記録： "+when(i.captured_utc||i.at));
+   }
+ }
  desc(notice,next?"次の発走："+raceLabel(next)+" "+hhmm(Date.parse(getStart(next)))+" JST ／ "+waiting.label+" "+waiting.detail:"次の発走予定は未確認です。");
  const intro=group(panel,"いまの状況");
  desc(intro,"画面のデータがいつ更新されたか、出馬表や結果がどこまでそろったかを確認できます。");

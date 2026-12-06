@@ -91,6 +91,28 @@ assert.equal(liveMode({start:"unknown"},at),null);
         subprocess.run(["node","-e",function+harness],check=True,timeout=10)
         self.assertIn('[["upcoming","これから"],["judging","判定待ち"],["results","結果"]]',js)
 
+    @unittest.skipUnless(shutil.which("node"), "Node needed for incident classification")
+    def test_incident_disposition_requires_evidence_and_never_backfills(self):
+        js = (app._ASSETS/"app.js").read_text()
+        helper = js[js.index("function incidentDisposition"):js.index("function ops(){")]
+        script = r"""
+const assert=require("node:assert/strict");
+const getStart=r=>r.scheduled_start_utc, hasOfficialResult=r=>r.official===true;
+const stamp=s=>Date.parse("2026-12-06T"+s+":00Z");
+const failure={captured_utc:"2026-12-06T02:00:00Z"};
+const capture={...failure,stage:"capture",scheduled_start_utc:"2026-12-06T03:00:00Z"};
+const publish={...failure,stage:"runner",type:"publication_failure"};
+assert.equal(incidentDisposition(capture,null,stamp("02:50"),NaN),"open");
+assert.equal(incidentDisposition(capture,null,stamp("03:00"),NaN),"missed");
+assert.equal(incidentDisposition(capture,{pre_race_valid:true},stamp("03:05"),NaN),"resolved");
+assert.equal(incidentDisposition(publish,null,stamp("04:00"),NaN),"open");
+assert.equal(incidentDisposition(publish,null,stamp("04:00"),stamp("03:00")),"published");
+assert.equal(incidentDisposition({...publish,type:"test_failure"},null,stamp("04:00"),stamp("03:00")),"open");
+assert.equal(incidentDisposition({...failure,stage:"settle"},{official:true,status:"result_only"},stamp("04:00"),NaN),"open");
+assert.equal(incidentDisposition({...failure,stage:"settle"},{official:true,status:"settled"},stamp("04:00"),NaN),"resolved");
+"""
+        subprocess.run(["node","-e",helper+script],check=True,timeout=10)
+
     def test_theme_and_friday_are_embedded(self):
         page = app.render({"schema_version":1, "races":[], "strategies":[]})
         self.assertIn("prefers-color-scheme:dark", page)
