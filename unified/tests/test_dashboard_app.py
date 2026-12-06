@@ -116,7 +116,12 @@ assert.equal(liveMode({start:"unknown"},at),null);
         performance = js.split("function returns()", 1)[1].split("function brain()", 1)[0]
         self.assertIn('mainChoices,draw,defaultStrategy', live)
         self.assertNotIn('comparisonChoices', live)
-        self.assertIn('comparisonChoices,draw,defaultStrategy', performance)
+        self.assertIn('mainChoices,draw,defaultStrategy', performance)
+        self.assertIn('研究用の詳細', performance)
+        self.assertIn('固定100円（比較用）を表示', performance)
+        for label in ("純損益","回収率","的中／精算","判定待ち"):
+            self.assertIn('kpi(gs,"'+label+'"', performance)
+        self.assertIn('researchOutput.append(archive)', performance)
         self.assertIn('const defaultStrategy = "S3_quinella_wide_focus";', js)
         self.assertIn('固定100円（比較用）', js)
         self.assertIn('ps.filter(x=>sid(x)!=="fixed100")', js)

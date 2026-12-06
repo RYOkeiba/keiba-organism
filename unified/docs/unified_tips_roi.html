@@ -141,7 +141,11 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 .race{scroll-margin-top:4.1rem}
 .return-filters{flex:1 1 100%}
 .return-filters>.filters{margin:.25rem 0}
-.returns-top{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.returns-overview{padding:.7rem;border:1px solid var(--rule);border-radius:.7rem;margin:.45rem 0 .8rem}
+.returns-overview h3,.returns-overview .hint{margin:.1rem 0 .35rem}
+.returns-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.returns-compare{align-self:end;min-height:44px;display:flex;align-items:center}
+@media(min-width:42rem){.returns-top{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .returns-top .kpi{padding:.55rem;overflow-wrap:anywhere}
 .returns-top .kpi strong{font-size:clamp(.84rem,3.8vw,1.45rem)}
 .returns-top .kpi:first-child{border-color:var(--blue);background:var(--tint)}
@@ -796,7 +800,6 @@ const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wi
   "S4_trio_leverage","S5_adaptive_allocator"];
 const strategyNames=["5券種に均等配分","本命の複勝を厚く","馬連・ワイド重視","三連複重視","確信度で配分を調整"];
 const mainChoices = mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
-const comparisonChoices = [...mainChoices,["fixed100","固定100円（比較用）"]];
 const defaultStrategy = "S3_quinella_wide_focus";
 const policy = {
  S1_equal_5types:"バランス型：単勝・複勝・馬連・ワイド・三連複に均等配分",
@@ -1165,7 +1168,7 @@ function returnsRange(period,today,availableDays) {
   start.setUTCDate(start.getUTCDate()-Number(period)+1);
   return [start.toISOString().slice(0,10),today];
 }
-function returnsSelection(races,from,through,domain,role,model,version,strategy) {
+function returnsSelection(races,from,through,domain,role,model,version,strategy,at=Infinity) {
   const rows=[];let pending=0,ambiguous=0;
   if(!from||!through) return {rows,pending,ambiguous};
   for(const r of races) {
@@ -1179,55 +1182,68 @@ function returnsSelection(races,from,through,domain,role,model,version,strategy)
       const {p,z}=found[0];
       rows.push({...z,outcomes:array(p.settlement.outcomes),r});
     } else if(found.length>1) ambiguous++;
-    else if(candidates.length&&r.status!=="cancelled") pending++;
+    else if(candidates.length&&r.status!=="cancelled"&&Date.parse(getStart(r))<=at) pending++;
   }
   return {rows,pending,ambiguous};
 }
 function returns() {
- const panel=read("returns"),f=div(panel,"filters"),out=div(panel,"");
+ const panel=read("returns"),overview=div(panel,"returns-overview"),f=div(panel,"filters"),out=div(panel,"");
+ const moreFilters=node("details",null,"return-filters section");
+ moreFilters.append(node("summary","研究用の詳細"));
+ panel.append(moreFilters);
+ const advanced=div(moreFilters,"filters"), researchOutput=div(moreFilters,"");
  const period=choices(f,"期間（JST）",[...returnsPeriods,["date","日付指定"]],draw,"1");
  const dayLabel=node("label","指定する開催日（JST）"), selectedDay=node("input");
  selectedDay.type="date";selectedDay.value=day(new Date(now()));selectedDay.max=selectedDay.value;
  dayLabel.append(selectedDay);f.append(dayLabel);selectedDay.addEventListener("change",draw);
- const moreFilters=node("details",null,"return-filters");moreFilters.append(node("summary","区分・モデル・配分版で絞る"));
- const advanced=div(moreFilters,"filters");
- const domain=choices(advanced,"区分",[["","中央＋地方"],["jra","中央（JRA）"],["nar","地方（NAR）"]],draw);
+ const domain=choices(f,"区分",[["","中央＋地方"],["jra","中央（JRA）"],["nar","地方（NAR）"]],draw);
  const role=choices(advanced,"モデルの種類",[["shadow","検証中の候補"],["baseline","本番"]],draw);
  const modelIDs=[...new Set(races.flatMap(r=>displayedPortfolios(r).map(p=>p.model_id)).filter(Boolean))];
  const model=choices(advanced,"予想モデル",[["","全モデル（参考）"],...modelIDs.map(i=>[i,modelText(i)])],draw,modelIDs.includes("race_relative_calibrated_v4")?"race_relative_calibrated_v4":"");
  const versions=[...new Set(races.flatMap(r=>displayedPortfolios(r).map(p=>p.allocation_version||"legacy")))];
  const version=choices(advanced,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
- const strategy=choices(f,"戦略",comparisonChoices,draw,defaultStrategy);
+ const strategy=choices(f,"戦略",mainChoices,draw,defaultStrategy);
+ const compareLabel=node("label",null,"returns-compare");
+ const compareFixed=node("input");compareFixed.type="checkbox";
+ compareLabel.append(compareFixed,document.createTextNode(" 固定100円（比較用）を表示"));
+ advanced.append(compareLabel);compareFixed.addEventListener("change",draw);
  const policyHint=div(f,"filter-policy hint");
- f.append(moreFilters);
  policyHint.id="returns-strategy-policy";policyHint.setAttribute("aria-live","polite");
  strategy.setAttribute("aria-describedby",policyHint.id);
  function draw() {
-   out.replaceChildren();
-   const today=day(new Date(now()));
+   overview.replaceChildren();out.replaceChildren();researchOutput.replaceChildren();
+   const at=now(), today=day(new Date(at));
+   const selected=compareFixed.checked?"fixed100":strategy.value;
+   strategy.disabled=compareFixed.checked;
    dayLabel.hidden=period.value!=="date";
    const [from,through]=period.value==="date"?
      (selectedDay.value&&selectedDay.value<=today?[selectedDay.value,selectedDay.value]:[null,null]):
      returnsRange(period.value,today,races.map(r=>day(getStart(r))));
    const range=node("p",from===null?"集計可能な掲載期間なし（JST）":
       "集計期間（JST）："+(from===through?from:from+" ～ "+through),"hint");
-   range.setAttribute("role","status");out.append(range);
-   const selectPeriod=id=>returnsSelection(races,from,through,domain.value,role.value,model.value,version.value,id);
-   const {rows,pending,ambiguous}=selectPeriod(strategy.value);
-   policyHint.textContent=policy[strategy.value]||(strategy.value==="fixed100"?"同じ予想で配分の効果を比べる研究用": "");
-   const gs=div(out,"kpis returns-top");
-   const t0=rows.length?sum(rows):null;
+   range.setAttribute("role","status");
+   const selectPeriod=id=>returnsSelection(races,from,through,domain.value,role.value,model.value,version.value,id,at);
+   const {rows,pending,ambiguous}=selectPeriod(selected);
+   policyHint.textContent=policy[selected]||(compareFixed.checked?"同じ予想で配分の効果を比べる研究用": "");
+   overview.append(node("h3",period.value==="1"?"今日の収支":"選択期間の収支"),
+                   node("p",(mainChoices.find(([id])=>id===selected)?.[1]||"固定100円（比較用）")+" · "+scopeText(domain.value||"total"),"hint"),range);
+   const gs=div(overview,"kpis returns-top");
+   const t0=rows.length?sum(rows):null, rate=t0?roi(t0):null;
    kpi(gs,"純損益",netKpiText(t0?.net),t0?.net);
-   kpi(gs,"投資額",t0?yen(t0.stake):"未計測");
-   kpi(gs,"払戻",t0?yen(t0.payout):"未計測");
-   desc(out,(t0?"返還 "+yen(t0.refund)+" ／ ":"")+"精算済み "+rows.length+"R ／ 未精算 "+pending+"R"+(ambiguous?" ／ 重複比較を除外 "+ambiguous+"R":""));
+   kpi(gs,"回収率",pct(num(rate)?100+rate:null),rate);
+   kpi(gs,"的中／精算",rows.filter(row=>row.hits).length+" / "+rows.length+"R");
+   kpi(gs,"判定待ち",pending+"R");
+   if(ambiguous)desc(overview,"同じレースに比較対象が複数あるため "+ambiguous+"R を除外。");
    const analysis=node("details",null,"section");
    analysis.append(node("summary","内訳・推移を見る"));out.append(analysis);
    desc(analysis,"回収率は元の金額を100%とした割合。純損益率はそこからの増減で、100%回収なら0%です。");
    const d=div(analysis,"kpis");
+   kpi(d,"投資額",t0?yen(t0.stake):"未計測");
+   kpi(d,"払戻",t0?yen(t0.payout):"未計測");
+   kpi(d,"返還",t0?yen(t0.refund):"未計測");
    if(rows.length) {
      const t=sum(rows), p=series(rows), span="累積 "+rows.length+"R";
-     [["回収率",pct(num(roi(t))?100+roi(t):null),roi(t)],["純損益率",pct(roi(t)),roi(t)],["最大の落ち込み",yen(Math.min(...p.dd))]].forEach(x=>kpi(d,...x));
+     [["純損益率",pct(roi(t)),roi(t)],["最大の落ち込み",yen(Math.min(...p.dd))]].forEach(x=>kpi(d,...x));
      const plots=group(analysis,"レース順の損益推移");
      chart(plots,"累積損益",p.equity,yen,{zero:"¥0",last:span,xTitle:"発走順 →"});
      chart(plots,"ドローダウン",p.dd,yen,{zero:"¥0",drawdown:true,last:span,xTitle:"発走順 →"});
@@ -1240,14 +1256,14 @@ function returns() {
      const coupons=rows.flatMap(row=>row.outcomes.map(o=>({r:{kind:o.kind},stake:o.stake_jpy,payout:o.payout_jpy,refund:o.refund_jpy,net:o.payout_jpy+o.refund_jpy-o.stake_jpy})));
      breakdown(analysis,"券種別",coupons,r=>names[r.kind]||clean(r.kind));
    } else desc(out,"選択条件に一致する精算済レースはありません。");
-   table(group(analysis,"選択期間の戦略別集計"),["戦略","精算R","未精算R","実質投資","払戻","純損益","純損益率"],
-     comparisonChoices.map(([id,label])=>{
+   table(group(analysis,"選択期間の戦略別集計"),["戦略","精算R","判定待ちR","実質投資","払戻","純損益","純損益率"],
+     mainChoices.map(([id,label])=>{
        const result=selectPeriod(id);
        const t=sum(result.rows),measured=result.rows.length>0;
        return [label,result.rows.length,result.pending,yen(measured?t.stake-t.refund:null),yen(measured?t.payout:null),
                signed(measured?t.net:null),pct(measured?roi(t):null)];
      }),true);
-   const archive=node("details");archive.append(node("summary","全期間の台帳資料（期間選択の対象外）"));out.append(archive);
+   const archive=node("details");archive.append(node("summary","全期間の台帳資料（期間選択の対象外）"));researchOutput.append(archive);
    const moves=data.strategies.filter(m=>visibleStrategy(m)&&clean(m.scope||m.domain).toLowerCase()===(domain.value||"total")&&
       (!m.regime||m.regime==="all")&&(!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&
       (!version.value||m.allocation_version===version.value));
@@ -1260,8 +1276,8 @@ function returns() {
       ![m.best_strategy_id,m.best_strategy,m.leading_strategy_id].includes("S6_equalized_win") && clean(m.scope).toLowerCase()===(domain.value||"total")&&
       (!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&(!version.value||m.allocation_version===version.value));
    table(group(archive,"配分分析（参考・自動変更なし）"),["確信度","モデル","配分版","状態","次の検証"],recs.map(m=>[m.regime,m.model_id,m.allocation_version,researchStatus(m.status),m.next_hypothesis||m.next_rule_hypothesis||m.suggestion]));
-   if(strategy.value==="fixed100") {
-       desc(out,"同じ予想で配分の効果を比較する研究用の対照です。実購入ではありません。");
+   if(compareFixed.checked) {
+       desc(researchOutput,"同じ予想で配分の効果を比較する研究用の対照です。実購入ではありません。");
        const summary=array(data.fixed100).filter(m=>clean(m.scope).toLowerCase()===(domain.value||"total")&&m.model_role===role.value);
        table(group(archive,"固定100円・券種別の台帳集計"),["分析対象","券種","件数","投資","返還","払戻","純損益","純損益率"],summary.map(m=>[m.model_id,names[m.kind]||m.kind,m.eligible_races,yen(m.total_stake_jpy),yen(m.total_refund_jpy),yen(m.total_payout_jpy),signed(m.net_profit_jpy),pct(m.roi_pct)]));
    }

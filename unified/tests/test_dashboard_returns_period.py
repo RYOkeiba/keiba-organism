@@ -62,6 +62,11 @@ assert.deepEqual(returnsRange("90",today,days),["2025-10-04","2026-01-01"]);
 assert.deepEqual(returnsRange("all",today,days),["2025-12-31","2026-01-01"]);
 assert.deepEqual(returnsRange("all",today,[]),[null,null]);
 const choose=(period,id=strategy)=>returnsSelection(races,...returnsRange(period,today,days),"jra","shadow","m","full_budget_v2",id);
+const upcomingOnly={...races.find(x=>x.portfolios.length),domain:"jra",status:"pending",scheduled_start_utc:today+"T10:00:00Z",
+                    portfolios:[{strategy_id:strategy,model_role:"shadow",model_id:"m",allocation_version:"full_budget_v2"}]};
+assert.equal(returnsSelection([upcomingOnly],today,today,"jra","shadow","m","full_budget_v2",strategy,Date.parse(today+"T09:59:59Z")).pending,0);
+assert.equal(returnsSelection([upcomingOnly],today,today,"jra","shadow","m","full_budget_v2",strategy,Date.parse(today+"T10:00:00Z")).pending,1);
+
 const one=choose("1");
 assert.deepEqual(one.rows.map(x=>x.r.race_id),["today","refunded"]);
 assert.equal(one.pending,1);
