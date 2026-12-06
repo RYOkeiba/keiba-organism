@@ -168,6 +168,10 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 .market-pick{min-width:0;display:flex;flex-direction:column;gap:.16rem;padding:.45rem;border-radius:.52rem;background:var(--surface);border:1px solid var(--rule);overflow-wrap:anywhere}
 .market-pick strong{font-size:.89rem;line-height:1.36}.market-pick small{font-size:.73rem;line-height:1.33}
 .market-details{margin:.25rem 0 0}.market-details summary{font-size:.84rem;min-height:44px}
+
+/* Keep all three race states in one row on small phones. */
+.live-switch.sticky-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.live-switch.sticky-switch button{min-width:0;padding:.32rem .25rem;white-space:nowrap;font-size:clamp(.85rem,3.65vw,1rem)}
 </style><script id="theme-script">(() => {
   "use strict";
   const key = "keiba.research.theme.v1";
@@ -639,6 +643,14 @@ const hhmm = x=>clockJst.format(new Date(x));
 const forecastRows = r=>array(r.portfolios).filter(x=>x.forecast_status!=="withheld_uniform"&&array(x.marks).length);
 const hasOfficialResult = r=>!!r.result_captured_utc||array(r.top_finish).length>0||["settled","result_only"].includes(r.status);
 const isUpcoming = (r,at)=>Date.parse(getStart(r))>at&&r.status!=="cancelled"&&!hasOfficialResult(r);
+// "判定待ち" describes result availability, not the virtual settlement state.
+function liveMode(r,at){
+ if(r.status==="cancelled"||r.status==="unconfirmed")return null;
+ if(hasOfficialResult(r))return "results";
+ const start=Date.parse(getStart(r));
+ return Number.isFinite(start)?(start>at?"upcoming":"judging"):null;
+}
+
 function predictionTiming(r,at) {
   if(r.status==="cancelled") return {label:"開催取消",detail:""};
   const earliest=forecastRows(r).map(row=>Date.parse(row.captured_utc)).filter(Number.isFinite).sort((a,b)=>a-b)[0];
@@ -738,7 +750,7 @@ function marketRace(parent,r){
 function card(out,r,pick,{compact=false,at=now()}={}) {
   const article=node("article",null,"race"), row=div(article,"row");
   article.id="live-race-"+races.indexOf(r); article.tabIndex=-1;
-  const pastLabel=compact&&!hasOfficialResult(r)&&r.status!=="cancelled"?"結果未取得":null;
+  const pastLabel=compact&&!hasOfficialResult(r)&&r.status!=="cancelled"?"判定待ち":null;
   row.append(node("h3",raceLabel(r)),node("span",pastLabel||status[r.status]||clean(r.status),"badge"));
   const raceDetails=[{turf:"芝",dirt:"ダート"}[r.surface],num(r.distance)?r.distance+"m":null,
                       r.grade&&!["unclassified","ungraded"].includes(r.grade)?r.grade:null].filter(Boolean);
@@ -810,17 +822,24 @@ function live() {
   const f=div(filterBox,"filters");
   const out=div(content,""), dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
   const today=day(new Date(now())), nextDate=day(getStart(races.find(r=>isUpcoming(r,now()))||{}));
-  let mode="upcoming",limit=12, activeVenue="";
-  const started=node("button","これから"), done=node("button","結果");
+  const modes=[["upcoming","これから"],["judging","判定待ち"],["results","結果"]];
+  let mode="upcoming",limit=12,activeVenue="",priorMode=null;
+  try{priorMode=sessionStorage.getItem("keiba.dashboard.liveMode.v1");}catch{}
+  if(modes.some(([id])=>id===priorMode))mode=priorMode;
+  const segments=modes.map(([id,label])=>[node("button",label),id]);
+  function changeMode(id){
+    mode=id;
+    try{sessionStorage.setItem("keiba.dashboard.liveMode.v1",id);}catch{}
+  }
   controls.setAttribute("role","group");controls.setAttribute("aria-label","LIVEの表示");
-  for(const [button,id] of [[started,"upcoming"],[done,"results"]]){
+  for(const [button,id] of segments){
     button.type="button";controls.append(button);
     button.addEventListener("click",()=>{
-      mode=id;limit=12;
-      if(id==="results"&&!races.some(r=>day(getStart(r))===date.value&&hasOfficialResult(r))) {
-        const last=races.filter(hasOfficialResult).filter(r=>(!domain.value||r.domain===domain.value)&&(!activeVenue||r.domain+":"+r.venue_code===activeVenue)).at(-1);
+      changeMode(id);limit=12;
+      if(id==="results"&&date.value===today&&!races.some(r=>day(getStart(r))===date.value&&liveMode(r,now())==="results")) {
+        const last=races.filter(r=>liveMode(r,now())==="results").filter(r=>(!domain.value||r.domain===domain.value)&&(!activeVenue||r.domain+":"+r.venue_code===activeVenue)).at(-1);
         if(last)date.value=day(getStart(last));
-      } else if(id==="upcoming"&&dates.includes(today))date.value=today;
+      }
       draw();
     });
   }
@@ -839,7 +858,7 @@ function live() {
     if(!r){box.append(node("strong","該当レースなし"));return;}
     const button=node("button",raceLabel(r),"glance-link");button.type="button";
     button.addEventListener("click",()=>{
-      mode=modeToShow;date.value=day(getStart(r));domain.value=r.domain;activeVenue=r.domain+":"+r.venue_code;
+      changeMode(modeToShow);date.value=day(getStart(r));domain.value=r.domain;activeVenue=r.domain+":"+r.venue_code;
       limit=12;draw();jumpTo(r);
     });
     box.append(button);
@@ -855,19 +874,21 @@ function live() {
     const at=now();
     quick.replaceChildren();out.replaceChildren();
     policyHint.textContent=policy[strategy.value]||"";
-    const publicResults=races.filter(hasOfficialResult);
+    const publicResults=races.filter(r=>liveMode(r,at)==="results");
     glance(races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"),"次の発走","upcoming");
     glance(publicResults.at(-1),"直近の確定結果","results");
-    started.setAttribute("aria-pressed",String(mode==="upcoming"));done.setAttribute("aria-pressed",String(mode==="results"));
+    for(const [button,id] of segments)button.setAttribute("aria-pressed",String(mode===id));
     for(const o of venue.options) o.hidden=!!o.value&&!!domain.value&&!o.value.startsWith(domain.value+":");
     venue.value=activeVenue;
     const shown=races.filter(r=>(!date.value||day(getStart(r))===date.value)&&
       (!domain.value||r.domain===domain.value)&&(!venue.value||r.domain+":"+r.venue_code===venue.value)&&
-      isUpcoming(r,at)===(mode==="upcoming"));
+      liveMode(r,at)===mode);
     if(mode==="results")shown.sort((a,b)=>Number(hasOfficialResult(b))-Number(hasOfficialResult(a)) || ordered(b,a));
     const count=div(out,"hint");count.setAttribute("aria-live","polite");
-    count.textContent=(mode==="upcoming"?"発走が近い順":"新しい順")+" · "+shown.length+"レース";
-    if(!shown.length){desc(out,mode==="upcoming"?"この条件で、これからのレースはありません。":"この条件で、発走予定時刻を過ぎたレースはありません。");return;}
+    count.textContent=({upcoming:"発走が近い順",judging:"発走予定順 · 公式結果待ち",results:"新しい順"}[mode])+" · "+shown.length+"レース";
+    if(!shown.length){desc(out,({upcoming:"この条件で、これからのレースはありません。",
+        judging:"この条件で、判定待ちのレースはありません。",
+        results:"この条件で、公式結果が届いたレースはありません。"}[mode]));return;}
     if(mode==="results"&&venue.value&&date.value){
       const shortcuts=div(out,"race-jumps");
       shortcuts.setAttribute("role","group");shortcuts.setAttribute("aria-label","レース番号へ移動");
@@ -877,14 +898,23 @@ function live() {
       }
     } else if(mode==="results") desc(out,"開催日と競馬場を選ぶと、レース番号から直接飛べます。");
     const list=div(out,"races");
-    for(const r of shown.slice(0,limit))card(list,r,strategy.value,{compact:mode==="results",at});
+    for(const r of shown.slice(0,limit))card(list,r,strategy.value,{compact:mode!=="upcoming",at});
     if(shown.length>limit){
       const more=node("button","さらに12件表示","more");more.type="button";
       more.addEventListener("click",()=>{const first=shown[limit];limit+=12;draw();jumpTo(first);});out.append(more);
     }
   }
-  if(date.value && !races.some(r=>day(getStart(r))===date.value&&isUpcoming(r,now()))) mode="results";
+  if(!priorMode&&date.value&&!races.some(r=>day(getStart(r))===date.value&&liveMode(r,now())==="upcoming")){
+    mode=races.some(r=>day(getStart(r))===date.value&&liveMode(r,now())==="judging")?"judging":"results";
+  }
+  function currentStatuses(){return races.map(r=>liveMode(r,now())||"").join(",");}
+  let recentStatuses=currentStatuses();
   draw();
+  setInterval(()=>{
+    if($("panel-live").hidden)return;
+    const latest=currentStatuses();
+    if(latest!==recentStatuses){recentStatuses=latest;draw();}
+  },30000);
 }
 function settlement(p) {
   const z=p.settlement;
