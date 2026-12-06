@@ -974,8 +974,16 @@ function studyHistory(note, studyRows) {
 
 function kairiRecap(parent) {
  const k=data.kairi_research;
- if(!k||k.domain!=="jra")return;
- const panel=group(parent,"K.A.I.R.I.");
+ const hero=group(parent,"K.A.I.R.I.");
+ hero.classList.add("friday-hero","kairi-hero");
+ const avatar=$("kairi-avatar");
+ if(avatar?.content?.childElementCount)hero.prepend(avatar.content.cloneNode(true));
+ else hero.classList.add("without-avatar");
+ const title=div(hero,"");
+ title.append(hero.querySelector("h3"));
+ desc(title,"中央競馬の人気と実力のズレを調べる、独立した研究室。");
+ if(!k||k.domain!=="jra"){desc(parent,"配信された研究記録はまだありません。");return;}
+ const panel=parent;
  const statuses={
    waiting_for_verified_pre_race_odds:"確認できる発走前の単勝オッズを待っています。",
    insufficient_paired_results:"同じレースの発走前オッズと公式結果を集めています。まだ判断には早いです。",
@@ -1007,7 +1015,6 @@ function kairiRecap(parent) {
 }
 
 function studyRecap(parent) {
- kairiRecap(parent);
  const s=data.study||{}, rows=vals(s.domains), queue=array(data.research_queue);
  const note=group(parent,"学習ノート｜直近のStudy");
  if(!rows.length){desc(note,"研究の実行結果はまだ配信されていません。");studyHistory(note,rows);return;}
@@ -1064,7 +1071,8 @@ function studyRecap(parent) {
 
 function friday(){
  const panel=read("friday"), notes=read("study"), o=data.operations||{};
- const subnav=$("panel-friday").querySelector(".friday-sections");panel.before(subnav);
+ const outer=$("panel-friday");
+ panel.before(outer.querySelector(".lab-rooms"),outer.querySelector(".friday-sections"));
  const hero=group(panel,"F.R.I.D.A.Y.");hero.classList.add("friday-hero");hero.replaceChildren();
  hero.append($("friday-pet").content.cloneNode(true));
  const current=div(hero,"");
@@ -1130,10 +1138,10 @@ function friday(){
  window.addEventListener("hashchange",()=>{if(location.hash==="#friday")update();});
 }
 
-live();calendar();returns();brain();study();ops();friday();
+live();calendar();returns();brain();study();ops();friday();kairiRecap(read("kairi"));
 const aliases={predictions:"live",performance:"returns",analysis:"returns",settlements:"returns"};
 const buttons=Array.from($("navigation").querySelectorAll("button"));
-const trainingModes=["friday","brain","study"];
+const trainingModes=["friday","brain","study","kairi"];
 function activate(focus=false) {
  const raw=location.hash.slice(1), hash=aliases[raw]||raw;
  const archive=hash==="archive", opsPanel=hash==="ops";
@@ -1150,7 +1158,11 @@ function activate(focus=false) {
    if(on&&focus)b.focus();
  }
  $("panel-friday").querySelector(".body").hidden=training&&hash!=="friday";
- for(const mode of ["brain","study"])$("panel-"+mode).hidden=hash!==mode;
+ $("panel-friday").querySelector(".friday-sections").hidden=hash==="kairi";
+ for(const a of $("panel-friday").querySelectorAll(".lab-rooms a")){
+   if(a.hash===(hash==="kairi"?"#kairi":"#friday"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+ }
+ for(const mode of ["brain","study","kairi"])$("panel-"+mode).hidden=hash!==mode;
  for(const a of $("panel-friday").querySelectorAll(".friday-sections a")){
    const on=a.hash==="#"+(training?hash:"friday");
    if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
@@ -1171,7 +1183,7 @@ source.append(node("small","表示元 "+clean(data.source_commit).slice(0,12)));
 const updateLink=$("dash-refresh"), updateStatus=$("refresh-status");
 const updateKey="keiba.dashboard.refresh.v1";
 const stamp=data.generated_at||data.generated_utc;
-const routes=["live","calendar","returns","friday","brain","study","ops","archive"];
+const routes=["live","calendar","returns","friday","brain","study","kairi","ops","archive"];
 const view=()=>{const raw=location.hash.slice(1);return routes.includes(raw)?raw:(aliases[raw]||"live");};
 const showRefresh=text=>{updateStatus.hidden=false;updateStatus.textContent=text;};
 if(updateLink&&updateStatus){

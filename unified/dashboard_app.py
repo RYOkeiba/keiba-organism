@@ -7,7 +7,7 @@ import re
 
 _TABS = (
     ("live", "今日", "予想と結果"), ("calendar", "日程", "開催カレンダー"), ("returns", "収支", "仮想収支"),
-    ("friday", "育成", "F.R.I.D.A.Y. 育成室"),
+    ("friday", "育成", "研究ラボ"),
 )
 _ASSETS = Path(__file__).with_name("dashboard_assets")
 
@@ -20,11 +20,15 @@ def embed_json(payload):
 
 def training_screens():
     return (
-        '<nav class="friday-sections" aria-label="育成室の表示">'
+        '<nav class="lab-rooms" aria-label="研究室を選ぶ">'
+        '<a href="#friday">F.R.I.D.A.Y.<small>中央・地方の予想と学習</small></a>'
+        '<a href="#kairi">K.A.I.R.I.<small>中央の人気と実力の差</small></a></nav>'
+        '<nav class="friday-sections" aria-label="F.R.I.D.A.Y.の表示">'
         '<a href="#friday">いまの判断</a><a href="#brain">予想の成績</a>'
         '<a href="#study">学習ノート・改善</a></nav>'
         '<section id="panel-brain" hidden><h3>予想の成績</h3><div class="body"></div></section>'
         '<section id="panel-study" hidden><h3>学習ノート・改善</h3><div class="body"></div></section>'
+        '<section id="panel-kairi" aria-label="K.A.I.R.I.の部屋" hidden><div class="body"></div></section>'
     )
 
 
@@ -48,6 +52,10 @@ def render(payload, *, fallback_html=""):
     js = (_ASSETS / "app.js").read_text(encoding="utf-8")
     theme_js = (_ASSETS / "theme.js").read_text(encoding="utf-8")
     pet = (_ASSETS / "friday.webp.b64").read_text(encoding="ascii").strip()
+    kairi_path = _ASSETS / "kairi.webp.b64"
+    kairi = kairi_path.read_text(encoding="ascii").strip() if kairi_path.is_file() else ""
+    avatar = (f'<img src="data:image/webp;base64,{kairi}" width="144" height="144" '
+              'alt="K.A.I.R.I.の正面アバター">' if kairi else "")
     main = (f'<header class="mast"><div><span class="brand">JRA / NAR · 研究専用</span>'
             f'<h1>{title}</h1><p>発走前に固定した予想と、公式結果による仮想精算</p></div>'
             f'<div class="mast-actions"><a href="#ops" id="ops-link" class="ops-pill" hidden>稼働</a>'
@@ -70,7 +78,7 @@ def render(payload, *, fallback_html=""):
             f'<meta name="theme-color" content="#f4f6f8" id="theme-light" media="(prefers-color-scheme: light)">'
             f'<meta name="theme-color" content="#0f1724" id="theme-dark" media="(prefers-color-scheme: dark)">'
             f'<title>{title}</title><style>{css}</style><script id="theme-script">{theme_js}</script>'
-            f'</head><body>{main}<template id="friday-pet"><img src="data:image/webp;base64,{pet}" width="144" height="156" alt="F.R.I.D.A.Y.のペットアバター"></template><script type="application/json" id="dashboard-data">{embed_json(payload)}</script>'
+            f'</head><body>{main}<template id="friday-pet"><img src="data:image/webp;base64,{pet}" width="144" height="156" alt="F.R.I.D.A.Y.のペットアバター"></template><template id="kairi-avatar">{avatar}</template><script type="application/json" id="dashboard-data">{embed_json(payload)}</script>'
             f'<script>{js}</script></body></html>\n')
 
 

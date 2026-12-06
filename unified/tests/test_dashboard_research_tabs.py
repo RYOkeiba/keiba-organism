@@ -5,6 +5,15 @@ import unittest
 
 from unified import dashboard_app
 
+
+class LabRoomTests(unittest.TestCase):
+    def test_room_navigation_has_two_peer_links(self):
+        page = dashboard_app.training_screens()
+        rooms = page.split("</nav>", 1)[0]
+        self.assertIn('href="#friday">F.R.I.D.A.Y.', rooms)
+        self.assertIn('href="#kairi">K.A.I.R.I.', rooms)
+        self.assertIn('id="panel-kairi"', page)
+
 # Model the narrow DOM the two tab functions need. Real browser smoke is separate.
 SMOKE = r"""
 const assert = require("node:assert/strict");
@@ -13,8 +22,9 @@ const vm = require("node:vm");
 class Element {
   constructor(tag){this.tag=tag;this.children=[];this.textContent="";}
   setAttribute(){}
+  classList={add(){}};
   append(...xs){this.children.push(...xs);}
-  querySelector(){return this;}
+  querySelector(selector){return this.children.find(c=>c.tag===selector)||this;}
 }
 const page = {source:new Element("div"), "panel-brain":new Element("div"), "panel-study":new Element("div")};
 page["dashboard-data"]={textContent:JSON.stringify({
@@ -48,6 +58,7 @@ assert.match(txt(study,true),/今なにを試してる.*判断に使えるレー
 assert.match(txt(study,true),/同じ競馬場での経験.*登録済み・まだ採点結果なし/);
 assert.match(txt(study,true),/別の期間でも改善するとは確認できず/);
 assert.doesNotMatch(txt(study,true),/2027-01-17|not_replicated|distance_course/);
+assert.doesNotMatch(txt(study,false),/K\.A\.I\.R\.I\./);
 assert.match(txt(study,false),/詳しく見る.*2027-01-17/);
 const kairi=txt(page["kairi-note"]);
 assert.match(kairi,/K\.A\.I\.R\.I\. .*中央競馬専用.*発走前の単勝オッズを待っています/);
