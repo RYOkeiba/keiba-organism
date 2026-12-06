@@ -3,9 +3,9 @@
 番組 2026-12-06 ～ 2026-12-12（JST）
 |区分|予定|発走前取得|結果取得|除外・未確認|取消|累計適格|
 |---|---:|---:|---:|---:|---:|---:|
-|JRA|70|34|31|1|0|44|
-|NAR|119|8|3|0|0|24|
-|TOTAL|189|42|34|1|0|68|
+|JRA|70|34|32|1|0|45|
+|NAR|119|8|4|0|0|25|
+|TOTAL|189|42|36|1|0|70|
 
 ## 公式番組の公表範囲
 |日付（JST）|JRA|NAR|
@@ -26,15 +26,15 @@
 
 ## 事前封印の実測採点（自律学習・昇格判定）
 学習開始: 分野ごとに確定10件。昇格: 事前ロックした同一レース300件・10開催日以上。
-JRA: 稼働モデル uniform_no_training_v1。適格学習 44件（学習済み）、候補 race_relative_calibrated_v4、比較 24件。比較件数不足。
+JRA: 稼働モデル uniform_no_training_v1。適格学習 45件（学習済み）、候補 race_relative_calibrated_v4、比較 25件。比較件数不足。
 前の試験: regularized_blend_challenger_v3 対 uniform_no_training_v1、2件。
-active: LogLoss 2.52214 → 3.14279、Brier 0.91740 → 1.03540
-uniform: LogLoss 2.52214 → 3.14279、Brier 0.91740 → 1.03540
-logistic: LogLoss 2.53192 → 3.14279、Brier 0.92024 → 1.03540
-NAR: 稼働モデル uniform_no_training_v1。適格学習 24件（学習済み）、候補 race_relative_calibrated_v4、比較 10件。比較件数不足。
-active: LogLoss 2.32789 → 3.15147、Brier 0.90114 → 1.07324
-uniform: LogLoss 2.32789 → 3.15147、Brier 0.90114 → 1.07324
-logistic: LogLoss 2.35575 → 3.15147、Brier 0.90495 → 1.07324
+active: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
+uniform: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
+logistic: LogLoss 2.53100 → 3.06774、Brier 0.91948 → 1.01691
+NAR: 稼働モデル uniform_no_training_v1。適格学習 25件（学習済み）、候補 race_relative_calibrated_v4、比較 11件。比較件数不足。
+active: LogLoss 2.33426 → 2.91333、Brier 0.90186 → 0.99370
+uniform: LogLoss 2.33426 → 2.91333、Brier 0.90186 → 0.99370
+logistic: LogLoss 2.34433 → 2.91333、Brier 0.90240 → 0.99370
 
 
 ## 事後の定量診断研究（Layer A/B）
