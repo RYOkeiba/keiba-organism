@@ -35,6 +35,8 @@ const names = {win:"単勝",place:"複勝",quinella:"馬連",wide:"ワイド",tr
 const market = r => r.domain?.toUpperCase() || "不明";
 const raceLabel = r => market(r) + " " + clean(r.venue || r.venue_code) + " " + clean(r.race_no ?? r.race_number) + "R";
 const sid = p => p.strategy_id || "fixed100";
+const visibleStrategy = p => sid(p) !== "S6_equalized_win";
+const displayedPortfolios = r => array(r.portfolios).filter(visibleStrategy);
 const short = x => x === "fixed100" ? names.fixed100 : x?.split("_")[0] || "未記録";
 function node(tag, text, cls) {
   const n = document.createElement(tag);
@@ -77,8 +79,8 @@ function choices(parent, title, values, changed, selected=null) {
 const read = id => $("panel-"+id).querySelector(".body");
 const races = data.races.slice().sort(ordered);
 const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
-  "S4_trio_leverage","S5_adaptive_allocator","S6_equalized_win"];
-const strategyNames=["5券種に均等配分","本命の複勝を厚く","馬連・ワイド重視","三連複重視","確信度で配分を調整","払戻をそろえる"];
+  "S4_trio_leverage","S5_adaptive_allocator"];
+const strategyNames=["5券種に均等配分","本命の複勝を厚く","馬連・ワイド重視","三連複重視","確信度で配分を調整"];
 const mainChoices = mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
 const comparisonChoices = [...mainChoices,["fixed100","固定100円（比較用）"]];
 const defaultStrategy = "S3_quinella_wide_focus";
@@ -87,8 +89,7 @@ const policy = {
  S2_core_low_variance:"複勝重視：本命の複勝を厚く、単勝とワイドを組み合わせる",
  S3_quinella_wide_focus:"2頭重視：馬連とワイドに絞り、確率が高い組を厚く",
  S4_trio_leverage:"三連複重視：三連複を中心に、本命の単勝も組み合わせる",
- S5_adaptive_allocator:"レースに合わせる：本命が抜けていれば単勝など、拮抗なら馬連・ワイドを厚く",
- S6_equalized_win:"払戻均等配分：発走前の単勝オッズで、当たったときの見込み払戻を近づける"
+ S5_adaptive_allocator:"レースに合わせる：本命が抜けていれば単勝など、拮抗なら馬連・ワイドを厚く"
 };
 const publishedAt = Date.parse(data.generated_at||data.generated_utc);
 const now = () => Math.max(Date.now(), Number.isFinite(publishedAt)?publishedAt:0);
@@ -130,7 +131,7 @@ function strategyLine(parent,id) {
   if(policy[id]) parent.append(node("p",short(id)+"｜"+policy[id],"strategy-line"));
 }
 function ticket(parent,p,strategy) {
-  if (!p) return desc(parent,strategy==="S6_equalized_win"?"オッズ未取得：配分・仮想収支は未計測":"この戦略の予想は未記録");
+  if (!p) return desc(parent,"この戦略の予想は未記録");
   const withheld=p.forecast_status==="withheld_uniform";
   const list=node("ul",null,"bets");
   for (const t of array(p.tickets)) list.append(node("li",clean(names[t.kind] || t.kind) + " " + array(t.numbers).join("–") + " · " + yen(t.stake_jpy)));
@@ -234,7 +235,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     if(timing.detail) badge.append(node("span",timing.detail));
   }
   marketRace(article,r);
-  const portfolios=array(r.portfolios);
+  const portfolios=displayedPortfolios(r);
   const body=node("details");
   if(compact){
     strategyLine(article,pick);
@@ -246,7 +247,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
       const detail=z.hits?"的中":z.stake===z.refund?"返還・投資なし":"不的中";
       line.append(node("span",label+"： "+detail+" · "),node("strong",(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
     }
-    if(!chosen.length) desc(article,pick==="S6_equalized_win"?"オッズ未取得：S6の仮想収支は未計測":"この戦略の仮想精算対象なし");
+    if(!chosen.length) desc(article,"この戦略の仮想精算対象なし");
     if(!portfolios.length&&!array(r.marks).length){out.append(article);return;}
   }
   if(portfolios.length||array(r.marks).length){
@@ -456,7 +457,7 @@ function returnsSelection(races,from,through,domain,role,model,version,strategy)
   for(const r of races) {
     const date=day(getStart(r));
     if(!date||date<from||date>through||(domain&&r.domain!==domain)||r.status==="missed_window") continue;
-    const candidates=array(r.portfolios).filter(p=>p.forecast_status!=="withheld_uniform"&&
+    const candidates=displayedPortfolios(r).filter(p=>p.forecast_status!=="withheld_uniform"&&
       sid(p)===strategy&&p.model_role===role&&(!model||p.model_id===model)&&
       (!version||(p.allocation_version||"legacy")===version));
     const found=candidates.map(p=>({p,z:settlement(p)})).filter(x=>x.z);
@@ -478,9 +479,9 @@ function returns() {
  const advanced=div(moreFilters,"filters");
  const domain=choices(advanced,"区分",[["","中央＋地方"],["jra","中央（JRA）"],["nar","地方（NAR）"]],draw);
  const role=choices(advanced,"モデルの種類",[["shadow","検証中の候補"],["baseline","本番"]],draw);
- const modelIDs=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.model_id)).filter(Boolean))];
+ const modelIDs=[...new Set(races.flatMap(r=>displayedPortfolios(r).map(p=>p.model_id)).filter(Boolean))];
  const model=choices(advanced,"予想モデル",[["","全モデル（参考）"],...modelIDs.map(i=>[i,modelText(i)])],draw,modelIDs.includes("race_relative_calibrated_v4")?"race_relative_calibrated_v4":"");
- const versions=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.allocation_version||"legacy")))];
+ const versions=[...new Set(races.flatMap(r=>displayedPortfolios(r).map(p=>p.allocation_version||"legacy")))];
  const version=choices(advanced,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
  const strategy=choices(f,"戦略",comparisonChoices,draw,defaultStrategy);
  const policyHint=div(f,"filter-policy hint");
@@ -500,7 +501,6 @@ function returns() {
    const selectPeriod=id=>returnsSelection(races,from,through,domain.value,role.value,model.value,version.value,id);
    const {rows,pending,ambiguous}=selectPeriod(strategy.value);
    policyHint.textContent=policy[strategy.value]||(strategy.value==="fixed100"?"同じ予想で配分の効果を比べる研究用": "");
-   if(strategy.value==="S6_equalized_win"&&!rows.length) desc(out,"発走前オッズの記録があるレースだけを比較します。未取得は未計測で、損益0円にはしません。");
    const gs=div(out,"kpis returns-top");
    const t0=rows.length?sum(rows):null;
    kpi(gs,"純損益",netKpiText(t0?.net),t0?.net);
@@ -534,7 +534,7 @@ function returns() {
                signed(measured?t.net:null),pct(measured?roi(t):null)];
      }),true);
    const archive=node("details");archive.append(node("summary","全期間の台帳資料（期間選択の対象外）"));out.append(archive);
-   const moves=data.strategies.filter(m=>clean(m.scope||m.domain).toLowerCase()===(domain.value||"total")&&
+   const moves=data.strategies.filter(m=>visibleStrategy(m)&&clean(m.scope||m.domain).toLowerCase()===(domain.value||"total")&&
       (!m.regime||m.regime==="all")&&(!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&
       (!version.value||m.allocation_version===version.value));
    table(group(archive,"戦略別の台帳集計"),["戦略","モデル","配分版","投資R","投資","払戻","純損益","純損益率","95%区間"],moves.map(m=>{
@@ -542,7 +542,8 @@ function returns() {
      return [short(sid(m)),m.model_id,m.allocation_version,m.bet_races,yen(money(m,"stake_jpy","total_stake_jpy")),yen(money(m,"payout_jpy","total_payout_jpy")),signed(m.net_profit_jpy),pct(m.roi_pct),
        ci ? pct(ci.lower)+" 〜 "+pct(ci.upper) : (m.mixed_cohorts ? "版混在" : "標本不足（保留）")];
    }));
-   const recs=array(data.recommendations).filter(m=>clean(m.scope).toLowerCase()===(domain.value||"total")&&
+   const recs=array(data.recommendations).filter(m=>m.allocation_version!=="win_odds_equalized_v1" &&
+      ![m.best_strategy_id,m.best_strategy,m.leading_strategy_id].includes("S6_equalized_win") && clean(m.scope).toLowerCase()===(domain.value||"total")&&
       (!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&(!version.value||m.allocation_version===version.value));
    table(group(archive,"配分分析（参考・自動変更なし）"),["確信度","モデル","配分版","状態","次の検証"],recs.map(m=>[m.regime,m.model_id,m.allocation_version,researchStatus(m.status),m.next_hypothesis||m.next_rule_hypothesis||m.suggestion]));
    if(strategy.value==="fixed100") {

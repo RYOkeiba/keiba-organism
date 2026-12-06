@@ -52,6 +52,17 @@ class DashboardAppTests(unittest.TestCase):
         self.assertFalse(any(d.get("src") for t,d in p.tags if t=="script"))
         self.assertNotIn("fetch(",page)
 
+    def test_s6_hidden_without_erasing_embedded_history(self):
+        payload = {"schema_version": 1, "races": [], "strategies": [{"strategy_id": "S6_equalized_win"}]}
+        page = app.render(payload, fallback_html="<table><tr><td>S3</td></tr><tr><td>S6_equalized_win</td></tr></table>")
+        fallback, serialized = page.split('id="dashboard-data">', 1)
+        self.assertIn("<tr><td>S3</td></tr>", fallback)
+        self.assertNotIn("<td>S6_equalized_win</td>", fallback)
+        self.assertEqual(json.loads(serialized.split("</script>", 1)[0]), payload)
+        js = (app._ASSETS/"app.js").read_text()
+        self.assertNotIn("S6_equalized_win", js.split("const mainStrategies", 1)[1].split("const strategyNames", 1)[0])
+        self.assertIn("data.strategies.filter(m=>visibleStrategy(m)", js)
+
     def test_refresh_link_and_status_are_accessible(self):
         page = app.render({"schema_version":1, "races":[], "strategies":[]})
         p = Structure()

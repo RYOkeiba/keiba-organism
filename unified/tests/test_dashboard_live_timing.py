@@ -40,7 +40,7 @@ const legacy={...late,race_id:"legacy",status:"result_only",result_captured_utc:
 assert.deepEqual([late,legacy,early].sort(newestResultFirst).map(r=>r.race_id),["early","late","legacy"]);
 assert.ok(newestResultFirst({...late,result_captured_utc:early.result_captured_utc},early)<0);
 assert.ok(newestResultFirst(late,{...legacy,result_captured_utc:"invalid"})<0);
-assert.equal(Object.keys(policy).length,6);
+assert.equal(Object.keys(policy).length,5);
 """)
         result = subprocess.run(["node", "-"], input=js, text=True, capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -34,6 +34,11 @@ def training_screens():
 
 def render(payload, *, fallback_html=""):
     """fallback_html is a trusted, server-escaped fragment from the legacy renderer."""
+    # Remove only S6 display rows; the trusted fallback and embedded data remain otherwise unchanged.
+    fallback_html = re.sub(
+        r"<tr\b[^>]*>(?:(?!</tr>).)*<td>S6_equalized_win</td>(?:(?!</tr>).)*</tr>",
+        "", fallback_html, flags=re.DOTALL,
+    )
     title = "競馬研究ダッシュボード"
     buttons, panels = [], []
     for i, (id_, label, heading) in enumerate(_TABS):
