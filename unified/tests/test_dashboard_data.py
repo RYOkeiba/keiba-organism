@@ -26,6 +26,32 @@ class DashboardDataTests(unittest.TestCase):
         return build_dashboard_data(self.root, plan=self.plan, state=self.state, now=self.now,
                                     source_commit="a"*40)
 
+    def test_kairi_data_exports_observed_counts_and_no_live_predictions(self):
+        row = self.project()["kairi_research"]
+        self.assertEqual(row["domain"], "jra")
+        self.assertEqual(row["status"], "waiting_for_verified_pre_race_odds")
+        self.assertEqual(row["signed_quote_races"], 0)
+        self.assertEqual(row["paired_races"], 0)
+        self.assertFalse(row["live_predictions"])
+        self.assertFalse(row["production_promotion"])
+        self.assertNotIn("scores", row)
+
+    def test_kairi_collection_projects_only_signed_safe_counts(self):
+        p = self.root / "kairi_data/status.json"
+        p.parent.mkdir()
+        self.assertIsNone(self.project()["kairi_research"]["collection"])
+        row = core.signed({"domain":"jra","created_utc":self.start,"collection":{
+            "status":"partial","known":{"official_fan_vote":2,"retirement_notice_review":0,
+            "race_change_notice_review":True,"unexpected":90},"added":2,"errors":["private error"]},
+            "intake":{"private":True}})
+        p.write_text(json.dumps(row),encoding="utf-8")
+        self.assertEqual(self.project()["kairi_research"]["collection"], {
+            "created_utc":self.start,"status":"partial","known":{
+            "official_fan_vote":2,"retirement_notice_review":0},"added":2})
+        row["collection"]["known"]["official_fan_vote"] = 50
+        p.write_text(json.dumps(row),encoding="utf-8")
+        self.assertIsNone(self.project()["kairi_research"]["collection"])
+
     def set_snapshot(self, eligible):
         self.state["snapshots"] = [{
             **self.version, "sha256": "b"*64, "pre_race_valid": eligible,

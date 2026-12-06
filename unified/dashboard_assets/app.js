@@ -972,7 +972,42 @@ function studyHistory(note, studyRows) {
  }
 }
 
+function kairiRecap(parent) {
+ const k=data.kairi_research;
+ if(!k||k.domain!=="jra")return;
+ const panel=group(parent,"K.A.I.R.I.");
+ const statuses={
+   waiting_for_verified_pre_race_odds:"確認できる発走前の単勝オッズを待っています。",
+   insufficient_paired_results:"同じレースの発走前オッズと公式結果を集めています。まだ判断には早いです。",
+   ready_to_design_pairwise_diagnostics:"予備調査に必要な記録がそろいました。まだ採点結果や採用判定はありません。"
+ };
+ desc(panel,"中央競馬専用。F.R.I.D.A.Y.の本番予想や市場モデルとは別に、人気と実力のズレを調べます。");
+ desc(panel,statuses[k.status]||"研究状況は未確認です。");
+ const gate=k.diagnostic_gate||{};
+ table(panel,["発走前オッズを確認","公式結果と照合","照合できた開催日"],[[
+   k.signed_quote_races??"未計測",
+   k.paired_races==null?"未計測":k.paired_races+" / "+(gate.races??"—")+"レース",
+   k.jst_days==null?"未計測":k.jst_days+" / "+(gate.days??"—")+"日"
+ ]]);
+ desc(panel,"ここにあるのは調査用の件数です。予想・採点・世代はまだありません。本番のモデルや配分は変更しません。");
+ const collection=k.collection;
+ const sources=group(panel,"情報収集の記録");
+ if (!collection) desc(sources,"確認できる収集記録はまだありません。");
+ else {
+   desc(sources,"最終確認："+when(collection.created_utc)+"。"+(collection.status==="ok"?"確認完了":"一部の情報源を確認できませんでした。"));
+   const labels={official_fan_vote:"公式ファン投票",retirement_notice_review:"引退告知の確認",race_change_notice_review:"開催・出走変更の確認"};
+   table(sources,["情報源","記録件数"],Object.entries(labels).map(([key,label])=>[label,collection.known?.[key]??"未計測"]));
+   if(num(collection.added)) desc(sources,"今回の追加："+collection.added+"件。");
+ }
+ const candidates=array(k.candidate_templates);
+ if(candidates.length){
+   const topics=group(panel,"これから検証する仮説");
+   for(const v of candidates) desc(topics,v.hypothesis);
+ }
+}
+
 function studyRecap(parent) {
+ kairiRecap(parent);
  const s=data.study||{}, rows=vals(s.domains), queue=array(data.research_queue);
  const note=group(parent,"学習ノート｜直近のStudy");
  if(!rows.length){desc(note,"研究の実行結果はまだ配信されていません。");studyHistory(note,rows);return;}

@@ -3,7 +3,7 @@ import math
 import re
 from collections import defaultdict, deque
 
-from . import autonomous, core as c, jra, nar, market_benchmark
+from . import autonomous, core as c, jra, kairi, nar, market_benchmark
 from .source import SourceError
 
 VENUES = {
@@ -29,6 +29,33 @@ def _verified(root, name):
     if row:
         c.verify(row)
     return row
+
+
+def _kairi_collection(root):
+    """Read verified collector telemetry; never export source rows or errors."""
+    try:
+        row = c.read_json(root / "kairi_data/status.json")
+        if row is None:
+            return None
+        c.verify(row)
+        if row["domain"] != "jra":
+            return None
+        created = c.iso(c.stamp(row["created_utc"]))
+        block = row["collection"]
+        if block["status"] not in ("ok", "partial"):
+            return None
+        known = block["known"]
+        added = block.get("added")
+        counts = {}
+        for key in ("official_fan_vote", "retirement_notice_review", "race_change_notice_review"):
+            value = known.get(key)
+            if type(value) is int and value >= 0:
+                counts[key] = value
+        return {"created_utc": created, "status": block["status"], "known": counts,
+                "added": added if type(added) is int and added >= 0 else None}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        # An optional research status document must not block today's dashboard.
+        return None
 
 
 def _settlement(row):
@@ -382,6 +409,7 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
         "research_queue": _research_queue(root, study),
         "models": models,
         "market_comparison": market_comparison,
+        "kairi_research": {**kairi.intake(state), "collection": _kairi_collection(root)},
         "calibration_bins": _sealed_calibration(state, models),
         "study": _project(study, ("as_of_utc", "candidate_captured_races", "domains", "promotion_eligible",
                                   "quality", "sealed_races_excluded", "settled_dataset_sha256", "source_commit",

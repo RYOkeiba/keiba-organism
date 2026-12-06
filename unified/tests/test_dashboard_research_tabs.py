@@ -19,6 +19,10 @@ class Element {
 const page = {source:new Element("div"), "panel-brain":new Element("div"), "panel-study":new Element("div")};
 page["dashboard-data"]={textContent:JSON.stringify({
  schema_version:1, races:[], strategies:[],
+ kairi_research:{domain:"jra",status:"waiting_for_verified_pre_race_odds",signed_quote_races:0,
+  paired_races:0,jst_days:0,diagnostic_gate:{races:30,days:8},
+  collection:{created_utc:"2026-12-06T03:00:00Z",status:"partial",known:{official_fan_vote:2},added:2},
+  candidate_templates:[{hypothesis:"発走前に公式確認できた引退予告を別検証"}]},
  models:{jra:{candidate_model:"race_relative_calibrated_v4",active_model:null,
   evaluation:{decision:"held",reason:"insufficient_paired_races",paired_races:5,jst_days:2,
    comparisons:{logistic:{log_loss:{delta:-0.125, upper:0.1}}}}}},
@@ -27,10 +31,11 @@ page["dashboard-data"]={textContent:JSON.stringify({
  research_queue:[{id:"distance_course",category:"racing",assessment_period:["2026-12-06","2027-01-17"],verdicts:{}},
   {id:"rest_interval",category:"racing",verdicts:{JRA:{status:"not_replicated"}}}]
 })};
+page["kairi-note"]=new Element("div");
 const document={getElementById:id=>page[id],createElement:tag=>new Element(tag)};
 const input=fs.readFileSync(process.argv[1],"utf8");
 assert.match(input,/live\(\);calendar\(\);returns\(\);brain\(\);study\(\);ops\(\);/);
-const app=input.split("live();calendar();returns();brain();study();ops();")[0] + "\nbrain();study();\n};tryLoad();})();";
+const app=input.split("live();calendar();returns();brain();study();ops();")[0] + "\nbrain();study();kairiRecap(document.getElementById(\"kairi-note\"));\n};tryLoad();})();";
 vm.runInNewContext(app,{document,HTMLElement:Element,console});
 const txt=(x,skip=false)=>x instanceof Element ? (skip&&x.tag==="details" ? "" : x.textContent+x.children.map(k=>txt(k,skip)).join(" ")) : String(x);
 const brain=page["panel-brain"], study=page["panel-study"];
@@ -44,6 +49,11 @@ assert.match(txt(study,true),/同じ競馬場での経験.*登録済み・まだ
 assert.match(txt(study,true),/別の期間でも改善するとは確認できず/);
 assert.doesNotMatch(txt(study,true),/2027-01-17|not_replicated|distance_course/);
 assert.match(txt(study,false),/詳しく見る.*2027-01-17/);
+const kairi=txt(page["kairi-note"]);
+assert.match(kairi,/K\.A\.I\.R\.I\. .*中央競馬専用.*発走前の単勝オッズを待っています/);
+assert.match(kairi,/0 \/ 30レース.*0 \/ 8日.*予想・採点・世代はまだありません/);
+assert.match(kairi,/情報収集の記録.*12:00 JST.*一部の情報源.*公式ファン投票 2.*今回の追加：2件/);
+assert.match(kairi,/これから検証する仮説.*引退予告/);
 """
 
 
