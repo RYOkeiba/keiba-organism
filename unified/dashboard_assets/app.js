@@ -975,14 +975,15 @@ function studyHistory(note, studyRows) {
 function kairiTodayTopics(parent, day=jstDate.format(new Date())){
  if(day!=="2026-12-06") return;
  const section=group(parent,"今日の話題 ｜ 12月6日");
+ section.classList.add("calendar-notes");
  desc(section,"R.ムーア騎手の短期免許。告知はカイリが検知し、以下の騎乗は公式出馬表で手動確認。予想や注目度の判定ではありません。");
  for(const [race,number,name,url] of [["中山7R","1","アスクデッドヒート","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0106202605020720261206%2F29"],["中山8R","13","エリカマユーリ","https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dde0106202605020820261206%2FDE"]]){
    const card=node("article",null,"section");
    card.append(node("h4",race+" ｜ "+number+" "+name));
-   const a=node("a",race+"の公式出馬表","btn");
+   const a=node("a",race+"の公式出馬表");
    a.setAttribute("href",url);card.append(a);section.append(card);
  }
- const article=node("a","JRAの短期免許発表","btn");
+ const article=node("a","JRAの短期免許発表");
  article.setAttribute("href","https://www.jra.go.jp/news/202612/120201.html");section.append(article);
 }
 
