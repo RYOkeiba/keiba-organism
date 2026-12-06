@@ -30,7 +30,8 @@ RACE_FIELDS = frozenset(("domain","venue_code","race_number","race_id","grade","
 PLAN = Path("ledger/weekly_plan.json")
 INCIDENTS = Path("ledger/incidents.jsonl")
 EVALUATIONS = Path("ledger/shadow_eval.jsonl")
-PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements", "paper_corrections", "learning_forecasts", "pre_race_win_odds"))
+PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements", "paper_corrections", "learning_forecasts", "pre_race_win_odds", "market_locks"))
+MARKET_LOCK_VERSION = "normalized_official_win_odds_v1"
 
 
 def stamp(value):
@@ -280,6 +281,20 @@ def all_rows(root, kind):
     return rows
 
 
+def market_lock(snapshot, odds, captured):
+    """Seal authentic market-only evidence; never consult an S/model lock or a payout."""
+    from . import pre_race_win_odds as win_odds
+    if (odds is None or snapshot.get("pre_race_valid") is not True
+            or not stamp(snapshot["captured_utc"])<=captured
+            <stamp(snapshot["scheduled_start_utc"])-dt.timedelta(seconds=45)):
+        return None
+    verify(snapshot)
+    win_odds.validate_record(odds,snapshot)
+    return signed({**{k:snapshot[k] for k in ("domain","race_id","scheduled_start_utc")},
+                   "captured_utc":iso(captured),"snapshot_sha256":snapshot["sha256"],
+                   "odds_sha256":odds["sha256"],"rule_version":MARKET_LOCK_VERSION})
+
+
 def inspect(root):
     """Validate persisted contracts, reject a new orphan before any publication."""
     schedule = all_rows(root, "schedule")
@@ -371,6 +386,15 @@ def inspect(root):
             raise ValueError("Duplicate or orphan pre-race win odds")
         win_odds.validate_record(receipt,snap)
         odds_index[snap["sha256"]]=receipt
+    market_locks=all_rows(root,"market_locks")
+    market_versions=set()
+    for receipt in market_locks:
+        version=race_version(receipt)
+        snap=snapshots_by_sha.get(receipt.get("snapshot_sha256"))
+        if (version in market_versions or snap is None
+                or market_lock(snap,odds_index.get(snap["sha256"]),stamp(receipt["captured_utc"]))!=receipt):
+            raise ValueError("Orphan, altered, duplicate or late market lock")
+        market_versions.add(version)
     ticket_rows=all_rows(root,"paper_tickets")
     stored_settlements=all_rows(root,"paper_settlements")
     ticket_identity=set()
@@ -472,6 +496,7 @@ def inspect(root):
     result_sets["results"]=list(published_results.values())
     result_sets["result_labels"]=paper.label_only([r for r in all_rows(root,"results") if r["finish"]])
     result_sets["pre_race_win_odds"]=odds_rows
+    result_sets["market_locks"]=market_locks
     result_sets["paper_tickets"]=ticket_rows
     result_sets["paper_settlements"]=stored_settlements
     read_rows(root/EVALUATIONS)

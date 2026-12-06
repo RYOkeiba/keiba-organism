@@ -369,6 +369,9 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                 odds=win_odds.pre_start_record(race,row,*quotes[0]) if len(quotes)==1 else None
                 if odds is not None:
                     c.append_rows(c.partition(root,odds,win_odds.PARTITION),[odds])
+                    market=c.market_lock(row,odds,clock())
+                    if market is not None:
+                        c.append_rows(c.partition(root,market,"market_locks"),[market])
                 locked=False
                 s6_roles=[]
                 lock_margin_missed=False

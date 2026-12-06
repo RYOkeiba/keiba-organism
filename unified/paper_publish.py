@@ -13,7 +13,8 @@ def main():
     changed=git("diff","--name-only","-z","HEAD^","HEAD").decode().split("\0")
     for path in changed:
         if path!="unified/ledger/g_entry_decisions.jsonl" and (
-                not path.startswith("unified/data/") or not path.endswith(("/paper_tickets.jsonl","/learning_forecasts.jsonl"))):
+                not path.startswith("unified/data/") or not path.endswith((
+                    "/paper_tickets.jsonl","/learning_forecasts.jsonl","/market_locks.jsonl"))):
             continue
         old=subprocess.run(["git","show","HEAD^:"+path],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
         before=old.stdout if old.returncode==0 else b""
