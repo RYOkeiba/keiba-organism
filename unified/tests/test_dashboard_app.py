@@ -1,5 +1,7 @@
 import json
 import re
+import shutil
+import subprocess
 import unittest
 from html.parser import HTMLParser
 
@@ -56,6 +58,25 @@ class DashboardAppTests(unittest.TestCase):
         self.assertTrue(any(d.get("id") == "refresh-status" and d.get("role") == "status" for _,d in p.tags))
         self.assertIn('sessionStorage.setItem(updateKey', page)
         self.assertIn('url.hash=view()', page)
+
+    @unittest.skipUnless(shutil.which("node"), "race-state tests use Node")
+    def test_live_statuses_keep_unfetched_results_out_of_official_results(self):
+        js = (app._ASSETS/"app.js").read_text()
+        function = "function liveMode(" + js.split("function liveMode(", 1)[1].split("\n}", 1)[0] + "\n}"
+        harness = r"""
+const assert=require("node:assert/strict");
+const getStart=r=>r.start, hasOfficialResult=r=>Boolean(r.official);
+const at=Date.parse("2026-12-06T01:00:00Z");
+const race={start:"2026-12-06T01:00:00Z"};
+assert.equal(liveMode(race,at-1),"upcoming");
+assert.equal(liveMode(race,at),"judging");
+assert.equal(liveMode({...race,official:true},at),"results");
+assert.equal(liveMode({...race,status:"cancelled"},at),null);
+assert.equal(liveMode({...race,status:"unconfirmed"},at),null);
+assert.equal(liveMode({start:"unknown"},at),null);
+"""
+        subprocess.run(["node","-e",function+harness],check=True,timeout=10)
+        self.assertIn('[["upcoming","これから"],["judging","判定待ち"],["results","結果"]]',js)
 
     def test_theme_and_friday_are_embedded(self):
         page = app.render({"schema_version":1, "races":[], "strategies":[]})
