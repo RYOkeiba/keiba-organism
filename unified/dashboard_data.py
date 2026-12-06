@@ -3,7 +3,7 @@ import math
 import re
 from collections import defaultdict, deque
 
-from . import autonomous, core as c, jra, nar
+from . import autonomous, core as c, jra, nar, market_benchmark
 from .source import SourceError
 
 VENUES = {
@@ -338,6 +338,10 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
     race_rows = [_race(row, snapshots, results, by_version, settlements, capture)
                  for row in sorted(races.values(), key=lambda row: (c.stamp(row["scheduled_start_utc"]),
                                                                     row["domain"], row["race_id"]))]
+    versions = {c.race_version(row) for row in races.values() if not row.get("cancelled")}
+    market, market_comparison = market_benchmark.report(state, versions, snapshots, results)
+    for row in race_rows:
+        row["market_forecast"] = market.get(c.race_version(row))
     if budget_summary is None:
         from .budget_metrics import evaluate_budget
         budget_summary = evaluate_budget(tickets, settled)
@@ -377,6 +381,7 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
         "analytics": _analytics(race_rows),
         "research_queue": _research_queue(root, study),
         "models": models,
+        "market_comparison": market_comparison,
         "calibration_bins": _sealed_calibration(state, models),
         "study": _project(study, ("as_of_utc", "candidate_captured_races", "domains", "promotion_eligible",
                                   "quality", "sealed_races_excluded", "settled_dataset_sha256", "source_commit",

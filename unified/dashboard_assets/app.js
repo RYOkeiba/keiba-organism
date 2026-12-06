@@ -156,6 +156,16 @@ function marks(parent, m) {
   }
   parent.append(list);
 }
+function marketRace(parent,r){
+ const market=r.market_forecast;
+ if(!market)return;
+ const panel=node("details",null,"race-detail");
+ panel.append(node("summary","ライバル：市場の人気順"));
+ desc(panel,"発走前の単勝オッズ。人気が同じ馬は同順位。取得 "+when(market.captured_utc));
+ table(panel,["人気","馬","単勝","市場の推定勝率"],array(market.runners).map(x=>
+  [x.rank+"番人気",x.number+" "+(x.horse_name||""),x.win_odds+"倍",pct(x.probability*100)]));
+ parent.append(panel);
+}
 function card(out,r,pick,{compact=false,at=now()}={}) {
   const article=node("article",null,"race"), row=div(article,"row");
   article.id="live-race-"+races.indexOf(r); article.tabIndex=-1;
@@ -181,6 +191,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     badge.append(node("strong",timing.label));
     if(timing.detail) badge.append(node("span",timing.detail));
   }
+  marketRace(article,r);
   const portfolios=array(r.portfolios);
   const body=node("details");
   if(compact){
@@ -507,6 +518,20 @@ function readiness(e) {
 function brain() {
  const panel=read("brain");
  panel.append(node("h3","予想は良くなった？"));
+ const market=data.market_comparison;
+ if(market){
+   const sec=group(panel,"ライバル：市場の人気順");
+   desc(sec,"発走前の単勝オッズから市場の推定勝率を作り、F.R.I.D.A.Y.と同じレースで採点します。学習や昇格判定、仮想収支には使いません。");
+   desc(sec,"オッズ記録 "+market.races+"件。揃わなかったレースや、出走馬が変わったレースは比較しません。");
+   if(!array(market.groups).length)desc(sec,"比較採点はまだありません。発走前のオッズと公式結果を待っています。");
+   for(const g of array(market.groups)){
+      const row=group(sec,scopeText(g.domain)+" · "+modelText(g.model_id));
+      desc(row,g.paired_races+"レース／"+g.race_days+"開催日。参考値で、少数のレースでは優劣は判定できません。");
+      table(row,["誤差指標","市場","F.R.I.D.A.Y.","差"],["log_loss","brier"].map(k=>[metricText(k),dec(g.metrics[k].market),dec(g.metrics[k].friday),dec(g.metrics[k].delta)]));
+      desc(row,"差がマイナスなら、この標本では F.R.I.D.A.Y. の誤差が小さかったという意味です。");
+   }
+ }
+
  for(const [d,m] of vals(data.models)) {
    const sec=group(panel,d.toUpperCase()==="JRA"?"中央競馬（JRA）":d.toUpperCase()==="NAR"?"地方競馬（NAR）":d.toUpperCase()), e=m.evaluation||{};
    const [verdict,next]=readiness(e);
