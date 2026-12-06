@@ -8,7 +8,7 @@ import re
 _TABS = (
     ("live", "LIVE", "予想と結果"), ("calendar", "日程", "開催カレンダー"), ("returns", "収支", "仮想収支"),
     ("brain", "予想の成績", "予想の成績"), ("study", "改善の実験", "改善の実験"),
-    ("ops", "稼働", "取得・検証・配信"), ("friday", "育成", "FRIDAY 育成室"),
+    ("ops", "稼働", "取得・検証・配信"), ("friday", "育成", "F.R.I.D.A.Y. 育成室"),
 )
 _ASSETS = Path(__file__).with_name("dashboard_assets")
 
@@ -51,7 +51,7 @@ def render(payload, *, fallback_html=""):
             f'<meta name="theme-color" content="#f4f6f8" id="theme-light" media="(prefers-color-scheme: light)">'
             f'<meta name="theme-color" content="#0f1724" id="theme-dark" media="(prefers-color-scheme: dark)">'
             f'<title>{title}</title><style>{css}</style><script id="theme-script">{theme_js}</script>'
-            f'</head><body>{main}<template id="friday-pet"><img src="data:image/webp;base64,{pet}" width="144" height="156" alt="FRIDAYのペットアバター"></template><script type="application/json" id="dashboard-data">{embed_json(payload)}</script>'
+            f'</head><body>{main}<template id="friday-pet"><img src="data:image/webp;base64,{pet}" width="144" height="156" alt="F.R.I.D.A.Y.のペットアバター"></template><script type="application/json" id="dashboard-data">{embed_json(payload)}</script>'
             f'<script>{js}</script></body></html>\n')
 
 

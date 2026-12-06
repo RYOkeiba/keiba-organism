@@ -825,10 +825,10 @@ function studyRecap(parent) {
 
 function friday(){
  const panel=read("friday"), o=data.operations||{};
- const hero=group(panel,"FRIDAY");hero.classList.add("friday-hero");hero.replaceChildren();
+ const hero=group(panel,"F.R.I.D.A.Y.");hero.classList.add("friday-hero");hero.replaceChildren();
  hero.append($("friday-pet").content.cloneNode(true));
  const current=div(hero,"");
- current.append(node("span","FRIDAY ・ 競馬研究ラボ","friday-flag"));
+ current.append(node("span","F.R.I.D.A.Y. ・ 競馬研究ラボ","friday-flag"));
  const stage=node("h3"), next=node("p"), rec=node("small");current.append(stage,next,rec);
  const paths=group(panel,"育成レベル");
  desc(paths,"過去の結果で候補を学習し、発走前に残した予想をあとから採点します。進み具合は実績値です。");
