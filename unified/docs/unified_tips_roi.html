@@ -996,6 +996,7 @@ function chart(parent,title,values,formatter,{guide=false,drawdown=false,zero="0
   if(xTitle) svg.append(svgElement("text",{x:85,y:151},xTitle));
   f.append(svg,node("figcaption","最新 "+formatter(values[end])+(last?" · "+last:""),"hint"));
 }
+const netKpiText = x => (num(x)&&x>0?"+":"")+yen(x);
 function kpi(parent,label,value,sign=null) {
   const card=div(parent,"kpi");
   card.append(node("small",label),node("strong",value,sign==null?"":sign<0?"neg":sign>0?"pos":""));
@@ -1074,7 +1075,7 @@ function returns() {
    if(strategy.value==="S6_equalized_win"&&!rows.length) desc(out,"発走前オッズの記録があるレースだけを比較します。未取得は未計測で、損益0円にはしません。");
    const gs=div(out,"kpis returns-top");
    const t0=rows.length?sum(rows):null;
-   kpi(gs,"純損益",t0?signed(t0.net):"未計測",t0?.net);
+   kpi(gs,"純損益",netKpiText(t0?.net),t0?.net);
    kpi(gs,"投資額",t0?yen(t0.stake):"未計測");
    kpi(gs,"払戻",t0?yen(t0.payout):"未計測");
    desc(out,(t0?"返還 "+yen(t0.refund)+" ／ ":"")+"精算済み "+rows.length+"R ／ 未精算 "+pending+"R"+(ambiguous?" ／ 重複比較を除外 "+ambiguous+"R":""));

@@ -10,6 +10,20 @@ ASSET = Path(__file__).resolve().parents[1] / "dashboard_assets/app.js"
 
 @unittest.skipUnless(shutil.which("node"), "Node is needed to execute dashboard JavaScript")
 class ReturnsPeriodTests(unittest.TestCase):
+    def test_net_kpi_uses_currency_text_not_a_table_cell(self):
+        source = ASSET.read_text(encoding="utf-8")
+        js = source[source.index("const num ="):source.index("const pct =")]
+        js += source[source.index("const netKpiText"):source.index("function kpi(")]
+        js += """
+const assert=require("node:assert/strict");
+assert.equal(netKpiText(115840), "+¥115,840");
+assert.equal(netKpiText(-500), "−¥500");
+assert.equal(netKpiText(0), "¥0");
+assert.equal(netKpiText(undefined), "未計測");
+"""
+        subprocess.run(["node", "-"], input=js, text=True, check=True, timeout=10)
+        self.assertIn('kpi(gs,"純損益",netKpiText(t0?.net)', source)
+
     def test_jst_boundaries_and_filtered_portfolios(self):
         source = ASSET.read_text(encoding="utf-8")
         start = source.index("const num =")
