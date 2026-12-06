@@ -1,0 +1,26 @@
+name: Unified NAR CSV read-only probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unified-nar-official-csv-probe
+  cancel-in-progress: false
+jobs:
+  shadow:
+    if: github.ref == 'refs/heads/main' && github.repository == 'RYOkeiba/keiba-organism'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s unified/tests -p test_nar_csv_probe.py -v
+      - id: observation
+        run: python -m unified.nar_csv_probe
+      # Serialize independent requests past the official two-minute per-file limit.
+      - if: always() && steps.observation.outcome != 'skipped'
+        run: sleep 125
