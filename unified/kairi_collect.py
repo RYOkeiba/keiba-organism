@@ -45,7 +45,7 @@ def links(html, at, page_url=INDEX):
     today=at.astimezone(c.JST).date()
     out={}
     for a in soup.select("a[href]"):
-        label=re.sub(r"^(?:レース関連|イベント関連|ピックアップ|その他)+","",jra.txt(a))
+        label=jra.txt(a.select_one(".txt")) or re.sub(r"^(?:レース関連|イベント関連|ピックアップ|その他)+","",jra.txt(a))
         expected=kind(label)
         url=urljoin(page_url,a["href"])
         day=official_article(url)
@@ -81,7 +81,9 @@ def observation(url, expected, html, at):
     if not day or day>at.astimezone(c.JST).date():
         raise SourceError("Unknown or future JRA news date")
     soup=jra.dom(html)
-    titles=[jra.txt(x) for x in soup.select("h1,h2") if kind(jra.txt(x))==expected]
+    titles=[jra.txt(x) for x in soup.select("h1") if kind(jra.txt(x))==expected]
+    if not titles:
+        titles=[jra.txt(x) for x in soup.select("h2") if kind(jra.txt(x))==expected]
     if len(titles)!=1:
         raise SourceError("JRA article does not match selected category")
     title=titles[0]
