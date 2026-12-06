@@ -1,0 +1,38 @@
+"""Test payout/selection predicates from the rendered JavaScript, not reimplemented ones."""
+from pathlib import Path
+import shutil
+import subprocess
+import unittest
+
+
+@unittest.skipUnless(shutil.which("node"), "Node is needed for dashboard JavaScript")
+class DashboardResultFilters(unittest.TestCase):
+    def test_payout_excludes_refunds_accepts_owner_evidence_and_uses_or(self):
+        source=(Path(__file__).resolve().parents[1]/"dashboard_assets/app.js").read_text()
+        script=("const assert=require('node:assert/strict');\n"
+                +source[source.index("const num ="):source.index("function node(")]
+                +source[source.index("const mainStrategies"):source.index("const publishedAt")]
+                +source[source.index("function studyStrategy"):source.index("function card(")]
+                +source[source.index("function settlement("):source.index("function series(")]
+                +r"""
+const s1=mainStrategies[0],s2=mainStrategies[1],s3=mainStrategies[2],s7="S7_place_equalized";
+const start="2026-12-06T07:00:00Z";
+const race=(id,...portfolios)=>({domain:"jra",race_id:id,scheduled_start_utc:start,portfolios});
+const p=(id,payout,refund=0)=>({strategy_id:id,settlement:{stake_jpy:100,payout_jpy:payout,refund_jpy:refund}});
+const refunds=race("refunds",p(s1,0,100));
+const one=race("one",p(s1,250),p(s2,0));
+const both=race("both",p(s1,150),p(s2,300));
+const other=race("other",p(s3,800));
+const owner=race("owner");
+assert.equal(resultHasPayout(refunds,[s1]),false);
+assert.deepEqual(filterResultRaces([refunds,one,both,both,other],[s1,s2],true),[one,both]);
+assert.deepEqual(filterResultRaces([refunds,one,both,other],[s1,s2],false),[refunds,one,both,other]);
+assert.equal(resultHasPayout(owner,[s7]),false);
+ownerStudies.set(studyKey("owner",start,s7),["owner",start,100,210,0,0,0,1,2,3,4,5]);
+assert.equal(resultHasPayout(owner,[s1,s7]),true);
+assert.equal(resultHasPayout(owner,[s1]),false);
+ownerStudies.set(studyKey("owner",start,s7),["owner",start,100,0,100,0,0,1,2,3,4,5]);
+assert.equal(resultHasPayout(owner,[s7]),false);
+""")
+        result=subprocess.run(["node","-"],input=script,text=True,capture_output=True,check=False)
+        self.assertEqual(result.returncode,0,result.stderr)

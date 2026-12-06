@@ -3,7 +3,7 @@ import math
 import re
 from collections import defaultdict, deque
 
-from . import autonomous, core as c, jra, kairi, nar, market_benchmark
+from . import autonomous, core as c, jra, kairi, nar, market_benchmark, paper
 from .source import SourceError
 
 VENUES = {
@@ -114,9 +114,49 @@ def is_uniform(row):
     return all(type(x) in (int, float) and math.isfinite(x) for x in probs) and max(probs)-min(probs) <= 1e-12
 
 
-def _ticket(row, settlements, frames):
+def verified_ticket_payouts(tickets, row, result):
+    """Use only the exact official result cited by the original settlement."""
+    if not row or not result or not result.get("paper") or row.get("result_sha256") != result.get("sha256"):
+        return None
+    actual = paper.validate_official(result["paper"])
+    sums = defaultdict(lambda: [0, 0, 0, 0, 0])
+    wins = []
+    try:
+        for t in tickets:
+            k, n, stake = t["kind"], tuple(t["numbers"]), t["stake_jpy"]
+            if type(stake) is not int or stake <= 0 or stake % 100:
+                return None
+            row_out = sums[k]
+            row_out[0] += stake
+            row_out[4] += 1
+            if k in actual["void_types"] or set(n).intersection(actual["refunds"][k]):
+                row_out[1] += stake
+                continue
+            quote = next((x["amount_jpy"] for x in actual["payouts"][k] if tuple(x["numbers"]) == n), 0)
+            if quote:
+                payout = quote * (stake // 100)
+                row_out[2] += payout
+                row_out[3] += 1
+                wins.append({"kind": k, "numbers": list(n), "stake_jpy": stake,
+                             "payout_jpy": payout, "official_per_100_jpy": quote})
+        expected = {x["kind"]: [x[k] for k in ("stake_jpy","refund_jpy","payout_jpy","hits","tickets")]
+                    for x in row["outcomes"]}
+        if len(expected) != len(row["outcomes"]) or dict(sums) != expected:
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    return wins
+
+
+def _ticket(row, settlements, frames, result=None):
     diag = row.get("diagnostics", {})
     withheld = is_uniform(row)
+    original = settlements.get(row["sha256"])
+    settled = _settlement(original)
+    if settled and not withheld:
+        hits = verified_ticket_payouts(row.get("tickets",[]), original, result)
+        if hits is not None:
+            settled["winning_tickets"] = hits
     return {
         **_project(row, ("model_id", "model_role", "captured_utc", "snapshot_sha256", "sha256",
                          "training_count")),
@@ -127,7 +167,7 @@ def _ticket(row, settlements, frames):
         "strategy_id": row.get("strategy_id", "fixed100"),
         "allocation_version": diag.get("allocation_version", "legacy") if "strategy_id" in row else "fixed100",
         "regime": diag.get("regime"), "entropy": diag.get("entropy"),
-        "settlement": _settlement(settlements.get(row["sha256"])),
+        "settlement": settled,
     }
 
 
@@ -158,7 +198,7 @@ def _race(race, snapshots, results, by_version, settlements, capture):
     roster = {row["number"]: row for row in runners}
     frames = {num: row.get("frame") for num, row in roster.items()}
     portfolios = sorted(
-        (_ticket(row, settlements, frames) for row in by_version.get(version, [])),
+        (_ticket(row, settlements, frames, result) for row in by_version.get(version, [])),
         key=lambda row: (row["model_role"] != "baseline", row["model_id"],
                          STRATEGY_ORDER.get(row["strategy_id"], 1), row["strategy_id"], row["sha256"]),
     )

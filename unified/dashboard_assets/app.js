@@ -92,7 +92,7 @@ const resultOnlyChoices=[
   ["S7_place_equalized","S7｜印5頭の複勝・払戻均等化（共有画面では未集計）"],
 ];
 const resultOnly=id=>resultOnlyChoices.some(([value])=>value===id);
-const ownerStudies=new Map();
+const ownerStudies=new Map(), ownerPaidTickets=new Map();
 const studyKey=(id,start,k)=>id+"|"+Date.parse(start)+"|"+k;
 const studyFor=(r,k)=>ownerStudies.get(studyKey(r.race_id,getStart(r),k));
 const sharedDefaultKey="keiba.dashboard.liveDefaultStrategy.v1";
@@ -212,6 +212,21 @@ function predictionTiming(r,at) {
 function strategyLine(parent,id,version) {
   if(id) parent.append(node("p",allocationLabel(id,version),"strategy-line"));
 }
+function ticketHits_(parent, proof, total) {
+  if(!(total>0))return;
+  const list=array(proof);
+  if(!list.length||list.reduce((a,r)=>a+r.payout_jpy,0)!==total){
+    desc(parent,"払戻の総額のみ確認。買い目別の内訳は未確認。");return;
+  }
+  const ul=node("ul",null,"ticket-wins");ul.setAttribute("aria-label","的中した買い目と払戻");
+  for(const x of list){
+    const ordered=["trifecta","exacta"].includes(x.kind), numbers=array(x.numbers).join(ordered?"→":"－");
+    const li=node("li"),name=node("span",(x.kind==="trifecta"?"三連単":clean(names[x.kind]||x.kind))+" "+numbers);
+    const figures=node("span");figures.append(node("small","投資 "+yen(x.stake_jpy)), node("strong","払戻 "+yen(x.payout_jpy)));
+    li.append(name,figures);ul.append(li);
+  }
+  parent.append(ul);
+}
 function ticket(parent,p,strategy) {
   if (!p) return desc(parent,"この戦略の予想は未記録");
   const withheld=p.forecast_status==="withheld_uniform";
@@ -226,6 +241,7 @@ function ticket(parent,p,strategy) {
     const result=div(parent,"settlement");
     result.append(node("span",hits.length?"的中 "+hits.join("／"):z.stake===z.refund?"返還・投資なし":"不的中","badge"));
     desc(result,"投資 "+yen(z.stake)+" · 払戻 "+yen(z.payout)+" · 返還 "+yen(z.refund));
+    ticketHits_(result,p.settlement.winning_tickets,z.payout);
     result.append(node("strong","純損益 "+(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
   }
 }
@@ -291,7 +307,34 @@ function marketRace(parent,r){
   [x.rank+"番人気",x.number+" "+(x.horse_name||""),x.win_odds+"倍",pct(x.probability*100)]));
  section.append(panel);
 }
-function card(out,r,pick,{compact=false,at=now()}={}) {
+function studyResult(parent,r,pick) {
+  strategyLine(parent,pick);
+  const t=studyFor(r,pick);
+  if(!t) return desc(parent,hasOfficialResult(r)?"この画面では未集計。公式着順のみ表示します。":"この画面では未集計。");
+  const block=div(parent,"settlement");
+  block.append(node("strong",t[3]>0?"払戻あり":t[4]>0?"返還あり":"不的中"));
+  desc(block,"投資 "+yen(t[2])+" · 払戻 "+yen(t[3])+" · 返還 "+yen(t[4]));
+  ticketHits_(block,ownerPaidTickets.get(studyKey(r.race_id,getStart(r),pick)),t[3]);
+  desc(block,"印の馬番 "+t.slice(7).join("・"));
+  desc(block,"仮想遡及試算"+(t[5]?" · 発走後オッズ参考":" · 発走前オッズ"));
+}
+function studyStrategy(pick) {return pick===canonicalS4||resultOnly(pick);}
+function resultHasPayout(r,picks) {
+  const wanted=new Set(picks);
+  return picks.some(id=>studyStrategy(id)&&(studyFor(r,id)?.[3]||0)>0)||
+    displayedPortfolios(r).some(p=>wanted.has(sid(p))&&(settlement(p)?.payout||0)>0);
+}
+function filterResultRaces(rows,picks,payoutOnly) {
+  const seen=new Set();
+  return rows.filter(r=>{
+    if(payoutOnly&&!resultHasPayout(r,picks))return false;
+    const identity=r.domain+"|"+r.race_id;
+    if(seen.has(identity))return false;
+    seen.add(identity);
+    return true;
+  });
+}
+function card(out,r,pick,{compact=false,at=now(),resultPicks=null}={}) {
   const article=node("article",null,"race"), row=div(article,"row");
   article.id="live-race-"+races.indexOf(r); article.tabIndex=-1;
   const pastLabel=compact&&!hasOfficialResult(r)&&r.status!=="cancelled"?"判定待ち":null;
@@ -299,7 +342,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
   const raceDetails=[{turf:"芝",dirt:"ダート"}[r.surface],num(r.distance)?r.distance+"m":null,
                       r.grade&&!["unclassified","ungraded"].includes(r.grade)?r.grade:null].filter(Boolean);
   desc(article,[when(getStart(r)),...raceDetails].join(" · "));
-  if (pick!==canonicalS4&&!resultOnly(pick)&&num(r.entropy)) row.append(node("span","荒れ度 "+pct(r.entropy*100)+" · "+
+  if (!studyStrategy(pick)&&num(r.entropy)) row.append(node("span","荒れ度 "+pct(r.entropy*100)+" · "+
      ({dominant:"有力馬に集中",balanced:"拮抗",uniform_or_flat:"一様・平坦",high_entropy:"分散",no_bet:"旧版見送り"}[r.regime]||clean(r.regime)),"badge"));
   if (array(r.top_finish).length) {
     const finish=div(article,"settlement");
@@ -316,32 +359,28 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     badge.append(node("strong",timing.label));
     if(timing.detail) badge.append(node("span",timing.detail));
   }
-  if(pick===canonicalS4||resultOnly(pick)){
-    strategyLine(article,pick);
-    const t=studyFor(r,pick);
-    if(t){
-      const block=div(article,"settlement");
-      block.append(node("strong",t[3]>0?"払戻あり":t[4]>0?"返還あり":"不的中"));
-      desc(block,"投資 "+yen(t[2])+" · 払戻 "+yen(t[3])+" · 返還 "+yen(t[4]));
-      desc(block,"印の馬番 "+t.slice(7).join("・"));
-      desc(block,"仮想遡及試算"+(t[5]?" · 発走後オッズ参考":" · 発走前オッズ"));
-    }else desc(article,hasOfficialResult(r)?"この画面では未集計。公式着順のみ表示します。":"この画面では未集計。");
+  const requested=resultPicks||[pick], ordinary=requested.filter(id=>!studyStrategy(id));
+  for(const id of requested.filter(studyStrategy))studyResult(article,r,id);
+  if(!ordinary.length){
     out.append(article);return;
   }
+  pick=ordinary[0];
   marketRace(article,r);
   const portfolios=displayedPortfolios(r);
   const body=node("details");
   if(compact){
-    strategyLine(article,pick);
-    const chosen=portfolios.filter(p=>sid(p)===pick);
-    for(const p of chosen){
-      const z=settlement(p), line=div(article,"race-result-line");
-      const label=(roles[p.model_role]||clean(p.model_role))+" · "+modelAllocationLabel(p.model_id,sid(p),p.allocation_version);
-      if(!z){line.append(node("span",label+"：未精算"));continue;}
-      const detail=z.hits?"的中":z.stake===z.refund?"返還・投資なし":"不的中";
-      line.append(node("span",label+"： "+detail+" · "),node("strong",(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
+    for(const id of ordinary){
+      const chosen=portfolios.filter(p=>sid(p)===id);
+      if(!chosen.length){desc(article,short(id)+"：この戦略の仮想精算対象なし");continue;}
+      for(const p of chosen){
+        const z=settlement(p), line=div(article,"race-result-line");
+        const label=(roles[p.model_role]||clean(p.model_role))+" · "+modelAllocationLabel(p.model_id,sid(p),p.allocation_version);
+        if(!z){line.append(node("span",label+"：未精算"));continue;}
+        const detail=z.payout>0?"払戻 "+yen(z.payout):z.refund>0?"返還 "+yen(z.refund):"不的中";
+        line.append(node("span",label+"： "+detail+" · "),node("strong",(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
+        ticketHits_(article,p.settlement?.winning_tickets,z.payout);
+      }
     }
-    if(!chosen.length) desc(article,"この戦略の仮想精算対象なし");
     if(!portfolios.length&&!array(r.marks).length){out.append(article);return;}
   }
   if(portfolios.length||array(r.marks).length){
@@ -379,10 +418,35 @@ function live() {
   notice.setAttribute("aria-live","polite");
   const filterBox=node("details",null,"live-filter");filterBox.append(node("summary","日付・競馬場・戦略で絞る"));content.append(filterBox);
   const f=div(filterBox,"filters");
+  const resultControls=node("fieldset",null,"result-filters");
+  resultControls.append(node("legend","結果の表示"));
+  const resultToggles=div(resultControls,"result-strategy-toggles");
+  resultToggles.setAttribute("role","group");
+  resultToggles.setAttribute("aria-label","結果で表示する戦略（複数選択可）");
+  const payoutLabel=node("label",null,"result-payout-toggle"), payoutOnly=node("input");
+  payoutOnly.type="checkbox";
+  payoutLabel.append(payoutOnly,document.createTextNode(" 払戻ありのみ"));
+  resultControls.append(payoutLabel);
+  const resultHint=node("p",null,"hint");resultHint.setAttribute("aria-live","polite");resultControls.append(resultHint);
+  content.append(resultControls);
   const out=div(content,""), dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
   const today=day(new Date(now())), nextDate=day(getStart(races.find(r=>isUpcoming(r,now()))||{}));
   const modes=[["upcoming","これから"],["judging","判定待ち"],["results","結果"]];
-  let mode="upcoming",limit=12,activeVenue="",priorMode=null;
+  let mode="upcoming",limit=12,activeVenue="",priorMode=null,resultSelection=null;
+  const resultButtons=[...mainChoices,...resultOnlyChoices].map(([id])=>{
+    const b=node("button",short(id));b.type="button";
+    b.title=allocationLabel(id);
+    b.setAttribute("aria-label",allocationLabel(id));
+    b.addEventListener("click",()=>{
+      const selected=new Set(resultSelection||[strategy.value]);
+      if(selected.has(id)){
+        if(selected.size>1)selected.delete(id);
+      }else selected.add(id);
+      resultSelection=selected;reset();
+    });
+    resultToggles.append(b);return [id,b];
+  });
+  payoutOnly.addEventListener("change",reset);
   try{priorMode=sessionStorage.getItem("keiba.dashboard.liveMode.v1");}catch{}
   if(modes.some(([id])=>id===priorMode))mode=priorMode;
   const segments=modes.map(([id,label])=>[node("button",label),id]);
@@ -415,6 +479,7 @@ function live() {
     }catch{storageHint.textContent="このブラウザでは保存できないため、今回だけ反映します。";}
     if(window.parent!==window)window.parent.postMessage({ownerLivePreference:preferred.value},"*");
     strategy.value=preferred.value;
+    resultSelection=null;
     draw();
   },readDefaultStrategy());
   preferred.setAttribute("aria-label","既定の表示戦略（この端末）");
@@ -423,13 +488,19 @@ function live() {
     if(e.source!==window.parent||window.parent===window||!e.data?.ownerModelView)return;
     const v=e.data.ownerModelView;
     if(!Array.isArray(v.rows)||v.rows.length>260)return;
-    ownerStudies.clear();
+    ownerStudies.clear();ownerPaidTickets.clear();
     for(const pair of v.rows){
-      if(!Array.isArray(pair)||pair.length!==2)continue;
-      const [k,a]=pair;
+      if(!Array.isArray(pair)||pair.length<2||pair.length>3)continue;
+      const [k,a,w]=pair;
       if(![canonicalS4,"S7_place_equalized"].includes(k)||!Array.isArray(a)||a.length!==12||
          typeof a[0]!=="string"||!Number.isFinite(Date.parse(a[1]))||!a.slice(2).every(n=>Number.isSafeInteger(n)&&n>=0))continue;
       ownerStudies.set(studyKey(a[0],a[1],k),a);
+      const kind=k===canonicalS4?"trifecta":"place", width=kind==="trifecta"?3:1, marks=new Set(a.slice(7));
+      if(Array.isArray(w)&&w.length<=60&&w.every(x=>Array.isArray(x)&&x.length===4&&x[0]===kind&&
+         Array.isArray(x[1])&&x[1].length===width&&new Set(x[1]).size===width&&x[1].every(n=>marks.has(n))&&
+         Number.isSafeInteger(x[2])&&x[2]>0&&Number.isSafeInteger(x[3])&&x[3]>0)&&w.reduce((sum,x)=>sum+x[3],0)===a[3]){
+        ownerPaidTickets.set(studyKey(a[0],a[1],k),w.map(([kind,numbers,stake_jpy,payout_jpy])=>({kind,numbers,stake_jpy,payout_jpy})));
+      }
     }
     if(v.preferred&&[...mainChoices,...resultOnlyChoices].some(([x])=>x===v.preferred)&&preferred.value!==v.preferred){
       preferred.value=v.preferred;strategy.value=v.preferred;
@@ -497,6 +568,14 @@ function live() {
       option.hidden=mode!=="results";option.disabled=mode!=="results";
     }
     const displayed=strategy.value;
+    const resultPicks=resultButtons.map(([id])=>id).filter(id=>(resultSelection||new Set([displayed])).has(id));
+    resultControls.hidden=mode!=="results";
+    strategy.closest("label").hidden=mode==="results";
+    if(mode==="results"){
+      for(const [id,b] of resultButtons)b.setAttribute("aria-pressed",String(resultPicks.includes(id)));
+      resultHint.textContent=resultPicks.map(short).join("・")+
+        (payoutOnly.checked?"：いずれかに払戻があるレース（返還のみは除外）":"：タップで複数選択");
+    }
     policyHint.textContent=allocationLabel(displayed)+(displayed===canonicalS4||resultOnly(displayed)?ownerStudies.size?"｜公式照合済みのレースのみ":"｜この画面では未集計":"");
     const publicResults=races.filter(r=>liveMode(r,at)==="results").sort(newestResultFirst);
     glance(races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"),"次の発走","upcoming");
@@ -504,15 +583,15 @@ function live() {
     for(const [button,id] of segments)button.setAttribute("aria-pressed",String(mode===id));
     for(const o of venue.options) o.hidden=!!o.value&&!!domain.value&&!o.value.startsWith(domain.value+":");
     venue.value=activeVenue;
-    const shown=races.filter(r=>(!date.value||day(getStart(r))===date.value)&&
+    let shown=races.filter(r=>(!date.value||day(getStart(r))===date.value)&&
       (!domain.value||r.domain===domain.value)&&(!venue.value||r.domain+":"+r.venue_code===venue.value)&&
       liveMode(r,at)===mode);
-    if(mode==="results")shown.sort(newestResultFirst);
+    if(mode==="results")shown=filterResultRaces(shown.sort(newestResultFirst),resultPicks,payoutOnly.checked);
     const count=div(out,"hint");count.setAttribute("aria-live","polite");
     count.textContent=({upcoming:"発走が近い順",judging:"発走予定順 · 公式結果待ち",results:"結果が届いた順（新しい順）"}[mode])+" · "+shown.length+"レース";
     if(!shown.length){desc(out,({upcoming:"この条件で、これからのレースはありません。",
         judging:"この条件で、判定待ちのレースはありません。",
-        results:"この条件で、公式結果が届いたレースはありません。"}[mode]));return;}
+        results:payoutOnly.checked?"選んだ戦略で払戻があるレースはありません。":"この条件で、公式結果が届いたレースはありません。"}[mode]));return;}
     if(mode==="results"&&venue.value&&date.value){
       const shortcuts=div(out,"race-jumps");
       shortcuts.setAttribute("role","group");shortcuts.setAttribute("aria-label","レース番号へ移動");
@@ -522,7 +601,8 @@ function live() {
       }
     } else if(mode==="results") desc(out,"開催日と競馬場を選ぶと、レース番号から直接飛べます。");
     const list=div(out,"races");
-    for(const r of shown.slice(0,limit))card(list,r,displayed,{compact:mode!=="upcoming",at});
+    for(const r of shown.slice(0,limit))card(list,r,mode==="results"?resultPicks[0]:displayed,
+      {compact:mode!=="upcoming",at,resultPicks:mode==="results"?resultPicks:null});
     if(shown.length>limit){
       const more=node("button","さらに12件表示","more");more.type="button";
       more.addEventListener("click",()=>{const first=shown[limit];limit+=12;draw();jumpTo(first);});out.append(more);
