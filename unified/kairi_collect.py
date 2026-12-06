@@ -38,15 +38,16 @@ def kind(text):
     return None
 
 
-def links(html, at):
+def links(html, at, page_url=INDEX):
     soup=jra.dom(html)
-    if not any("ニュース" in jra.txt(x) for x in soup.select("h1,h2")):
+    if "ニュース" not in jra.txt(soup.title) and not any("ニュース" in jra.txt(x) for x in soup.select("h1,h2")):
         raise SourceError("JRA news index not recognized")
     today=at.astimezone(c.JST).date()
     out={}
     for a in soup.select("a[href]"):
-        expected=kind(jra.txt(a))
-        url=urljoin(INDEX,a["href"])
+        label=re.sub(r"^(?:レース関連|イベント関連|ピックアップ|その他)+","",jra.txt(a))
+        expected=kind(label)
+        url=urljoin(page_url,a["href"])
         day=official_article(url)
         if expected and day and 0 <= (today-day).days <= 45:
             out[url]=expected
@@ -80,7 +81,7 @@ def observation(url, expected, html, at):
     if not day or day>at.astimezone(c.JST).date():
         raise SourceError("Unknown or future JRA news date")
     soup=jra.dom(html)
-    titles=[jra.txt(x) for x in soup.select("h1") if kind(jra.txt(x))==expected]
+    titles=[jra.txt(x) for x in soup.select("h1,h2") if kind(jra.txt(x))==expected]
     if len(titles)!=1:
         raise SourceError("JRA article does not match selected category")
     title=titles[0]
@@ -114,7 +115,7 @@ def collect(root, fetch, now=c.now):
     for month in sorted({day.strftime("%Y%m"),(day-dt.timedelta(days=14)).strftime("%Y%m")},reverse=True):
         url=INDEX+month+"/"
         try:
-            indexed.extend(links(fetch(url),start))
+            indexed.extend(links(fetch(url),start,url))
         except SourceError as e:
             failures.append({"kind":"index","url":url,"reason":str(e)[:180]})
             if "HTTP 429" in str(e):

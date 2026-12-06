@@ -9,16 +9,16 @@ ARTICLE="https://www.jra.go.jp/news/202612/120302.html"
 NOTICE="https://www.jra.go.jp/news/202612/120401.html"
 AT=c.stamp("2026-12-06T01:00:00+00:00")
 TITLE="有馬記念ファン投票 第2回中間発表"
-PAGE=f"""<h1>{TITLE}</h1><table><tr><th>順位</th><th>馬名</th><th>得票数</th></tr>
+PAGE=f"""<h2>{TITLE}</h2><table><tr><th>順位</th><th>馬名</th><th>得票数</th></tr>
 <tr><th scope=row>1</th><td>テスト競走馬</td><td>449,116</td></tr></table>"""
-INDEX=f'''<h1>2026年12月のニュース</h1><a href="{ARTICLE}">{TITLE}</a>
+INDEX=f'''<title>2026年12月のニュース JRA</title><h1>2026年12月</h1><a href="{ARTICLE}">レース関連 {TITLE}</a>
 <a href="https://outside.example/news/202612/120302.html">{TITLE}</a>
 <a href="{NOTICE}">競走馬の引退式</a><a href="/news/202613/130302.html">{TITLE}</a>'''
 
 
 class CollectionTests(unittest.TestCase):
     def test_included_sources_and_strict_time(self):
-        self.assertEqual(dict(s.links(INDEX,AT)),{ARTICLE:"official_fan_vote",NOTICE:"retirement_notice_review"})
+        self.assertEqual(dict(s.links(INDEX.replace(ARTICLE,"120302.html"),AT,"https://www.jra.go.jp/news/202612/")),{ARTICLE:"official_fan_vote",NOTICE:"retirement_notice_review"})
         r=s.observation(ARTICLE,"official_fan_vote",PAGE,AT)
         self.assertEqual(r["observed_html_rows"][0]["votes"],449116)
         self.assertFalse(s.eligible_before(r,AT))
