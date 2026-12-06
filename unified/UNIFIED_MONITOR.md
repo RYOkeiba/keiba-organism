@@ -3,9 +3,9 @@
 番組 2026-12-06 ～ 2026-12-12（JST）
 |区分|予定|発走前取得|結果取得|除外・未確認|取消|累計適格|
 |---|---:|---:|---:|---:|---:|---:|
-|JRA|70|31|24|1|0|37|
+|JRA|70|31|26|1|0|39|
 |NAR|119|2|0|0|0|21|
-|TOTAL|189|33|24|1|0|58|
+|TOTAL|189|33|26|1|0|60|
 
 ## 公式番組の公表範囲
 |日付（JST）|JRA|NAR|
@@ -26,11 +26,11 @@
 
 ## 事前封印の実測採点（自律学習・昇格判定）
 学習開始: 分野ごとに確定10件。昇格: 事前ロックした同一レース300件・10開催日以上。
-JRA: 稼働モデル uniform_no_training_v1。適格学習 37件（学習済み）、候補 race_relative_calibrated_v4、比較 18件。比較件数不足。
+JRA: 稼働モデル uniform_no_training_v1。適格学習 39件（学習済み）、候補 race_relative_calibrated_v4、比較 20件。比較件数不足。
 前の試験: regularized_blend_challenger_v3 対 uniform_no_training_v1、2件。
-active: LogLoss 2.48162 → 3.43913、Brier 0.91405 → 1.07450
-uniform: LogLoss 2.48162 → 3.43913、Brier 0.91405 → 1.07450
-logistic: LogLoss 2.51859 → 3.43913、Brier 0.92159 → 1.07450
+active: LogLoss 2.50993 → 3.32468、Brier 0.91629 → 1.06239
+uniform: LogLoss 2.50993 → 3.32468、Brier 0.91629 → 1.06239
+logistic: LogLoss 2.53508 → 3.32468、Brier 0.92217 → 1.06239
 NAR: 稼働モデル uniform_no_training_v1。適格学習 21件（学習済み）、候補 race_relative_calibrated_v4、比較 7件。比較件数不足。
 active: LogLoss 2.34339 → 3.67359、Brier 0.90260 → 1.09825
 uniform: LogLoss 2.34339 → 3.67359、Brier 0.90260 → 1.09825
