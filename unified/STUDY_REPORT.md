@@ -2,20 +2,20 @@
 
 研究専用。封印した昇格用レースを入力・学習・診断の全段階から除外。12月6日以降は発走前に固定した約20%の別標本のみ。事前封印の採点母数は約20%減るため、昇格標本の蓄積は遅くなります。仮想配分と昇格基準は変更しません。
 
-入力コミット: `cb6c3d999be6b5eb9e3f3c8953f41aeb2e7b5560`
-対象データSHA-256: `63d3581e75c3e81325d585b6e5f5ebef0afefa45f32a716c936ff1bd039c2c8b`
-候補取得・精算件数: 28 ／ 封印済み除外: 26
+入力コミット: `96517943359e27d19632b04429ee331bdd6eaed5`
+対象データSHA-256: `1b316b6f1509ce6d5215a728e07c2cf8ec7676d29ca1693623168a1d83fc5c88`
+候補取得・精算件数: 29 ／ 封印済み除外: 31
 判定最低条件: 30R・8開催日／過去学習20R。
 
 ## 中央・地方ダートの相互学習（研究のみ）
 
 相互学習と単独学習を同じダートレースで採点。試行方向は別々に集計し、本番昇格には利用しません。
-- JRA: 対象 5R・相手側 14R・比較 0R／0開催日: 判定なし（標本不足）
-- NAR: 対象 14R・相手側 5R・比較 0R／0開催日: 判定なし（標本不足）
+- JRA: 対象 6R・相手側 14R・比較 0R／0開催日: 判定なし（標本不足）
+- NAR: 対象 14R・相手側 6R・比較 0R／0開催日: 判定なし（標本不足）
 
 ## JRA
-候補適格14R・時系列採点0R／0開催日: 判定なし（標本不足）
-適格カードの欠損率: distance_missing 0.0% / form_distance_missing 84.1% / form_finish_missing 84.1% / form_missing 84.1% / frame_missing 0.0% / horse_id_missing 0.0% / horse_weight_diff_missing 4.8% / horse_weight_missing 0.0% / jockey_id_missing 1.1% / trainer_id_missing 0.0% / weight_carried_missing 0.0%
+候補適格15R・時系列採点0R／0開催日: 判定なし（標本不足）
+適格カードの欠損率: distance_missing 0.0% / form_distance_missing 79.1% / form_finish_missing 79.1% / form_missing 79.1% / frame_missing 0.0% / horse_id_missing 0.0% / horse_weight_diff_missing 4.5% / horse_weight_missing 0.0% / jockey_id_missing 1.0% / trainer_id_missing 0.0% / weight_carried_missing 0.0%
 
 ### 特徴群を外したとの差（除外−全特徴）
 - frame_draw: 判定なし（標本不足）
@@ -27,19 +27,19 @@
 
 - venue/06: 適格6R・採点0R（0開催日）: 判定なし（標本不足）
 - venue/07: 適格4R・採点0R（0開催日）: 判定なし（標本不足）
-- venue/09: 適格4R・採点0R（0開催日）: 判定なし（標本不足）
-- surface/dirt: 適格5R・採点0R（0開催日）: 判定なし（標本不足）
+- venue/09: 適格5R・採点0R（0開催日）: 判定なし（標本不足）
+- surface/dirt: 適格6R・採点0R（0開催日）: 判定なし（標本不足）
 - surface/turf: 適格9R・採点0R（0開催日）: 判定なし（標本不足）
 - distance_bucket/1200m帯: 適格2R・採点0R（0開催日）: 判定なし（標本不足）
-- distance_bucket/1600m帯: 適格10R・採点0R（0開催日）: 判定なし（標本不足）
+- distance_bucket/1600m帯: 適格11R・採点0R（0開催日）: 判定なし（標本不足）
 - distance_bucket/2000m帯: 適格1R・採点0R（0開催日）: 判定なし（標本不足）
 - distance_bucket/3600m帯: 適格1R・採点0R（0開催日）: 判定なし（標本不足）
 - grade/G2: 適格1R・採点0R（0開催日）: 判定なし（標本不足）
 - grade/G3: 適格1R・採点0R（0開催日）: 判定なし（標本不足）
-- grade/ungraded: 適格12R・採点0R（0開催日）: 判定なし（標本不足）
+- grade/ungraded: 適格13R・採点0R（0開催日）: 判定なし（標本不足）
 - field_size/13+: 適格9R・採点0R（0開催日）: 判定なし（標本不足）
 - field_size/2–8: 適格1R・採点0R（0開催日）: 判定なし（標本不足）
-- field_size/9–12: 適格4R・採点0R（0開催日）: 判定なし（標本不足）
+- field_size/9–12: 適格5R・採点0R（0開催日）: 判定なし（標本不足）
 
 ### 事前登録の競馬・AI仮説
 
