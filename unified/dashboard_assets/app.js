@@ -37,7 +37,8 @@ const raceLabel = r => market(r) + " " + clean(r.venue || r.venue_code) + " " + 
 const sid = p => p.strategy_id || "fixed100";
 const visibleStrategy = p => sid(p) !== "S6_equalized_win";
 const displayedPortfolios = r => array(r.portfolios).filter(visibleStrategy);
-const short = x => x === "fixed100" ? names.fixed100 : x?.split("_")[0] || "未記録";
+const short = x => x === "fixed100" ? names.fixed100 :
+  x==="S4_trio_leverage" ? "旧S4（当時の配分）" : x?.split("_")[0] || "未記録";
 function node(tag, text, cls) {
   const n = document.createElement(tag);
   if (text != null) n.textContent = text;
@@ -80,16 +81,60 @@ const read = id => $("panel-"+id).querySelector(".body");
 const races = data.races.slice().sort(ordered);
 const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
   "S4_trio_leverage","S5_adaptive_allocator"];
-const strategyNames=["バランス配分","本命の複勝を厚く","馬連・ワイド重視","本命・ワイド軸","確信度で配分を調整"];
-const mainChoices = mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
+const strategyNames=["バランス配分","本命の複勝を厚く","馬連・ワイド重視","当時の三連複／本命・ワイド軸","確信度で配分を調整"];
+const archivedChoices=mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
+const canonicalS4="S4_trifecta_box";
+const mainChoices=[...archivedChoices.slice(0,3),[canonicalS4,"S4｜印5頭の三連単ボックス（共有画面では未集計）"],
+                   ...archivedChoices.slice(3)];
 const defaultStrategy = "S3_quinella_wide_focus";
+const resultOnlyChoices=[
+  ["S6_equalized_win","S6｜単勝・払戻均等化（共有画面では未集計）"],
+  ["S7_place_equalized","S7｜印5頭の複勝・払戻均等化（共有画面では未集計）"],
+];
+const resultOnly=id=>resultOnlyChoices.some(([value])=>value===id);
+const ownerStudies=new Map();
+const studyKey=(id,start,k)=>id+"|"+Date.parse(start)+"|"+k;
+const studyFor=(r,k)=>ownerStudies.get(studyKey(r.race_id,getStart(r),k));
+const sharedDefaultKey="keiba.dashboard.liveDefaultStrategy.v1";
+function readDefaultStrategy(){
+  try{
+    const id=localStorage.getItem(sharedDefaultKey);
+    if(mainChoices.some(([value])=>value===id)||resultOnly(id))return id;
+  }catch{}
+  return defaultStrategy;
+}
 const policy = {
  S1_equal_5types:"新配分：単勝・複勝・馬連・ワイド。旧記録は5券種で別方式。",
- S2_core_low_variance:"複勝重視：本命の複勝を厚く、単勝とワイドを組み合わせる",
- S3_quinella_wide_focus:"2頭重視：馬連とワイドに絞り、確率が高い組を厚く",
+ S2_core_low_variance:"◎複勝50%・◎単勝20%・ワイド30%",
+ S3_quinella_wide_focus:"馬連40%・ワイド60%。確率が高い組を厚く",
  S4_trio_leverage:"新配分：本命の単勝・複勝とワイド。旧記録は三連複重視。",
  S5_adaptive_allocator:"レースに合わせる：本命が抜けていれば単勝など、拮抗なら馬連・ワイドを厚く"
 };
+function allocationPolicy(id, version) {
+  if(id==="fixed100") return "同じ印の所定の買い目に各100円（比較用）";
+  if(id==="S6_equalized_win") return "発走前単勝オッズの逆数で印の馬の単勝を配分";
+  if(id==="S7_place_equalized") return "印5頭の複勝を、推定払戻が近くなるよう配分";
+  if(id===canonicalS4) return "印5頭の三連単ボックス";
+  if(version==="full_budget_v3"){
+    if(id===mainStrategies[0])return "単勝20%・複勝30%・馬連20%・ワイド30%";
+    if(id===mainStrategies[3])return "◎単勝20%・複勝40%・ワイド◎○30%・◎▲10%";
+    if(id===mainStrategies[4])return "確信度別：本命優勢は単勝・馬連・複勝／分散はワイド・馬連／横並びは複勝・ワイド・単勝";
+  }
+  if(version==="full_budget_v2"||version==="legacy"){
+    if(id===mainStrategies[0])return "単勝・複勝・馬連・ワイド・三連複を各20%";
+    if(id===mainStrategies[3])return "三連複80%・単勝20%";
+  }
+  return policy[id]||"買い方の記録なし";
+}
+function allocationLabel(id, version) {
+  return short(id)+"｜"+allocationPolicy(id,version);
+}
+function modelAllocationLabel(id, strategy, version) {
+  return modelText(id)+" · "+allocationLabel(strategy,version);
+}
+function modelResearchLabel(id) {
+  return modelText(id)+"（予想・採点用。買い方は戦略ごとに別）";
+}
 const publishedAt = Date.parse(data.generated_at||data.generated_utc);
 const now = () => Math.max(Date.now(), Number.isFinite(publishedAt)?publishedAt:0);
 const clockJst = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -164,8 +209,8 @@ function predictionTiming(r,at) {
   if(at>close) return {label:"目安を経過・掲載未確認",detail:interval+"（取得枠。掲載は配信後）"};
   return {label:"予想公開の目安",detail:interval+"（取得枠。掲載は配信後）"};
 }
-function strategyLine(parent,id) {
-  if(policy[id]) parent.append(node("p",short(id)+"｜"+policy[id],"strategy-line"));
+function strategyLine(parent,id,version) {
+  if(id) parent.append(node("p",allocationLabel(id,version),"strategy-line"));
 }
 function ticket(parent,p,strategy) {
   if (!p) return desc(parent,"この戦略の予想は未記録");
@@ -254,7 +299,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
   const raceDetails=[{turf:"芝",dirt:"ダート"}[r.surface],num(r.distance)?r.distance+"m":null,
                       r.grade&&!["unclassified","ungraded"].includes(r.grade)?r.grade:null].filter(Boolean);
   desc(article,[when(getStart(r)),...raceDetails].join(" · "));
-  if (num(r.entropy)) row.append(node("span","荒れ度 "+pct(r.entropy*100)+" · "+
+  if (pick!==canonicalS4&&!resultOnly(pick)&&num(r.entropy)) row.append(node("span","荒れ度 "+pct(r.entropy*100)+" · "+
      ({dominant:"有力馬に集中",balanced:"拮抗",uniform_or_flat:"一様・平坦",high_entropy:"分散",no_bet:"旧版見送り"}[r.regime]||clean(r.regime)),"badge"));
   if (array(r.top_finish).length) {
     const finish=div(article,"settlement");
@@ -271,6 +316,18 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     badge.append(node("strong",timing.label));
     if(timing.detail) badge.append(node("span",timing.detail));
   }
+  if(pick===canonicalS4||resultOnly(pick)){
+    strategyLine(article,pick);
+    const t=studyFor(r,pick);
+    if(t){
+      const block=div(article,"settlement");
+      block.append(node("strong",t[3]>0?"払戻あり":t[4]>0?"返還あり":"不的中"));
+      desc(block,"投資 "+yen(t[2])+" · 払戻 "+yen(t[3])+" · 返還 "+yen(t[4]));
+      desc(block,"印の馬番 "+t.slice(7).join("・"));
+      desc(block,"仮想遡及試算"+(t[5]?" · 発走後オッズ参考":" · 発走前オッズ"));
+    }else desc(article,hasOfficialResult(r)?"この画面では未集計。公式着順のみ表示します。":"この画面では未集計。");
+    out.append(article);return;
+  }
   marketRace(article,r);
   const portfolios=displayedPortfolios(r);
   const body=node("details");
@@ -279,7 +336,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     const chosen=portfolios.filter(p=>sid(p)===pick);
     for(const p of chosen){
       const z=settlement(p), line=div(article,"race-result-line");
-      const label=(roles[p.model_role]||clean(p.model_role))+" · "+modelText(p.model_id);
+      const label=(roles[p.model_role]||clean(p.model_role))+" · "+modelAllocationLabel(p.model_id,sid(p),p.allocation_version);
       if(!z){line.append(node("span",label+"：未精算"));continue;}
       const detail=z.hits?"的中":z.stake===z.refund?"返還・投資なし":"不的中";
       line.append(node("span",label+"： "+detail+" · "),node("strong",(z.net>0?"+":"")+yen(z.net),z.net>0?"pos":z.net<0?"neg":""));
@@ -301,7 +358,8 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     const primary=shown.find(x=>sid(x)===pick);
     const base=primary || ps.find(x=>sid(x)==="fixed100") || ps[0], col=div(byRole,"");
     col.append(node("h4",(roles[role]||clean(role))+" · "+modelText(base.model_id)));
-    strategyLine(col,pick);
+    if(primary) strategyLine(col,sid(primary),primary.allocation_version);
+    else if(base) desc(col,sid(base)==="fixed100"?"買い方：固定100円（比較用）。選択中の戦略は未記録。":"選択中の戦略の買い方は未記録");
     if(base.forecast_status==="withheld_uniform") col.append(node("p","予想保留：全頭同率","badge"));
     else marks(col,base.marks);
     if (base.captured_utc) desc(col,"ロック "+when(base.captured_utc));
@@ -309,7 +367,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     const other=shown.filter(x=>x!==primary);
     if(other.length) {
       const d=node("details");d.append(node("summary","その他の戦略（"+other.length+"）"));
-      for(const p of other){d.append(node("h4",short(sid(p))));strategyLine(d,sid(p));ticket(d,p);} col.append(d);
+      for(const p of other){strategyLine(d,sid(p),p.allocation_version);ticket(d,p);} col.append(d);
     }
   }
   out.append(article);
@@ -348,7 +406,40 @@ function live() {
   const domain=choices(f,"区分",[["","すべて"],["jra","JRA"],["nar","NAR"]],()=>{activeVenue="";reset();});
   const sites=[...new Map(races.map(r=>[r.domain+":"+r.venue_code,r])).values()];
   const venue=choices(f,"競馬場",[["","すべて"],...sites.map(r=>[r.domain+":"+r.venue_code,r.venue||r.venue_code])],()=>{activeVenue=venue.value;reset();});
-  const strategy=choices(f,"表示戦略",mainChoices,draw,defaultStrategy);
+  const strategy=choices(f,"表示戦略",[...mainChoices,...resultOnlyChoices],draw,readDefaultStrategy());
+  strategy.setAttribute("aria-label","表示戦略");
+  const preferred=choices(f,"既定の表示戦略（この端末）",[...mainChoices,...resultOnlyChoices],()=>{
+    try{
+      localStorage.setItem(sharedDefaultKey,preferred.value);
+      storageHint.textContent="既定の戦略を保存しました。";
+    }catch{storageHint.textContent="このブラウザでは保存できないため、今回だけ反映します。";}
+    if(window.parent!==window)window.parent.postMessage({ownerLivePreference:preferred.value},"*");
+    strategy.value=preferred.value;
+    draw();
+  },readDefaultStrategy());
+  preferred.setAttribute("aria-label","既定の表示戦略（この端末）");
+  const storageHint=div(f,"hint");storageHint.setAttribute("role","status");
+  window.addEventListener("message",e=>{
+    if(e.source!==window.parent||window.parent===window||!e.data?.ownerModelView)return;
+    const v=e.data.ownerModelView;
+    if(!Array.isArray(v.rows)||v.rows.length>260)return;
+    ownerStudies.clear();
+    for(const pair of v.rows){
+      if(!Array.isArray(pair)||pair.length!==2)continue;
+      const [k,a]=pair;
+      if(![canonicalS4,"S7_place_equalized"].includes(k)||!Array.isArray(a)||a.length!==12||
+         typeof a[0]!=="string"||!Number.isFinite(Date.parse(a[1]))||!a.slice(2).every(n=>Number.isSafeInteger(n)&&n>=0))continue;
+      ownerStudies.set(studyKey(a[0],a[1],k),a);
+    }
+    if(v.preferred&&[...mainChoices,...resultOnlyChoices].some(([x])=>x===v.preferred)&&preferred.value!==v.preferred){
+      preferred.value=v.preferred;strategy.value=v.preferred;
+    }
+    if(ownerStudies.size)for(const select of [preferred,strategy])for(const option of select.options)
+      if([canonicalS4,"S7_place_equalized"].includes(option.value))option.textContent=option.textContent.replace("（共有画面では未集計）","");
+    if(v.saved)storageHint.textContent="既定の戦略をこの端末に保存しました。";
+    draw();
+  });
+  let lastDrawMode=null, resultOverride=resultOnly(strategy.value)?strategy.value:null;
   const policyHint=div(f,"filter-policy hint");
   policyHint.id="live-strategy-policy";policyHint.setAttribute("aria-live","polite");
   strategy.setAttribute("aria-describedby",policyHint.id);
@@ -397,7 +488,16 @@ function live() {
         notice.append(info);
       }
     }
-    policyHint.textContent=policy[strategy.value]||"";
+    if(mode!=="results"&&resultOnly(strategy.value)){
+      resultOverride=strategy.value;strategy.value=defaultStrategy;
+    }else if(mode==="results"&&lastDrawMode!==mode&&resultOverride)strategy.value=resultOverride;
+    if(mode==="results")resultOverride=resultOnly(strategy.value)?strategy.value:null;
+    lastDrawMode=mode;
+    for(const option of strategy.options)if(resultOnly(option.value)){
+      option.hidden=mode!=="results";option.disabled=mode!=="results";
+    }
+    const displayed=strategy.value;
+    policyHint.textContent=allocationLabel(displayed)+(displayed===canonicalS4||resultOnly(displayed)?ownerStudies.size?"｜公式照合済みのレースのみ":"｜この画面では未集計":"");
     const publicResults=races.filter(r=>liveMode(r,at)==="results").sort(newestResultFirst);
     glance(races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"),"次の発走","upcoming");
     glance(publicResults[0],"直近の確定結果","results");
@@ -422,7 +522,7 @@ function live() {
       }
     } else if(mode==="results") desc(out,"開催日と競馬場を選ぶと、レース番号から直接飛べます。");
     const list=div(out,"races");
-    for(const r of shown.slice(0,limit))card(list,r,strategy.value,{compact:mode!=="upcoming",at});
+    for(const r of shown.slice(0,limit))card(list,r,displayed,{compact:mode!=="upcoming",at});
     if(shown.length>limit){
       const more=node("button","さらに12件表示","more");more.type="button";
       more.addEventListener("click",()=>{const first=shown[limit];limit+=12;draw();jumpTo(first);});out.append(more);
@@ -617,6 +717,8 @@ function returns() {
    const at=now(), today=day(new Date(at));
    const selected=compareFixed.checked?"fixed100":strategy.value;
    strategy.disabled=compareFixed.checked;
+   for(const option of model.options) if(option.value)
+     option.textContent=modelAllocationLabel(option.value,selected,version.value);
    dayLabel.hidden=period.value!=="date";
    const [from,through]=period.value==="date"?
      (selectedDay.value&&selectedDay.value<=today?[selectedDay.value,selectedDay.value]:[null,null]):
@@ -626,15 +728,15 @@ function returns() {
    range.setAttribute("role","status");
    const selectPeriod=id=>returnsSelection(races,from,through,domain.value,role.value,model.value,version.value,id,at);
    const {rows,pending,ambiguous}=selectPeriod(selected);
-   policyHint.textContent=policy[selected]||(compareFixed.checked?"同じ予想で配分の効果を比べる研究用": "");
+   policyHint.textContent=allocationLabel(selected,version.value)+(selected===canonicalS4?"｜共有画面では未集計":"");
    overview.append(node("h3",period.value==="1"?"今日の収支":"選択期間の収支"),
                    node("p",(mainChoices.find(([id])=>id===selected)?.[1]||"固定100円（比較用）")+" · "+scopeText(domain.value||"total"),"hint"),range);
    const gs=div(overview,"kpis returns-top");
    const t0=rows.length?sum(rows):null, rate=t0?roi(t0):null;
    kpi(gs,"純損益",netKpiText(t0?.net),t0?.net);
    kpi(gs,"回収率",pct(num(rate)?100+rate:null),rate);
-   kpi(gs,"的中／精算",rows.filter(row=>row.hits).length+" / "+rows.length+"R");
-   kpi(gs,"判定待ち",pending+"R");
+   kpi(gs,"的中／精算",selected===canonicalS4?"未集計":rows.filter(row=>row.hits).length+" / "+rows.length+"R");
+   kpi(gs,"判定待ち",selected===canonicalS4?"未集計":pending+"R");
    if(ambiguous)desc(overview,"同じレースに比較対象が複数あるため "+ambiguous+"R を除外。");
    const analysis=node("details",null,"section");
    analysis.append(node("summary","内訳・推移を見る"));out.append(analysis);
@@ -659,7 +761,7 @@ function returns() {
      breakdown(analysis,"券種別",coupons,r=>names[r.kind]||clean(r.kind));
    } else desc(out,"選択条件に一致する精算済レースはありません。");
    table(group(analysis,"選択期間の戦略別集計"),["戦略","精算R","判定待ちR","実質投資","払戻","純損益","純損益率"],
-     mainChoices.map(([id,label])=>{
+     archivedChoices.map(([id,label])=>{
        const result=selectPeriod(id);
        const t=sum(result.rows),measured=result.rows.length>0;
        return [label,result.rows.length,result.pending,yen(measured?t.stake-t.refund:null),yen(measured?t.payout:null),
@@ -671,17 +773,21 @@ function returns() {
       (!version.value||m.allocation_version===version.value));
    table(group(archive,"戦略別の台帳集計"),["戦略","モデル","配分版","投資R","投資","払戻","純損益","純損益率","95%区間"],moves.map(m=>{
      const ci=m.roi_ci95_pct;
-     return [short(sid(m)),m.model_id,m.allocation_version,m.bet_races,yen(money(m,"stake_jpy","total_stake_jpy")),yen(money(m,"payout_jpy","total_payout_jpy")),signed(m.net_profit_jpy),pct(m.roi_pct),
+     return [allocationLabel(sid(m),m.allocation_version),modelText(m.model_id),m.allocation_version,m.bet_races,yen(money(m,"stake_jpy","total_stake_jpy")),yen(money(m,"payout_jpy","total_payout_jpy")),signed(m.net_profit_jpy),pct(m.roi_pct),
        ci ? pct(ci.lower)+" 〜 "+pct(ci.upper) : (m.mixed_cohorts ? "版混在" : "標本不足（保留）")];
    }));
    const recs=array(data.recommendations).filter(m=>m.allocation_version!=="win_odds_equalized_v1" &&
       ![m.best_strategy_id,m.best_strategy,m.leading_strategy_id].includes("S6_equalized_win") && clean(m.scope).toLowerCase()===(domain.value||"total")&&
       (!m.model_role||m.model_role===role.value)&&(!model.value||m.model_id===model.value)&&(!version.value||m.allocation_version===version.value));
-   table(group(archive,"配分分析（参考・自動変更なし）"),["確信度","モデル","配分版","状態","次の検証"],recs.map(m=>[m.regime,m.model_id,m.allocation_version,researchStatus(m.status),m.next_hypothesis||m.next_rule_hypothesis||m.suggestion]));
+   table(group(archive,"配分分析（参考・自動変更なし）"),["確信度","モデルと買い方","配分版","状態","次の検証"],recs.map(m=>{
+     const strategy=m.leading_strategy_id||m.best_strategy_id||m.best_strategy;
+     return [m.regime,strategy?modelAllocationLabel(m.model_id,strategy,m.allocation_version):modelResearchLabel(m.model_id),
+             m.allocation_version,researchStatus(m.status),m.next_hypothesis||m.next_rule_hypothesis||m.suggestion];
+   }));
    if(compareFixed.checked) {
        desc(researchOutput,"同じ予想で配分の効果を比較する研究用の対照です。実購入ではありません。");
        const summary=array(data.fixed100).filter(m=>clean(m.scope).toLowerCase()===(domain.value||"total")&&m.model_role===role.value);
-       table(group(archive,"固定100円・券種別の台帳集計"),["分析対象","券種","件数","投資","返還","払戻","純損益","純損益率"],summary.map(m=>[m.model_id,names[m.kind]||m.kind,m.eligible_races,yen(m.total_stake_jpy),yen(m.total_refund_jpy),yen(m.total_payout_jpy),signed(m.net_profit_jpy),pct(m.roi_pct)]));
+       table(group(archive,"固定100円・券種別の台帳集計"),["分析対象と買い方","券種","件数","投資","返還","払戻","純損益","純損益率"],summary.map(m=>[modelAllocationLabel(m.model_id,"fixed100"),names[m.kind]||m.kind,m.eligible_races,yen(m.total_stake_jpy),yen(m.total_refund_jpy),yen(m.total_payout_jpy),signed(m.net_profit_jpy),pct(m.roi_pct)]));
    }
    if (data.race_history_complete===false || data.race_history_truncated===true) desc(out,"グラフ・カードは掲載範囲のレースのみ。累計は台帳集計を参照してください。");
  }
@@ -719,7 +825,7 @@ function brain() {
    desc(sec,"オッズ記録 "+market.races+"件。揃わなかったレースや、出走馬が変わったレースは比較しません。");
    if(!array(market.groups).length)desc(sec,"比較採点はまだありません。発走前のオッズと公式結果を待っています。");
    for(const g of array(market.groups)){
-      const row=group(sec,scopeText(g.domain)+" · "+modelText(g.model_id));
+      const row=group(sec,scopeText(g.domain)+" · "+modelResearchLabel(g.model_id));
       desc(row,g.paired_races+"レース／"+g.race_days+"開催日。参考値で、少数のレースでは優劣は判定できません。");
       const grid=div(row,"market-match-grid");
       for(const k of ["log_loss","brier"]){
@@ -743,6 +849,7 @@ function brain() {
    const g=div(sec,"kpis");
    kpi(g,"公開中の本番",forecastModelName(m.active_model));
    kpi(g,"比較する候補",m.candidate_model?forecastModelName(m.candidate_model):"候補の記録なし");
+   desc(sec,"ここは予想精度の比較です。買い方は戦略ごとに別です。");
    kpi(g,"同じレースで比べた数",num(e.paired_races)?e.paired_races+" / 300レース":"未計測 / 300レース");
    kpi(g,"比較した開催日",num(e.jst_days)?e.jst_days+" / 10日":"未計測 / 10日");
    desc(sec,"次にすること："+next);
@@ -753,7 +860,7 @@ function brain() {
         p.setAttribute("aria-label",label+"の昇格条件");detail.append(p);
       }
    }
-   desc(detail,"モデルID：本番 "+clean(m.active_model)+"／候補 "+clean(m.candidate_model));
+   desc(detail,"モデルID：本番 "+clean(m.active_model)+"／候補 "+clean(m.candidate_model)+"（予想・採点用。買い方は戦略ごとに別）");
    desc(detail,"判定記録："+clean(e.decision)+" · "+clean(e.reason)+"。差と補正した推定範囲の上限がどちらもマイナスなら、候補の誤差が小さいという根拠になります。");
    const comps=[];
    for(const k of ["active","logistic"].filter(key=>e.comparisons?.[key])){
@@ -1113,7 +1220,7 @@ function studyHistory(note, studyRows) {
    const saved=[...byRace.values()].sort((a,b)=>Date.parse(b.p.captured_utc)-Date.parse(a.p.captured_utc));
    const sec=group(recorded,scopeText(domain));
    if(saved.length)desc(sec,"発走前の候補記録 "+saved.length+"件。下には新しい順で最大12件を表示。");
-   table(sec,["対象レース","予想を保存した時刻","候補モデル","学習に使った過去レース"],saved.slice(0,12).map(({r,p})=>[raceLabel(r),when(p.captured_utc),modelText(p.model_id),p.training_count+"件"]));
+   table(sec,["対象レース","予想を保存した時刻","候補モデル","学習に使った過去レース"],saved.slice(0,12).map(({r,p})=>[raceLabel(r),when(p.captured_utc),modelResearchLabel(p.model_id),p.training_count+"件"]));
  }
  const experiments=group(detail,"Studyで調べた特徴と結果");
  if(!studyRows.length)desc(experiments,"Studyレポートはまだ配信されていません。");
@@ -1299,13 +1406,13 @@ function friday(){
    bar("学習データ",m?.eligible_settled,warmup);bar("採点済み",paired,gateMin);bar("開催日数",days,dayMin);
    let headline="判断材料がまだ記録されていません。";
    if(m){
-      if(active)headline="現役："+modelText(active)+"。候補とは別に成績を確認します。";
+      if(active)headline="現役："+modelResearchLabel(active)+"。候補とは別に成績を確認します。";
       else if(!ready)headline="まだ候補を採用しません。まず学習できる確定データを集めます。";
       else if(!num(paired)||paired<gateMin||!num(days)||days<dayMin)headline="まだ候補を採用しません。発走前予想の採点件数か開催日数が足りません。";
       else headline="候補は件数条件に到達。採用には、精度の改善が偶然でない証拠も必要です。";
    }
    verdict.append(node("p",headline));
-   if(m?.candidate_model)desc(verdict,"候補："+modelText(m.candidate_model));
+   if(m?.candidate_model)desc(verdict,"候補："+modelResearchLabel(m.candidate_model));
    const comparison=e?.comparisons?.active;
    for(const k of ["log_loss","brier"]){
      const v=comparison?.[k]?.delta;

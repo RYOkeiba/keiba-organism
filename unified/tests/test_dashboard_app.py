@@ -136,7 +136,8 @@ assert.equal(incidentDisposition({...failure,stage:"settle"},{official:true,stat
         js = (app._ASSETS/"app.js").read_text()
         live = js.split("function live()", 1)[1].split("function settlement", 1)[0]
         performance = js.split("function returns()", 1)[1].split("function brain()", 1)[0]
-        self.assertIn('mainChoices,draw,defaultStrategy', live)
+        self.assertIn('[...mainChoices,...resultOnlyChoices],draw,readDefaultStrategy()', live)
+        self.assertNotIn('固定100円', live)
         self.assertNotIn('comparisonChoices', live)
         self.assertIn('mainChoices,draw,defaultStrategy', performance)
         self.assertIn('研究用の詳細', performance)
