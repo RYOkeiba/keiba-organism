@@ -48,6 +48,15 @@ class DashboardAppTests(unittest.TestCase):
         self.assertFalse(any(d.get("src") for t,d in p.tags if t=="script"))
         self.assertNotIn("fetch(",page)
 
+    def test_refresh_link_and_status_are_accessible(self):
+        page = app.render({"schema_version":1, "races":[], "strategies":[]})
+        p = Structure()
+        p.feed(page)
+        self.assertTrue(any(t == "a" and d.get("id") == "dash-refresh" for t,d in p.tags))
+        self.assertTrue(any(d.get("id") == "refresh-status" and d.get("role") == "status" for _,d in p.tags))
+        self.assertIn('sessionStorage.setItem(updateKey', page)
+        self.assertIn('url.hash=view()', page)
+
     def test_theme_and_friday_are_embedded(self):
         page = app.render({"schema_version":1, "races":[], "strategies":[]})
         self.assertIn("prefers-color-scheme:dark", page)

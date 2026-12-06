@@ -158,13 +158,40 @@ function marks(parent, m) {
 }
 function marketRace(parent,r){
  const market=r.market_forecast;
+ const candidates=forecastRows(r);
+ const friday=candidates.find(x=>x.model_role==="baseline")||candidates.find(x=>x.model_role==="shadow");
+ const pick=array(friday?.marks)[0];
+ if(!market&&!pick)return;
+ const ranks=array(market?.runners);
+ const leaders=ranks.filter(x=>x.rank===1);
+ const lead=leaders[0];
+ const section=div(parent,"market-match");
+ const heading=div(section,"market-match-head");
+ heading.append(node("strong","F.R.I.D.A.Y. vs 市場"));
+ if(pick&&lead){
+   const label=leaders.length>1?"市場トップは同率":pick.number===lead.number?"同じ馬":"違う馬";
+   heading.append(node("span",label,"badge"));
+ }
+ const two=div(section,"market-match-grid");
+ const own=div(two,"market-pick"), rival=div(two,"market-pick");
+ own.append(node("small",friday?.model_role==="shadow"?"F.R.I.D.A.Y.の本命（候補）":"F.R.I.D.A.Y.の本命"));
+ rival.append(node("small","市場の1番人気"));
+ if(pick){
+   const line=node("strong");horse(line,pick);own.append(line);
+   if(num(pick.probability))own.append(node("small","予測勝率 "+pct(100*pick.probability)));
+ }else own.append(node("strong","発走前の予想なし"));
+ if(!lead)rival.append(node("strong","オッズ未取得","missing"));
+ else if(leaders.length===1){
+   const line=node("strong");horse(line,lead);rival.append(line);
+   rival.append(node("small","単勝 "+lead.win_odds+"倍 · 推定 "+pct(100*lead.probability)));
+ }else rival.append(node("strong",leaders.length+"頭が同率1番人気"));
  if(!market)return;
- const panel=node("details",null,"race-detail");
- panel.append(node("summary","ライバル：市場の人気順"));
- desc(panel,"発走前の単勝オッズ。人気が同じ馬は同順位。取得 "+when(market.captured_utc));
- table(panel,["人気","馬","単勝","市場の推定勝率"],array(market.runners).map(x=>
+ const panel=node("details",null,"race-detail market-details");
+ panel.append(node("summary","人気順と単勝オッズを見る"));
+ desc(panel,"発走前に取得した単勝オッズ。人気が同じ馬は同順位。取得 "+when(market.captured_utc));
+ table(panel,["人気","馬","単勝","市場の推定勝率"],ranks.map(x=>
   [x.rank+"番人気",x.number+" "+(x.horse_name||""),x.win_odds+"倍",pct(x.probability*100)]));
- parent.append(panel);
+ section.append(panel);
 }
 function card(out,r,pick,{compact=false,at=now()}={}) {
   const article=node("article",null,"race"), row=div(article,"row");
@@ -527,7 +554,16 @@ function brain() {
    for(const g of array(market.groups)){
       const row=group(sec,scopeText(g.domain)+" · "+modelText(g.model_id));
       desc(row,g.paired_races+"レース／"+g.race_days+"開催日。参考値で、少数のレースでは優劣は判定できません。");
-      table(row,["誤差指標","市場","F.R.I.D.A.Y.","差"],["log_loss","brier"].map(k=>[metricText(k),dec(g.metrics[k].market),dec(g.metrics[k].friday),dec(g.metrics[k].delta)]));
+      const grid=div(row,"market-match-grid");
+      for(const k of ["log_loss","brier"]){
+         const score=g.metrics?.[k];
+         if(!score)continue;
+         const item=div(grid,"market-pick");
+         item.append(node("small",metricText(k)),
+            node("strong",score.delta<0?"この標本では F.R.I.D.A.Y. が上":score.delta>0?"この標本では市場が上":"この標本では同値"),
+            node("small","F.R.I.D.A.Y. "+dec(score.friday)+" ／ 市場 "+dec(score.market)),
+            node("small","差 "+dec(score.delta),score.delta<0?"pos":score.delta>0?"neg":""));
+      }
       desc(row,"差がマイナスなら、この標本では F.R.I.D.A.Y. の誤差が小さかったという意味です。");
    }
  }
@@ -1069,7 +1105,43 @@ buttons.forEach((b,i)=>{
 });
 const source=$("source");
 source.append(node("strong","データ最終更新 "+when(data.generated_at||data.generated_utc)));
-source.append(node("small","表示元 "+clean(data.source_commit).slice(0,12)+" · 最新状態を見るには再読み込み"));
+source.append(node("small","表示元 "+clean(data.source_commit).slice(0,12)));
+const updateLink=$("dash-refresh"), updateStatus=$("refresh-status");
+const updateKey="keiba.dashboard.refresh.v1";
+const stamp=data.generated_at||data.generated_utc;
+const routes=["live","calendar","returns","friday","brain","study","ops","archive"];
+const view=()=>{const raw=location.hash.slice(1);return routes.includes(raw)?raw:(aliases[raw]||"live");};
+const showRefresh=text=>{updateStatus.hidden=false;updateStatus.textContent=text;};
+if(updateLink&&updateStatus){
+ const target=new URL(location.href);
+ const monitor=$("ops-document")?.getAttribute("href");
+ const privateApp=typeof monitor==="string"&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(?:[?#]|$)/.test(monitor)
+   ?new URL(monitor):null;
+ if(privateApp){privateApp.search="";updateLink.target="_top";}
+ function href(){
+   const url=new URL((privateApp||target).href);
+   url.searchParams.set("refresh",String(Date.now()));
+   url.hash=view();
+   return url.href;
+ }
+ updateLink.href=href();
+ updateLink.hidden=false;
+ updateLink.addEventListener("click",()=>{
+   updateLink.href=href();
+   try{sessionStorage.setItem(updateKey,JSON.stringify({view:view(),stamp,at:Date.now()}));}catch{}
+   showRefresh("最新の配信を確認中…");
+ });
+ window.addEventListener("hashchange",()=>{updateLink.href=href();});
+ try{
+   const prior=JSON.parse(sessionStorage.getItem(updateKey)||"null");
+   sessionStorage.removeItem(updateKey);
+   if(prior&&Date.now()-prior.at>=0&&Date.now()-prior.at<180000&&routes.includes(prior.view)){
+     if(!location.hash)history.replaceState(null,"","#"+prior.view);
+     const diff=Date.parse(stamp)-Date.parse(prior.stamp);
+     showRefresh(diff>0?"最新データに更新しました。":diff===0?"新しい配信はありません。":diff<0?"現在は前の配信を表示しています。":"配信時刻を確認できませんでした。");
+   }
+ }catch{}
+}
 window.addEventListener("hashchange",()=>{activate();window.scrollTo(0,0);});
 activate();$("navigation").hidden=false;
 };

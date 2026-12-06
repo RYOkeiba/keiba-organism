@@ -125,7 +125,7 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 #navigation button{font-size:.96rem}
 .mast{align-items:center}
 .mast-actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:flex-start}
-.ops-pill,.display-settings>summary,.friday-sections>a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .68rem;border:1px solid var(--control-line);border-radius:.65rem;background:var(--control);color:var(--ink);font-weight:700;text-decoration:none;font-size:.86rem}
+.ops-pill,.dash-refresh,.display-settings>summary,.friday-sections>a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .68rem;border:1px solid var(--control-line);border-radius:.65rem;background:var(--control);color:var(--ink);font-weight:700;text-decoration:none;font-size:.86rem}
 .ops-pill[data-attention=true]{color:var(--minus);border-color:var(--minus)}
 .display-settings[open]{width:min(100%,19rem)}
 .display-settings .receipt{margin-top:.4rem}
@@ -153,3 +153,17 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
  .live-content .races{grid-template-columns:1fr}
 }
 @media(max-width:27rem){.mast-actions{width:100%}.live-glance{gap:.4rem}.live-glance .kpi{padding:.6rem}.returns-top .kpi{padding:.42rem}.friday-sections>a{padding-inline:.5rem}}
+
+.dash-refresh{gap:.42rem;background:#fff2cc;color:#734a0d;border-color:#c39743;white-space:nowrap}
+.dash-refresh svg{flex:none}
+.dash-refresh:hover{box-shadow:0 0 0 1px currentColor}
+#refresh-status{font-size:.8rem;margin:.42rem 0 0;color:var(--muted)}
+:root[data-theme="dark"] .dash-refresh{background:#392d1e;color:#ffe1a2;border-color:#9d743e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .dash-refresh{background:#392d1e;color:#ffe1a2;border-color:#9d743e}}
+
+.market-match{margin:.65rem 0;border:1px solid var(--rule);border-radius:.7rem;padding:.55rem;background:var(--subtle)}
+.market-match-head{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin-bottom:.45rem}
+.market-match-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.market-pick{min-width:0;display:flex;flex-direction:column;gap:.16rem;padding:.45rem;border-radius:.52rem;background:var(--surface);border:1px solid var(--rule);overflow-wrap:anywhere}
+.market-pick strong{font-size:.89rem;line-height:1.36}.market-pick small{font-size:.73rem;line-height:1.33}
+.market-details{margin:.25rem 0 0}.market-details summary{font-size:.84rem;min-height:44px}
