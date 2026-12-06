@@ -8,6 +8,7 @@ import statistics
 from .budget import STRATEGIES
 from .core import JST, stamp
 from .paper import KINDS
+from .pre_race_win_odds import STRATEGY as S6
 
 ROLES=("baseline","shadow")
 SCOPES=("jra","nar","total")
@@ -19,7 +20,7 @@ LEGACY_ALLOCATION_VERSION="legacy"
 
 def _records(tickets,settlements):
     # The pipeline validates the immutable lock and recalculates each settlement.
-    locks={t["sha256"]:t for t in tickets if t.get("strategy_id") in STRATEGIES}
+    locks={t["sha256"]:t for t in tickets if t.get("strategy_id") in (*STRATEGIES,S6)}
     groups=defaultdict(list)
     seen=set()
     for s in settlements:
@@ -193,7 +194,8 @@ def _recommend(groups,regime):
 
 
 def evaluate_budget(tickets,settlements):
-    rows=_records(tickets,settlements)
+    all_rows=_records(tickets,settlements)
+    rows=[r for r in all_rows if r["strategy"]!=S6]
     metrics,recommendations=[],[]
     cohort_metrics,cohort_recommendations=[],[]
     by=defaultdict(lambda:defaultdict(list))
@@ -231,5 +233,17 @@ def evaluate_budget(tickets,settlements):
                     cohort_metrics.extend({**detail,"strategy_id":x,**m}
                                           for x,m in zip(STRATEGIES,measured))
                     cohort_recommendations.append({**detail,**(_recommend(split,regime) if mixed else merged)})
+    s6=[r for r in all_rows if r["strategy"]==S6]
+    for scope in SCOPES:
+        for role in ROLES:
+            subset=[r for r in s6 if r["role"]==role and scope in (r["domain"],"total")]
+            if not subset:
+                continue
+            shared={"scope":scope,"regime":"all","model_role":role,"strategy_id":S6}
+            versions=sorted({(r["model_id"],r["allocation_version"]) for r in subset})
+            metrics.append({**shared,"mixed_cohorts":len(versions)>1,**_metric(subset,ci=len(versions)==1)})
+            for model,version in versions:
+                split=[r for r in subset if (r["model_id"],r["allocation_version"])==(model,version)]
+                cohort_metrics.append({**shared,"model_id":model,"allocation_version":version,**_metric(split)})
     return {"metrics":metrics,"recommendations":recommendations,
             "cohort_metrics":cohort_metrics,"cohort_recommendations":cohort_recommendations}

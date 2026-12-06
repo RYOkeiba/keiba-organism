@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 from .source import SourceError
+from .pre_race_win_odds import all_active_quotes
 from .form_sources import jra_past
 
 JST = timezone(timedelta(hours=9))
@@ -432,7 +433,7 @@ def runner_rows(table, declared_count=None, *, form_day=None):
     return out
 
 
-def snapshot(fetch, race, *, include_form=False):
+def snapshot(fetch, race, *, include_form=False, odds_sink=None):
     day, venue, meeting, meeting_day, n, _ = race_context(race)
     card = race.get("card_url")
     if not card:
@@ -453,11 +454,20 @@ def snapshot(fetch, race, *, include_form=False):
     runners = runner_rows(table, heads[n], form_day=day if include_form else None)
     if any(not row.get("horse_name") for row in runners):
         raise SourceError("Missing horse_name in live JRA card")
+    if odds_sink is not None:
+        observed = []
+        for tr in table.select(":scope > tbody > tr"):
+            number = txt(tr.select_one(":scope > td.num"))
+            if number.isascii() and number.isdecimal():
+                cells = tr.select(":scope > td.horse .name_line .odds")
+                if len(cells) == 1:
+                    observed.append((int(number), " ".join(cells[0].get_text(" ", strip=True).split())))
+        odds_sink(all_active_quotes((r["number"] for r in runners), observed))
     return runners
 
 
-def snapshot_live(fetch, race):
-    return snapshot(fetch, race, include_form=True)
+def snapshot_live(fetch, race, *, odds_sink=None):
+    return snapshot(fetch, race, include_form=True, odds_sink=odds_sink)
 
 
 # Exact JRA result labels in the race-local final payout unit, not odds.

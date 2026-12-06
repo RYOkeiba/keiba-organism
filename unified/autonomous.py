@@ -340,7 +340,7 @@ def refresh(root, state, now, *, enabled, registry=None):
     snapshot_index={r["sha256"]:r for r in state["snapshots"]}
     fixed={(c.race_version(r),r["model_role"]):r for r in state["paper_tickets"] if "strategy_id" not in r}
     portfolio={(c.race_version(r),r["model_role"]):r["probabilities"] for r in state["paper_tickets"]
-               if "strategy_id" in r}
+               if "strategy_id" in r and "probabilities" in r}
     old_domains=prior["domains"] if prior else {}
     epoch_by_domain={dom:{r["model"]:r["promoted_utc"] for r in _activation_history(old_domains.get(dom,{}))}
                      for dom in c.DOMAINS}

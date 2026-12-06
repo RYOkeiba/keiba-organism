@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from . import core as c
-from . import incident, paper, autonomous, study_view
+from . import incident, paper, autonomous, study_view, pre_race_win_odds as win_odds
 from .study import is_reserved
 from .source import Fetch, SourceError
 
@@ -250,11 +250,17 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
             close=c.stamp(race["pre_race_snapshot_window"][1])
             tick=clock()
             features=None
+            quotes=[]
             if kind=="snapshot" and tick<=close:
                 if venue in limited_venues:
                     continue
                 try:
-                    features=getattr(source[domain],"snapshot_live",source[domain].snapshot)(fetch,race)
+                    provider=source[domain]
+                    capture=getattr(provider,"snapshot_live",provider.snapshot)
+                    if getattr(provider,"__name__",None) in {"unified.jra","unified.nar"}:
+                        features=capture(fetch,race,odds_sink=lambda values:quotes.append((clock(),values)))
+                    else:
+                        features=capture(fetch,race)
                 except (SourceError, ValueError, URLError, TimeoutError) as error:
                     if phase=="run":
                         raise  # Preserve compatibility for the legacy combined CLI.
@@ -280,6 +286,9 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                 if not row["pre_race_valid"]:
                     record_capture(root,race,clock(),"missed_window",snapshot=row)
                     continue
+                odds=win_odds.pre_start_record(race,row,*quotes[0]) if len(quotes)==1 else None
+                if odds is not None:
+                    c.append_rows(c.partition(root,odds,win_odds.PARTITION),[odds])
                 locked=False
                 if all(r.get("horse_name") for r in row["runners"]):
                     models,evidence=autonomous.infer(row,boot,previous,clock,registry=policy().get("shadow_registry"))
@@ -294,7 +303,8 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                             locks=paper.budget_locks(row,model["model_id"],role,model["probabilities"],
                                                      model["training_count"],locked_at)
                             if fixed is not None:
-                                c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks])
+                                extra=win_odds.s6_lock(row,fixed,odds) if odds is not None else None
+                                c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks,*([extra] if extra else [])])
                                 locked=True
                         if evidence and not is_reserved(row):
                             c.append_rows(c.partition(root,evidence,autonomous.FORECAST),[evidence])

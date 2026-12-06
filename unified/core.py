@@ -30,7 +30,7 @@ RACE_FIELDS = frozenset(("domain","venue_code","race_number","race_id","grade","
 PLAN = Path("ledger/weekly_plan.json")
 INCIDENTS = Path("ledger/incidents.jsonl")
 EVALUATIONS = Path("ledger/shadow_eval.jsonl")
-PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements", "learning_forecasts"))
+PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements", "learning_forecasts", "pre_race_win_odds"))
 
 
 def stamp(value):
@@ -352,6 +352,15 @@ def inspect(root):
                                 math.fsum(p.values()),1,rel_tol=1e-9):
                         raise ValueError("Invalid prediction probabilities")
         result_sets[kind]=rows
+    from . import pre_race_win_odds as win_odds
+    odds_rows=all_rows(root,win_odds.PARTITION)
+    odds_index={}
+    for receipt in odds_rows:
+        snap=snapshots_by_sha.get(receipt.get("snapshot_sha256"))
+        if snap is None or snap["sha256"] in odds_index:
+            raise ValueError("Duplicate or orphan pre-race win odds")
+        win_odds.validate_record(receipt,snap)
+        odds_index[snap["sha256"]]=receipt
     ticket_rows=all_rows(root,"paper_tickets")
     stored_settlements=all_rows(root,"paper_settlements")
     ticket_identity=set()
@@ -373,17 +382,22 @@ def inspect(root):
             fixed=fixed_index.get((k[0],k[1],item["snapshot_sha256"]))
             if fixed is None or any(item[key]!=fixed[key] for key in ("model_id","captured_utc","marks","training_count")):
                 raise ValueError("Budget and fixed control must use the same sealed forecast")
-            race_role=(k[:2],item["snapshot_sha256"])
-            version=item["diagnostics"].get("allocation_version")
-            basis=(version,item["model_id"],item["training_count"],item["captured_utc"],canonical(item["probabilities"]))
-            if race_role not in allocations:
-                expected=paper.budget_locks(snap,item["model_id"],item["model_role"],item["probabilities"],
-                                            item["training_count"],stamp(item["captured_utc"]),allocation_version=version)
-                allocations[race_role]=(basis,{row["strategy_id"]:row for row in expected},set())
-            old_basis,expected,seen=allocations[race_role]
-            if old_basis!=basis or expected.get(item["strategy_id"])!=item:
-                raise ValueError("Changed or forged paper allocation")
-            seen.add(item["strategy_id"])
+            if k[2]==win_odds.STRATEGY:
+                odds=odds_index.get(snap["sha256"])
+                if odds is None or win_odds.s6_lock(snap,fixed,odds)!=item:
+                    raise ValueError("Unverified or invalid S6 win-odds lock")
+            else:
+                race_role=(k[:2],item["snapshot_sha256"])
+                version=item["diagnostics"].get("allocation_version")
+                basis=(version,item["model_id"],item["training_count"],item["captured_utc"],canonical(item["probabilities"]))
+                if race_role not in allocations:
+                    expected=paper.budget_locks(snap,item["model_id"],item["model_role"],item["probabilities"],
+                                                item["training_count"],stamp(item["captured_utc"]),allocation_version=version)
+                    allocations[race_role]=(basis,{row["strategy_id"]:row for row in expected},set())
+                old_basis,expected,seen=allocations[race_role]
+                if old_basis!=basis or expected.get(item["strategy_id"])!=item:
+                    raise ValueError("Changed or forged paper allocation")
+                seen.add(item["strategy_id"])
         else:
             members={r["number"]:r.get("horse_name") for r in snap["runners"]}
             marks=item["marks"]
@@ -410,6 +424,7 @@ def inspect(root):
         seen_settlement.add(item["ticket_sha256"])
     result_sets["results"]=list(published_results.values())
     result_sets["result_labels"]=paper.label_only([r for r in all_rows(root,"results") if r["finish"]])
+    result_sets["pre_race_win_odds"]=odds_rows
     result_sets["paper_tickets"]=ticket_rows
     result_sets["paper_settlements"]=stored_settlements
     read_rows(root/EVALUATIONS)
