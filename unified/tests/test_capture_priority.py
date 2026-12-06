@@ -151,6 +151,49 @@ class CapturePriorityTest(unittest.TestCase):
         self.assertFalse(p.due_phases(self.root,START-25*MIN)["view"])
         self.assertTrue(p.due_phases(self.root,START+40*MIN)["settle"])
 
+    def test_jst_rollover_publishes_planned_races_without_capture_or_settlement(self):
+        previous=dt.datetime(2026,12,6,14,59,tzinfo=c.UTC)
+        rollover=previous+MIN
+        self.jra.rows=[]
+        self.nar.rows=[race("nar",key="tomorrow",venue="32",start=rollover+600*MIN)]
+        def future_plan(fetch,dates):
+            rows=Provider.plan(self.nar,fetch,dates)
+            rows.coverage={d.isoformat():"published" if d==rollover.astimezone(c.JST).date() else "no_meeting" for d in dates}
+            return rows
+        self.nar.plan=future_plan
+        with patch.object(c,"now",return_value=previous):
+            self.run_phase("plan",previous)
+        before=c.read_json(self.root/p.public_predictions.FEED)
+        self.assertEqual(before["date"],"2026-12-06")
+        self.assertFalse(p.due_phases(self.root,previous)["view"])
+        due=p.due_phases(self.root,rollover)
+        self.assertTrue(due["view"])
+        self.assertFalse(due["capture"])
+        summary=(self.root/p.PAPER_SUMMARY).read_bytes()
+        with patch.object(c,"now",return_value=rollover), patch.object(p,"operate",side_effect=AssertionError("no capture, settlement, or training")):
+            self.run_phase("capture-view",rollover)
+        after=c.read_json(self.root/p.public_predictions.FEED)
+        self.assertEqual(after["date"],"2026-12-07")
+        self.assertEqual(len(after["races"]),1)
+        row=after["races"][0]
+        self.assertIn("tomorrow",row["id"])
+        self.assertIsNone(row["prediction"])
+        self.assertEqual(row["finish"],[])
+        self.assertEqual((self.root/p.PAPER_SUMMARY).read_bytes(),summary)
+        self.assertFalse(p.due_phases(self.root,rollover+MIN)["view"])
+
+    def test_jst_rollover_does_not_publish_unknown_empty_day(self):
+        at=dt.datetime(2026,12,7,0,tzinfo=c.JST)
+        prior={"date":"2026-12-06","races":[]}
+        c.write_json(self.root/p.public_predictions.FEED,prior)
+        self.assertFalse(p.public_rollover_due(self.root,{"races":[]},at))
+        unconfirmed={**race("nar",start=at+600*MIN),"status":"unconfirmed"}
+        self.assertFalse(p.public_rollover_due(self.root,{"races":[unconfirmed]},at))
+        confirmed={"races":[],"coverage":{g:{"2026-12-07":"no_meeting"} for g in c.DOMAINS}}
+        self.assertTrue(p.public_rollover_due(self.root,confirmed,at))
+        c.write_json(self.root/p.public_predictions.FEED,{"date":"2026-12-08","races":[]})
+        self.assertFalse(p.public_rollover_due(self.root,confirmed,at))
+
     def test_old_result_retry_is_hourly_without_delaying_fresh_results(self):
         race={"result_fetch_after":c.iso(START+30*MIN)}
         recent=START+35*MIN

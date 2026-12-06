@@ -16,6 +16,7 @@ from urllib.error import HTTPError, URLError
 from . import core as c
 from . import incident, paper, budget, autonomous, study_view, pre_race_win_odds as win_odds
 from .study import is_reserved
+from . import public_predictions
 from .source import Fetch, SourceError
 
 CURSOR=Path("ledger/cursor.json")
@@ -145,6 +146,28 @@ def capture_view_due(root):
     return current is not None and (receipt is None or c.verify(receipt).get("capture_status_sha256")!=current)
 
 
+def public_rollover_due(root, plan, at):
+    """Publish the signed schedule at JST day change even if nothing can lock yet."""
+    today=at.astimezone(c.JST).date()
+    if today<public_predictions.START_DAY:
+        return False
+    day=today.isoformat()
+    existing=c.read_json(root/public_predictions.FEED,{})
+    if not isinstance(existing,dict):
+        return False
+    try:
+        old_day=dt.date.fromisoformat(existing["date"]) if "date" in existing else None
+    except (TypeError,ValueError):
+        return False
+    if old_day is not None and old_day>=today:
+        return False
+    return coverage_complete(plan,day) or any(
+        row.get("status")!="unconfirmed" and
+        c.stamp(row["scheduled_start_utc"]).astimezone(c.JST).date()==today
+        for row in plan["races"]
+    )
+
+
 def missing_paper_settlements(state, at):
     """Find unpaired tickets using audited, exact-version official evidence only."""
     official={c.race_version(row):row for row in state["results"]
@@ -158,7 +181,7 @@ def due_phases(root, at):
     plan=c.validated_plan(root)
     state=c.inspect(root)
     capture=False
-    view=capture_view_due(root)
+    view=capture_view_due(root) or public_rollover_due(root,plan,at)
     settle=bool(missing_paper_settlements(state,at)) or (
         bool(plan["races"]) and (new_paper_view(root) or autonomous.previous(root) is None))
     snaps={c.race_version(r) for r in state["snapshots"]}
@@ -637,7 +660,7 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False, r
             elif mode in {"run","capture","settle"}:
                 changed=operate(staged,source,fetch,clock,phase=mode,refresh_view=refresh_view)
             elif mode=="capture-view":
-                changed=capture_view_due(staged)
+                changed=capture_view_due(staged) or public_rollover_due(staged,c.validated_plan(staged),clock())
             else:
                 raise ValueError("Unknown pipeline stage")
             if not changed:
