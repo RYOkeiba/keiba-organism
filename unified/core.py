@@ -30,7 +30,7 @@ RACE_FIELDS = frozenset(("domain","venue_code","race_number","race_id","grade","
 PLAN = Path("ledger/weekly_plan.json")
 INCIDENTS = Path("ledger/incidents.jsonl")
 EVALUATIONS = Path("ledger/shadow_eval.jsonl")
-PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements", "learning_forecasts", "pre_race_win_odds"))
+PARTITIONS = frozenset(("schedule", "snapshots", "results", "predictions", "paper_tickets", "paper_settlements", "paper_corrections", "learning_forecasts", "pre_race_win_odds"))
 
 
 def stamp(value):
@@ -326,8 +326,8 @@ def inspect(root):
             if kind=="results":
                 if value<start+dt.timedelta(minutes=30):
                     raise ValueError("Result precedes published result window")
-                if not row["finish"] and set((row.get("paper") or {}).get("void_types", [])) == set(paper.KINDS):
-                    pass  # Official whole-race cancellation is not a training label.
+                if row["finish"]==[] and paper.all_pools_void(row.get("paper")):
+                    pass  # An explicitly void race is not a training label.
                 else:
                     validate_finish(row["finish"])
                 before=published_results.get(v)
@@ -442,6 +442,33 @@ def inspect(root):
                 or item["ticket_sha256"] in seen_settlement or paper.settle(lock,result)!=item):
             raise ValueError("Orphan, altered or duplicate settlement")
         seen_settlement.add(item["ticket_sha256"])
+    # Keep legacy views stable; correction batches are separate, atomic streams.
+    # Recompute from immutable original tickets instead of accepting signed cash
+    # amounts at face value. Consumers opt in to the effective view, not both.
+    corrections=all_rows(root,"paper_corrections")
+    effective_results=dict(published_results)
+    settled_tickets={}
+    for settlement in stored_settlements:
+        settled_tickets.setdefault(race_version(settlement),[]).append(ticket_index[settlement["ticket_sha256"]])
+    tickets_by_race={}
+    for ticket in ticket_rows:
+        tickets_by_race.setdefault(race_version(ticket),[]).append(ticket)
+    touched=set()
+    for item in corrections:
+        version=race_version(item)
+        previous=effective_results.get(version)
+        tickets=settled_tickets.get(version,[])
+        if (previous is None or previous.get("paper") is None
+                or len(tickets)!=len(tickets_by_race.get(version,[]))
+                or item!=paper.correction(previous,item["result"],tickets)):
+            raise ValueError("Orphan, altered, duplicate or incomplete official correction")
+        effective_results[version]=item["result"]
+        touched.add(version)
+    result_sets["paper_corrections"]=corrections
+    result_sets["effective_results"]=list(effective_results.values())
+    result_sets["effective_paper_settlements"]=[
+        paper.settle(ticket_index[item["ticket_sha256"]],effective_results[race_version(item)])
+        if race_version(item) in touched else item for item in stored_settlements]
     result_sets["results"]=list(published_results.values())
     result_sets["result_labels"]=paper.label_only([r for r in all_rows(root,"results") if r["finish"]])
     result_sets["pre_race_win_odds"]=odds_rows

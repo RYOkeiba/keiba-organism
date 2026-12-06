@@ -11,18 +11,34 @@ def quote(text):
     return found[1] if found else None
 
 
-def all_active_quotes(active_numbers, observed):
-    """Do not publish a partial, duplicate or ambiguous field."""
+def inspect_active_quotes(active_numbers, observed):
+    """Return the same strict receipt candidates, plus bounded diagnostic counts."""
     active = set(active_numbers)
     quotes = {}
+    seen = set()
+    invalid = duplicate = 0
     for number, raw in observed:
         if number not in active:
             continue
+        if number in seen:
+            duplicate += 1
+        seen.add(number)
         value = quote(raw)
-        if value is None or str(number) in quotes:
-            return None
-        quotes[str(number)] = value
-    return quotes if len(active) >= 2 and set(quotes) == {str(n) for n in active} else None
+        if value is None:
+            invalid += 1
+        else:
+            quotes[str(number)] = value
+    missing = len(active-seen)
+    reason = ("too_few_active_quotes" if len(active)<2 else "duplicate_quote" if duplicate
+              else "unrecognized_quote" if invalid else "missing_quote" if missing else "complete")
+    return (quotes if reason == "complete" else None,
+            {"reason":reason, "active":len(active), "accepted":len(quotes),
+             "missing":missing, "unrecognized":invalid, "duplicate":duplicate})
+
+
+def all_active_quotes(active_numbers, observed):
+    """Do not publish a partial, duplicate or ambiguous field."""
+    return inspect_active_quotes(active_numbers, observed)[0]
 
 
 def pre_start_record(race, snapshot, seen_at, odds):

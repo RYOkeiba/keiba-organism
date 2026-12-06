@@ -39,3 +39,16 @@ class WatchdogTests(unittest.TestCase):
         with patch.object(w,"needs",return_value={"planner":False,"runner":False,"kairi":False}):
             nothing=lambda x:self.fail(x)
             self.assertEqual(set(w.recover(Path("."),NOW,history=nothing,dispatch=nothing,apply=True).values()),{"not_due"})
+
+    def test_native_schedule_is_not_masked_by_successful_manual_run(self):
+        plan={"coverage":{"jra":{"2026-12-06":"published"},"nar":{"2026-12-06":"partial"}}}
+        health=w.coverage_health(plan,NOW,[dict(run(2),event="workflow_dispatch"),dict(run(40),event="schedule")])
+        self.assertTrue(health["native_runner_start_stale"])
+        self.assertEqual(health["official_coverage"],{"jra":"published","nar":"partial"})
+        self.assertFalse(w.coverage_health(plan,NOW,[dict(run(2),event="schedule")])["native_runner_start_stale"])
+
+    def test_fresh_but_partial_plan_can_be_retried(self):
+        plan={"generated_utc":(NOW-timedelta(minutes=5)).isoformat(),
+              "coverage":{"jra":{"2026-12-06":"published"},"nar":{"2026-12-06":"partial"}}}
+        with patch.object(w.c,"validated_plan",return_value=plan),patch.object(w.c,"read_json",return_value=None),patch.object(w.p,"due",return_value=False):
+            self.assertTrue(w.needs(Path("."),NOW)["planner"])

@@ -51,9 +51,24 @@ def needs(root, now):
     plan_time = stamp(plan.get("generated_utc"))
     planning_start = local.replace(hour=7, minute=24, second=0, microsecond=0)
     return {
-        "planner": local >= planning_start and (plan_time is None or plan_time < planning_start),
+        "planner": local >= planning_start and (plan_time is None or plan_time < planning_start
+                   or not p.coverage_complete(plan,local.date().isoformat())),
         "runner": p.due(root, now),
         "kairi": recheck is not None and (current is None or c.stamp(current["created_utc"]) < recheck),
+    }
+
+
+def coverage_health(plan, now, native_runs):
+    """Distinguish absent native starts from incomplete official programme data."""
+    today=now.astimezone(c.JST).date().isoformat()
+    coverage={d:plan.get("coverage",{}).get(d,{}).get(today,"unknown") for d in c.DOMAINS}
+    latest=max((t for r in native_runs
+                if r.get("event")=="schedule" and r.get("head_branch")=="main"
+                and (t:=stamp(r.get("created_at"))) is not None and t<=now),default=None)
+    return {
+        "official_coverage":coverage,
+        "native_runner_start_utc":c.iso(latest) if latest is not None else None,
+        "native_runner_start_stale":latest is None or now-latest>timedelta(minutes=35),
     }
 
 
@@ -91,7 +106,9 @@ def main():
         subprocess.run(["gh","workflow","run",name,"--repo",REPO,"--ref","main"],check=True,timeout=15)
     report = recover(Path("unified"),now,history=history,dispatch=dispatch,
                      apply=os.environ.get("WATCHDOG_APPLY")=="true")
-    summary=json.dumps(report,sort_keys=True)
+    native=gh_json(f"repos/{REPO}/actions/workflows/{WORKFLOWS['runner']}/runs?branch=main&event=schedule&per_page=4")
+    summary=json.dumps({**report,"health":coverage_health(c.validated_plan(Path("unified")),now,
+                                                          native["workflow_runs"])},sort_keys=True)
     print(summary)
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a",encoding="utf-8") as f:
         f.write("### Unified recovery decisions\n\n`"+summary+"`\n")

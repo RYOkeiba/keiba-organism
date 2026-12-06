@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 from .source import SourceError
-from .pre_race_win_odds import all_active_quotes
+from .pre_race_win_odds import inspect_active_quotes
 from .form_sources import jra_past
 
 JST = timezone(timedelta(hours=9))
@@ -433,7 +433,7 @@ def runner_rows(table, declared_count=None, *, form_day=None):
     return out
 
 
-def snapshot(fetch, race, *, include_form=False, odds_sink=None):
+def snapshot(fetch, race, *, include_form=False, odds_sink=None, odds_diagnostics_sink=None):
     day, venue, meeting, meeting_day, n, _ = race_context(race)
     card = race.get("card_url")
     if not card:
@@ -454,20 +454,25 @@ def snapshot(fetch, race, *, include_form=False, odds_sink=None):
     runners = runner_rows(table, heads[n], form_day=day if include_form else None)
     if any(not row.get("horse_name") for row in runners):
         raise SourceError("Missing horse_name in live JRA card")
-    if odds_sink is not None:
+    if odds_sink is not None or odds_diagnostics_sink is not None:
         observed = []
         for tr in table.select(":scope > tbody > tr"):
             number = txt(tr.select_one(":scope > td.num"))
             if number.isascii() and number.isdecimal():
                 cells = tr.select(":scope > td.horse .name_line .odds")
-                if len(cells) == 1:
-                    observed.append((int(number), " ".join(cells[0].get_text(" ", strip=True).split())))
-        odds_sink(all_active_quotes((r["number"] for r in runners), observed))
+                observed.extend((int(number), " ".join(cell.get_text(" ", strip=True).split()))
+                                for cell in cells)
+        values, diagnostics = inspect_active_quotes((r["number"] for r in runners), observed)
+        if odds_sink is not None:
+            odds_sink(values)
+        if odds_diagnostics_sink is not None:
+            odds_diagnostics_sink(diagnostics)
     return runners
 
 
-def snapshot_live(fetch, race, *, odds_sink=None):
-    return snapshot(fetch, race, include_form=True, odds_sink=odds_sink)
+def snapshot_live(fetch, race, *, odds_sink=None, odds_diagnostics_sink=None):
+    return snapshot(fetch, race, include_form=True, odds_sink=odds_sink,
+                    odds_diagnostics_sink=odds_diagnostics_sink)
 
 
 # Exact JRA result labels in the race-local final payout unit, not odds.
@@ -494,7 +499,10 @@ def paper_dividends(page, seen, finish, scratches):
         body = matches[0].select_one(":scope > dd")
         if body is None:
             return None
-        if txt(body) in PAPER_VOID:
+        status=txt(body)
+        if status in PAPER_VOID:
+            if not finish and kind=="win" and status not in {"返還","全額返還"}:
+                return None  # Never assume a no-finisher refund from an unsold WIN label.
             void.append(kind)
             all_payouts[kind] = []
             continue
@@ -595,12 +603,16 @@ def result(fetch, race):
         if not m:
             raise SourceError("Unrecognized or provisional JRA finish")
         finish.append({"number": int(n), "place": int(m[1])})
-    if not finish or set(seen) != set(range(1, max(seen, default=0) + 1)):
+    if not seen or set(seen) != set(range(1, max(seen, default=0) + 1)):
         raise SourceError("Partial JRA results")
     ordered = sorted(x["place"] for x in finish)
     if any(p != i and (i == 1 or p != ordered[i-2]) for i, p in enumerate(ordered, 1)):
         raise SourceError("Non-contiguous or unconfirmed JRA result places")
     dividends=paper_dividends(page,seen,finish,scratches)
+    if not finish:
+        from .paper import all_pools_void
+        if not all_pools_void(dividends):
+            return None  # Keep incomplete or provisional tables pending.
     if len(finish)==1 and (dividends is None or not dividends["payouts"]["win"]
                            or not {"quinella","wide","trio"}<=set(dividends["void_types"])):
         return None  # Do not learn or settle a lone finish from incomplete evidence.

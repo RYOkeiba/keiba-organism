@@ -31,25 +31,70 @@ DRIFT_DAYS = 10
 REPORT = Path("ledger/autonomous_learning.json")
 FORECAST = "learning_forecasts"
 COMPARATORS = ("active", "uniform", "logistic")
-VERSION = 2
+VERSION = 3
 
 
-def bootstrap(state):
+class BootstrapInputs(tuple):
+    """Tuple-compatible live inputs and access to immutable source receipts."""
+
+    def __new__(cls, snapshots, results, state):
+        obj = super().__new__(cls, (snapshots, paper.label_only(results)))
+        obj.results = results
+        obj.state = state
+        obj._frozen = {}
+        return obj
+
+    def frozen(self, domain, activation, manifest):
+        key = (domain, activation, None if manifest is None else manifest["sha256"])
+        if key in self._frozen:
+            return self._frozen[key]
+        if manifest is None:
+            # Existing signed activations recorded the feature digest but not
+            # an explicit receipt manifest. Reconstruct the schedule as of the
+            # original activation instead of using today's schedule flags.
+            old = bootstrap(self.state, as_of=activation)
+            result = tuple(old)
+        else:
+            def find(kind):
+                refs = set(manifest[kind])
+                rows = [r for r in self.state[kind] if r["sha256"] in refs]
+                if (len(rows) != len(refs)
+                    or any(r["domain"] != domain or c.stamp(r["captured_utc"]) >= activation for r in rows)):
+                    raise ValueError("Promoted model lost its frozen source receipts")
+                for r in rows:
+                    c.verify(r)
+                return rows
+
+            snapshots, results = find("snapshots"), find("results")
+            eligible = {c.race_version(row) for row in snapshots if row["pre_race_valid"] is True}
+            if (len(eligible) != len(snapshots)
+                or any(not r["finish"] or r.get("paper") is None or c.race_version(r) not in eligible for r in results)):
+                raise ValueError("Invalid frozen source receipt linkage")
+            result = snapshots, paper.label_only(results)
+        self._frozen[key] = result
+        return result
+
+
+def bootstrap(state, *, as_of=None):
     """Read current AND old monthly partitions; never create a retroactive lock.
 
     core.inspect has already authenticated snapshot/result schemas, joins and
     timestamps. Only finalized, settled official rows are projected as labels.
     """
+    def visible(row):
+        return as_of is None or c.stamp(row["captured_utc"]) < as_of
+
     latest = {}
     for row in sorted(state["schedule"], key=lambda r: c.stamp(r["captured_utc"])):
-        latest[c.race_key(row)] = row
+        if visible(row):
+            latest[c.race_key(row)] = row
     active = {c.race_version(r) for r in latest.values()
               if not r["cancelled"] and r.get("status") != "unconfirmed"}
-    snapshots = [s for s in state["snapshots"] if s["pre_race_valid"] and c.race_version(s) in active]
+    snapshots = [s for s in state["snapshots"] if s["pre_race_valid"] and c.race_version(s) in active and visible(s)]
     verified = {c.race_version(s) for s in snapshots}
-    labels = paper.label_only([r for r in state["results"] if r.get("paper") is not None
-                               and r["finish"] and c.race_version(r) in verified])
-    return snapshots, labels
+    results = [r for r in state["results"] if r.get("paper") is not None
+               and r["finish"] and c.race_version(r) in verified and visible(r)]
+    return BootstrapInputs(snapshots, results, state)
 
 
 def _registry(config):
@@ -68,6 +113,40 @@ def _next_challenger(choices, active):
 
 def _hex(value):
     return isinstance(value, str) and len(value) == 64 and all(ch in "0123456789abcdef" for ch in value)
+
+
+def _training_manifest(boot, domain):
+    return c.signed({"schema_version": 1,
+                     "snapshots": sorted(r["sha256"] for r in boot[0] if r["domain"] == domain),
+                     "results": sorted(r["sha256"] for r in boot.results if r["domain"] == domain)})
+
+
+def _check_training_manifest(row):
+    c.verify(row)
+    if (set(row) != {"schema_version", "snapshots", "results", "sha256"} or row["schema_version"] != 1
+        or any(not isinstance(row[k], list) or len(row[k]) < WARMUP or not all(_hex(s) for s in row[k])
+               or row[k] != sorted(set(row[k])) for k in ("snapshots", "results"))):
+        raise ValueError("Invalid frozen training evidence manifest")
+
+
+def _check_trial_seal(row):
+    c.verify(row)
+    keys = {"schema_version", "candidate", "incumbent", "epoch_utc", "sealed_utc", "pairs", "evaluation", "sha256"}
+    if (set(row) != keys or row["schema_version"] != 1 or row["candidate"] not in CHALLENGERS
+        or row["incumbent"] not in (UNIFORM, *CHALLENGERS)
+        or _next_challenger((row["candidate"],), row["incumbent"]) != row["candidate"]
+        or (row["incumbent"] == UNIFORM) != (row["epoch_utc"] is None)
+        or row["epoch_utc"] is not None and not c.stamp(row["epoch_utc"]) < c.stamp(row["sealed_utc"])):
+        raise ValueError("Invalid sealed promotion trial identity")
+    c.stamp(row["sealed_utc"])
+    pairs, e = row["pairs"], row["evaluation"]
+    if (not isinstance(pairs, list) or len(pairs) < MIN_SCORED
+        or any(not isinstance(pair, list) or len(pair) != 2 or not all(_hex(h) for h in pair) for pair in pairs)
+        or len({pair[0] for pair in pairs}) != len(pairs) or len({pair[1] for pair in pairs}) != len(pairs)
+        or not isinstance(e, dict) or e.get("paired_races") != len(pairs)
+        or type(e.get("jst_days")) is not int or not 2 * BLOCK_DAYS <= e["jst_days"] <= len(pairs)
+        or e.get("decision") not in ("held", "promoted") or e.get("decision") == "promoted" and not _passed(e)):
+        raise ValueError("Invalid sealed promotion trial evidence")
 
 
 def _passed(evidence):
@@ -104,7 +183,7 @@ def previous(root):
     if row is None:
         return None
     c.verify(row)
-    if row.get("schema_version") not in (1, VERSION) or set(row.get("domains", {})) != set(c.DOMAINS):
+    if row.get("schema_version") not in (1, 2, VERSION) or set(row.get("domains", {})) != set(c.DOMAINS):
         raise ValueError("Unrecognized learning state")
     order = (UNIFORM, *CHALLENGERS)
     for d in row["domains"].values():
@@ -112,8 +191,17 @@ def previous(root):
         if active not in order or row["schema_version"] == 1 and active not in (UNIFORM, CANDIDATE):
             raise ValueError("Unregistered active model")
         last_model, last_time = UNIFORM, None
-        if row["schema_version"] == VERSION and not isinstance(d.get("activation_history"), list):
+        if row["schema_version"] >= 2 and not isinstance(d.get("activation_history"), list):
             raise ValueError("Missing registered model activation history")
+        if row["schema_version"] == VERSION and not isinstance(d.get("sealed_trials"), list):
+            raise ValueError("Missing sealed promotion trials")
+        trials = {}
+        for seal in d.get("sealed_trials", ()):
+            _check_trial_seal(seal)
+            key = _trial_key(seal)
+            if key in trials:
+                raise ValueError("Duplicate sealed promotion trial")
+            trials[key] = seal
         for receipt in _activation_history(d):
             model = receipt["model"]
             at = c.stamp(receipt["promoted_utc"])
@@ -121,7 +209,18 @@ def previous(root):
                 or order.index(model) <= order.index(last_model) or last_time is not None and at <= last_time
                 or not _hex(receipt["training_sha256"]) or not _passed(receipt["evidence"])):
                 raise ValueError("Invalid registered model activation history")
+            if "cohort_sha256" in receipt["evidence"] and "training_manifest" not in receipt:
+                raise ValueError("Model activation lacks its frozen training evidence")
+            if "training_manifest" in receipt:
+                _check_training_manifest(receipt["training_manifest"])
+                seal = trials.get((model, last_model, c.iso(last_time) if last_time is not None else None))
+                if (not seal or c.stamp(seal["sealed_utc"]) > at
+                    or receipt["evidence"] != _sealed_evaluation(seal)):
+                    raise ValueError("Model activation lacks its original sealed promotion trial")
             last_model,last_time = model,at
+        epochs = {UNIFORM: None} | {r["model"]: c.iso(c.stamp(r["promoted_utc"])) for r in _activation_history(d)}
+        if any(incumbent not in epochs or epoch != epochs[incumbent] for _,incumbent,epoch in trials):
+            raise ValueError("Sealed promotion trial lacks its incumbent epoch")
         if active != last_model:
             raise ValueError("Active model has no promotion evidence")
         if active == UNIFORM:
@@ -182,10 +281,6 @@ def infer(snapshot, boot, report, clock, *, registry=None):
     challenger = _next_challenger(choices,incumbent)
     uniform = _model(UNIFORM, card, [1/len(card["runners"])]*len(card["runners"]), 0)
     models = {"baseline": uniform, "shadow": None}
-    if len(train) < WARMUP:
-        if incumbent != UNIFORM:
-            raise ValueError("Promoted model lost its training evidence")
-        return models, None
     scoring = challenger or (incumbent if incumbent in CHALLENGERS else None)
     if not scoring:
         return models,None
@@ -193,11 +288,20 @@ def infer(snapshot, boot, report, clock, *, registry=None):
     if activation is not None:
         if activation >= card["cutoff"]:
             raise ValueError("Model activation cannot affect an older snapshot")
-        frozen, _ = ml.live_training(snapshot, *boot, frozen_at=activation)
+        lineage = display.get("activation_history", ())
+        manifest = lineage[-1].get("training_manifest") if lineage else None
+        if manifest is not None and not isinstance(boot, BootstrapInputs):
+            raise ValueError("Cannot resolve promoted model's frozen source receipts")
+        inputs = boot.frozen(snapshot["domain"], activation, manifest) if isinstance(boot, BootstrapInputs) else boot
+        frozen, _ = ml.live_training(snapshot, *inputs, frozen_at=activation)
         if len(frozen) < WARMUP or _training_identity(frozen,incumbent)!=display["promotion_training_sha256"]:
             raise ValueError("Promoted model lost its frozen fold")
         _, values = _fit_registered(incumbent,frozen,card)
         models["baseline"] = _model(incumbent,card,values,len(frozen))
+    if len(train) < WARMUP:
+        # The incumbent's authenticated fold is independent of the live
+        # challenger/comparator sample. Never drop it or invent a comparison.
+        return models, None
     b, x = _fit_registered(scoring,train,card) if challenger else _fit(train,card)
     logistic = _model(LOGISTIC, card, b, len(train))
     candidate = _model(challenger,card,x,len(train)) if challenger else models["baseline"]
@@ -269,16 +373,41 @@ def _drift(rows):
             "reference":LOGISTIC,"available_races":len(rows),"available_days":len(by_day)}
 
 
-def _trial_window(rows):
-    """Only the first registered sufficient cohort is eligible; no re-testing."""
+def _cohort_rows(rows):
     rows=sorted(rows,key=lambda row:(row[0],row[1]))
     window=[]
     dates=set()
-    for _,_,day,scores in rows:
-        window.append((day,scores)); dates.add(day)
+    for row in rows:
+        window.append(row); dates.add(row[2])
         if len(window)>=MIN_SCORED and len(dates)>=2*BLOCK_DAYS:
             break
-    return {**_evaluate(window),"available_pairs":len(rows)}
+    return window
+
+
+def _trial_window(rows):
+    window = _cohort_rows(rows)
+    return {**_evaluate([(r[2], r[3]) for r in window]), "available_pairs": len(rows)}
+
+
+def _trial_key(seal):
+    epoch = seal["epoch_utc"]
+    return seal["candidate"], seal["incumbent"], c.iso(c.stamp(epoch)) if epoch is not None else None
+
+
+def _sealed_evaluation(seal):
+    return {**seal["evaluation"], "cohort_sha256": seal["sha256"]}
+
+
+def _seal_trial(key, rows, now):
+    if len(rows) < MIN_SCORED or len({r[2] for r in rows}) < 2 * BLOCK_DAYS:
+        return None
+    window = _cohort_rows(rows)
+    candidate, incumbent, epoch = key
+    seal = c.signed({"schema_version": 1, "candidate": candidate, "incumbent": incumbent,
+                     "epoch_utc": epoch, "sealed_utc": c.iso(now), "pairs": [list(r[4:6]) for r in window],
+                     "evaluation": {**_evaluate([(r[2], r[3]) for r in window]), "available_pairs": len(rows)}})
+    _check_trial_seal(seal)
+    return seal
 
 
 def _validate_forecast(row, now, snapshot_index, fixed, portfolio, epochs):
@@ -335,8 +464,10 @@ def _validate_forecast(row, now, snapshot_index, fixed, portfolio, epochs):
 def refresh(root, state, now, *, enabled, registry=None):
     choices=_registry(registry)
     prior=previous(root)
-    snapshots,labels=bootstrap(state)
+    boot=bootstrap(state,as_of=now)
+    snapshots,labels=boot
     point,versions,quality=ml.build_point_in_time_rows(snapshots,labels)
+    results={(c.race_version(r),c.stamp(r["captured_utc"])):r["sha256"] for r in boot.results}
     snapshot_index={r["sha256"]:r for r in state["snapshots"]}
     fixed={(c.race_version(r),r["model_role"]):r for r in state["paper_tickets"] if "strategy_id" not in r}
     portfolio={(c.race_version(r),r["model_role"]):r["probabilities"] for r in state["paper_tickets"]
@@ -360,7 +491,9 @@ def refresh(root, state, now, *, enabled, registry=None):
             scores={name:ml._score([p[n] for n in nums],nums.index(str(win))) for name,p in row["vectors"].items()}
             datum=(outcome["publication"],v,start.astimezone(c.JST).date(),scores)
             if trial=="challenger":
-                trials[(row["domain"],model,incumbent,epoch)].append(datum)
+                epoch=c.iso(c.stamp(epoch)) if epoch is not None else None
+                result_sha=results[(v,outcome["publication"])]
+                trials[(row["domain"],model,incumbent,epoch)].append((*datum,row["sha256"],result_sha))
             if incumbent!=UNIFORM:
                 active_scores[(row["domain"],incumbent,epoch)].append(datum)
     domains={}
@@ -384,27 +517,51 @@ def refresh(root, state, now, *, enabled, registry=None):
         receipt=old.get("promotion_evidence")
         frozen=old.get("promotion_training_sha256")
         history=_activation_history(old)
-        trial_list=[{"candidate":candidate,"incumbent":incumbent,"epoch_utc":epoch,
-                     "evaluation":_trial_window(rows)}
-                    for (which,candidate,incumbent,epoch),rows in sorted(trials.items())
-                    if which==domain]
-        paired=_trial_window(trials.get((domain,challenger,active,at),[]))
+        domain_trials={k[1:]: v for k,v in trials.items() if k[0]==domain}
+        sealed={_trial_key(x):x for x in old.get("sealed_trials",())}
+        current=(challenger,active,c.iso(c.stamp(at)) if at is not None else None)
+        rows=domain_trials.get(current,[])
+        if challenger is not None and current not in sealed:
+            seal=_seal_trial(current,rows,now)
+            if seal is not None:
+                sealed[current]=seal
+        key_order=lambda k:(k[0],k[1],k[2] or "")
+        def evaluate_key(key):
+            selected=domain_trials.get(key,[])
+            if key not in sealed:
+                return _trial_window(selected)
+            return {**_sealed_evaluation(sealed[key]),"available_pairs":len(selected)}
+        trial_list=[{"candidate":key[0],"incumbent":key[1],"epoch_utc":key[2],
+                     "evaluation":evaluate_key(key)}
+                    for key in sorted(domain_trials.keys() | sealed.keys(),key=key_order)]
+        paired=evaluate_key(current)
         if challenger is None:
             paired={**paired,"decision":"held","reason":"no_new_registered_challenger"}
         if paired["decision"]=="promoted":
-            if enabled:
+            seal=sealed[current]
+            if c.stamp(seal["sealed_utc"]) > now:
+                raise ValueError("Promotion clock precedes its sealed trial")
+            observed={r[4:6] for r in rows}
+            if any(tuple(pair) not in observed for pair in seal["pairs"]):
+                # Do not substitute a new race when a saved cohort member is
+                # now out of policy. A new study/explicit recovery is required.
+                paired={**paired,"decision":"held","reason":"sealed_cohort_needs_review"}
+            elif enabled:
                 if len(eligible)<WARMUP:
                     raise ValueError("Promotion cannot be frozen without eligible training evidence")
                 prior_model=active
-                active,at,receipt,frozen=challenger,c.iso(now),paired,_training_identity(eligible,challenger)
+                active,at,receipt,frozen=challenger,c.iso(now),_sealed_evaluation(seal),_training_identity(eligible,challenger)
+                manifest=_training_manifest(boot,domain)
+                _check_training_manifest(manifest)
                 history.append({"model":active,"prior_model":prior_model,"promoted_utc":at,
-                                "training_sha256":frozen,"evidence":receipt})
+                                "training_sha256":frozen,"evidence":receipt,"training_manifest":manifest})
             else:
                 paired={**paired,"decision":"held","reason":"promotion_disabled"}
         domains[domain]={"eligible_settled":len(eligible),"bootstrap_sha256":train_digest,
             "training_ready":readiness,"active_model":active,"candidate_model":challenger,
             "promotion_utc":at,"promotion_evidence":receipt,"promotion_training_sha256":frozen,
             "evaluation":paired,"trials":trial_list,"activation_history":history,
+            "sealed_trials":[sealed[k] for k in sorted(sealed,key=key_order)],
             "drift":_drift(active_scores.get((domain,active,at),[])) if active!=UNIFORM else None}
     payload={"schema_version":VERSION,"auto_promote":"gated" if enabled else False,
              "training_min":WARMUP,"evaluation_min":MIN_SCORED,"quality":quality,"domains":domains}
@@ -421,7 +578,8 @@ def monitor_lines(root):
         return []
     reasons={"insufficient_paired_races":"比較件数不足","insufficient_race_days":"開催日数不足",
              "paired_improvement_not_established":"改善未証明・見送り","promotion_gate_passed":"昇格条件合格",
-             "no_new_registered_challenger":"新候補なし","promotion_disabled":"昇格無効"}
+             "no_new_registered_challenger":"新候補なし","promotion_disabled":"昇格無効",
+             "sealed_cohort_needs_review":"固定済み比較対象の根拠に変更・要確認"}
     out=["","## 事前封印の実測採点（自律学習・昇格判定）",
          f"学習開始: 分野ごとに確定{WARMUP}件。昇格: 事前ロックした同一レース{MIN_SCORED}件・10開催日以上。"]
     for domain,d in report["domains"].items():

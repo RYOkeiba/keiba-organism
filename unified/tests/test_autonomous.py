@@ -68,3 +68,34 @@ class AutonomousTests(unittest.TestCase):
         self.assertEqual(out["baseline"]["training_count"],a.WARMUP)
         self.assertEqual(out["shadow"]["model_id"],a.LOGISTIC)
         self.assertEqual(evidence["training_count"],a.WARMUP+1)
+
+    def test_frozen_manifest_survives_latest_schedule_revisions(self):
+        target=c.signed(snapshot("target",500,480,domain="jra"))
+        cards=[c.signed(snapshot(str(i),20+i*20,15+i*20,"jra")) for i in range(a.WARMUP)]
+        labels=[c.signed({**result(str(i),20+i*20,24+i*20,"jra",win=i%4+1),"paper":{}})
+                for i in range(a.WARMUP)]
+        schedule=[{**s,"cancelled":False,"status":"scheduled"} for s in cards]
+        state={"schedule":schedule,"snapshots":cards,"results":labels}
+        activation=c.stamp(ts(215))
+        boot=a.bootstrap(state,as_of=activation)
+        manifest=a._training_manifest(boot,"jra")
+        a._check_training_manifest(manifest)
+        frozen,_=ml.live_training(target,*boot,frozen_at=activation)
+        report={"domains":{"jra":{"active_model":a.CANDIDATE_V4,"promotion_utc":ts(215),
+            "promotion_training_sha256":a._training_identity(frozen,a.CANDIDATE_V4),
+            "activation_history":[{"training_manifest":manifest}]}}}
+
+        # A later unconfirmed schedule removes one live training race, without
+        # altering the original signed card/result or the activation promises.
+        state={**state,"schedule":[*schedule,{**schedule[0],"status":"unconfirmed","captured_utc":ts(220)}]}
+        live=a.bootstrap(state)
+        self.assertEqual(len(live[1]),a.WARMUP-1)
+        models,evidence=a.infer(target,live,report,lambda:c.stamp(ts(481)),registry=list(a.CHALLENGERS))
+        self.assertEqual(models["baseline"]["model_id"],a.CANDIDATE_V4)
+        self.assertEqual(models["baseline"]["training_count"],a.WARMUP)
+        self.assertIsNone(models["shadow"])
+        self.assertIsNone(evidence)
+
+        broken=a.bootstrap({**state,"results":labels[1:]})
+        with self.assertRaisesRegex(ValueError,"lost its frozen source receipts"):
+            a.infer(target,broken,report,lambda:c.stamp(ts(481)),registry=list(a.CHALLENGERS))

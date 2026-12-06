@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from .form_sources import nar_past
 
 from .source import SourceError
-from .pre_race_win_odds import all_active_quotes
+from .pre_race_win_odds import inspect_active_quotes
 
 HOST = "www.keiba.go.jp"
 BASE = f"https://{HOST}/KeibaWeb/TodayRaceInfo/"
@@ -382,7 +382,7 @@ def _card_group(group, frame, number):
             "jockey_id":_id(group[:1],"k_riderLicenseNo"),"trainer_id":_id(group,"k_trainerLicenseNo")}
 
 
-def snapshot(fetch, race, *, include_form=False, odds_sink=None):
+def snapshot(fetch, race, *, include_form=False, odds_sink=None, odds_diagnostics_sink=None):
     if race.get("cancelled"):
         return None
     day,venue,n,post=_identity(race)
@@ -429,18 +429,22 @@ def snapshot(fetch, race, *, include_form=False, odds_sink=None):
         raise ValueError("too few verified NAR declarations")
     if any(not row.get("horse_name") for row in order):
         raise SourceError("Missing horse_name in live NAR card")
-    if odds_sink is not None:
+    if odds_sink is not None or odds_diagnostics_sink is not None:
         observed=[]
         for _, number, group in grouped:
             odds_cells=[x for x in cells(group[0]) if x.has("odds_weight")]
-            if len(odds_cells)==1:
-                observed.append((number, odds_cells[0].text()))
-        odds_sink(all_active_quotes((r["number"] for r in order), observed))
+            observed.extend((number, cell.text()) for cell in odds_cells)
+        values, diagnostics = inspect_active_quotes((r["number"] for r in order), observed)
+        if odds_sink is not None:
+            odds_sink(values)
+        if odds_diagnostics_sink is not None:
+            odds_diagnostics_sink(diagnostics)
     return sorted(order,key=lambda x:x["number"])
 
 
-def snapshot_live(fetch, race, *, odds_sink=None):
-    return snapshot(fetch, race, include_form=True, odds_sink=odds_sink)
+def snapshot_live(fetch, race, *, odds_sink=None, odds_diagnostics_sink=None):
+    return snapshot(fetch, race, include_form=True, odds_sink=odds_sink,
+                    odds_diagnostics_sink=odds_diagnostics_sink)
 
 
 _NAR_POOLS={"単勝":("win",1),"複勝":("place",1),"馬連複":("quinella",2),

@@ -2,7 +2,23 @@ import datetime as dt
 import unittest
 
 from unified import core as c, jra, nar
-from unified.pre_race_win_odds import all_active_quotes, pre_start_record, quote
+from unified.pre_race_win_odds import all_active_quotes, inspect_active_quotes, pre_start_record, quote
+
+
+class QuoteDiagnosticsTests(unittest.TestCase):
+    def test_bounded_distinct_reason_without_disclosing_weights_or_text(self):
+        for observed, reason in [
+            ([(1,"2.0")],"missing_quote"),
+            ([(1,"unsupported"),(2,"4.0")],"unrecognized_quote"),
+            ([(1,"2.0"),(1,"3.0"),(2,"4.0")],"duplicate_quote"),
+        ]:
+            quotes, diag=inspect_active_quotes([1,2],observed)
+            self.assertIsNone(quotes)
+            self.assertEqual(diag["reason"],reason)
+            self.assertEqual(set(diag),{"reason","active","accepted","missing","unrecognized","duplicate"})
+        quotes,diag=inspect_active_quotes([1,2],[(1,"2.0 (2番人気)"),(2,"4.0")])
+        self.assertEqual(quotes,{"1":"2.0","2":"4.0"})
+        self.assertEqual(diag["accepted"],2)
 from unified.tests.test_jra_source import DAY, Fetch
 from unified.tests.test_nar_source import NarSourceTests
 
@@ -76,8 +92,11 @@ class S6IntegrationTests(unittest.TestCase):
         after=START+dt.timedelta(minutes=35)
         class StagedProvider(Provider):
             __name__="unified.jra"
-            def snapshot_live(self, fetch, task, *, odds_sink):
-                odds_sink({"1":"2.0","2":"4.0","3":"4.0","4":"8.0","5":"8.0"})
+            def snapshot_live(self, fetch, task, *, odds_sink, odds_diagnostics_sink):
+                values, status=inspect_active_quotes(range(1,6),enumerate(
+                    ["2.0","4.0","4.0","8.0","8.0"],1))
+                odds_sink(values)
+                odds_diagnostics_sink(status)
                 return RUNNERS
         j=StagedProvider([race("jra")])
         n=Provider([race("nar",key="nar-1")])
@@ -102,6 +121,11 @@ class S6IntegrationTests(unittest.TestCase):
             row=locks[0]
             self.assertEqual(row["odds_sha256"],state[PARTITION][0]["sha256"])
             self.assertEqual(sum(t["stake_jpy"] for t in row["tickets"]),10000)
+            capture=next(r for r in c.read_rows(root/pipeline.CAPTURE_STATUS) if r["domain"]=="jra")
+            self.assertEqual(capture["s6"]["reason"],"locked")
+            self.assertEqual(capture["s6"]["accepted"],5)
+            self.assertEqual(capture["s6"]["locked_roles"],["baseline"])
+            self.assertEqual(capture["s6"]["quote_read_utc"],c.iso(before))
             stakes=[t["stake_jpy"] for t in row["tickets"]]
             self.assertTrue(all(v%100==0 and v>0 for v in stakes))
             self.assertGreater(stakes[0],stakes[1])

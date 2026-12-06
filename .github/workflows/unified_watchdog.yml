@@ -2,6 +2,10 @@ name: Unified independent recovery watchdog
 on:
   schedule:
     - cron: '11,41 22-23,0-14 * * *'
+  workflow_run:
+    workflows: ['Historical research metabolism']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       apply:
@@ -16,7 +20,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   recovery:
-    if: github.repository == 'RYOkeiba/keiba-organism' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'RYOkeiba/keiba-organism' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'schedule'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -29,5 +37,5 @@ jobs:
       - name: Check fresh production state and recover missing due work
         env:
           GH_TOKEN: ${{ github.token }}
-          WATCHDOG_APPLY: ${{ github.event_name == 'schedule' || inputs.apply == true }}
+          WATCHDOG_APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply == true }}
         run: python3 -m unified.watchdog

@@ -51,7 +51,7 @@ class RegistryTests(unittest.TestCase):
                                             "training_sha256":new["promotion_training_sha256"],"evidence":new["promotion_evidence"]}]
             new["activation_history"]=hist
             other["activation_history"]=[]
-            body={"schema_version":a.VERSION,"domains":{"jra":new,"nar":other}}
+            body={"schema_version":2,"domains":{"jra":new,"nar":other}}
             c.write_json(root/a.REPORT,c.signed(body))
             self.assertEqual(a.previous(root)["domains"]["jra"]["activation_history"],hist)
             hist[-1]["evidence"]=assessment(n=299)
@@ -147,15 +147,21 @@ class RegistryTests(unittest.TestCase):
         test_cards=[]
         results={}
         forecasts=[]
-        for i in range(300):
+        state={"paper_tickets":[],"schedule":[],"snapshots":[],"results":[]}
+        for i in range(301):
             raw=card(str(i),NOW-dt.timedelta(days=18-i//30, seconds=30-i%30))
             outcome={"publication":raw["label_available_utc"],"start":raw["start"],"places":{1:1}}
             raw["domain"]="jra"
             key=raw["key"]
             results[key]=[outcome]
             test_cards.append(raw)
-            forecasts.append({"domain":"jra","card":raw,"vectors":{
+            forecasts.append({"domain":"jra","card":raw,"sha256":f"{i+1000:064x}","vectors":{
                 "active":[.25]*4,"uniform":[.25]*4,"logistic":REF,"candidate":NEW}})
+            identity={"domain":"jra","race_id":str(i),"scheduled_start_utc":c.iso(raw["start"])}
+            state["schedule"].append(c.signed({**identity,"captured_utc":c.iso(raw["cutoff"]),"cancelled":False}))
+            state["snapshots"].append(c.signed({**identity,"captured_utc":c.iso(raw["cutoff"]),"pre_race_valid":True}))
+            state["results"].append(c.signed({**identity,"captured_utc":c.iso(outcome["publication"]),
+                                              "finish":[{"number":1,"place":1}],"paper":{}}))
         def verified(row,*_):
             raw=row["card"]
             return (("jra",raw["key"][1],c.iso(raw["start"])),raw,{"1","2","3","4"},
@@ -163,7 +169,6 @@ class RegistryTests(unittest.TestCase):
         # Provide exactly the controlled vector format expected by refresh.
         for f in forecasts:
             f["vectors"]={k:dict(zip(("1","2","3","4"),p,strict=True)) for k,p in f["vectors"].items()}
-        state={"paper_tickets":[],"schedule":[],"snapshots":[],"results":[]}
         with tempfile.TemporaryDirectory() as d, \
              patch.object(ml,"build_point_in_time_rows",return_value=({"JRA":test_cards,"NAR":[]},results,{})), \
              patch.object(a,"_fit",return_value=(REF,NEW)), \
@@ -174,13 +179,33 @@ class RegistryTests(unittest.TestCase):
             root=Path(d); (root/"ledger").mkdir()
             c.write_json(root/a.REPORT,c.signed({"schema_version":1,
                         "domains":{"jra":old_domain(a.CANDIDATE),"nar":old_domain(a.UNIFORM)}}))
-            a.refresh(root,state,NOW,enabled=True,registry=CHOICES)
+            a.refresh(root,state,NOW,enabled=False,registry=CHOICES)
+            first=a.previous(root)["domains"]["jra"]
+            seal=first["sealed_trials"][0]
+            self.assertEqual(first["evaluation"]["reason"],"promotion_disabled")
+            self.assertEqual(len(seal["pairs"]),300)
+            # The same verified forecast remains but today's eligibility no
+            # longer yields the official receipt that went into the gate.
+            missing_key=test_cards[0]["key"]
+            removed=results.pop(missing_key)
+            a.refresh(root,state,NOW+dt.timedelta(seconds=1),enabled=True,registry=CHOICES)
+            held=a.previous(root)["domains"]["jra"]
+            self.assertEqual(held["evaluation"]["reason"],"sealed_cohort_needs_review")
+            self.assertEqual(held["evaluation"]["available_pairs"],300)
+            self.assertEqual(held["sealed_trials"],[seal])
+            self.assertEqual(held["active_model"],a.CANDIDATE)
+            results[missing_key]=removed
+
+            activated=NOW+dt.timedelta(seconds=2)
+            a.refresh(root,state,activated,enabled=True,registry=CHOICES)
             report=a.previous(root)["domains"]["jra"]
             self.assertEqual(report["active_model"],MODEL)
             self.assertEqual([x["model"] for x in report["activation_history"]],[a.CANDIDATE,MODEL])
             self.assertEqual(report["promotion_evidence"]["paired_races"],300)
+            self.assertEqual(report["promotion_evidence"]["cohort_sha256"],seal["sha256"])
+            self.assertEqual(len(report["activation_history"][-1]["training_manifest"]["results"]),301)
             self.assertFalse(report["drift"]["auto_rollback"])
-            a.refresh(root,state,NOW+dt.timedelta(seconds=1),enabled=True,registry=CHOICES)
+            a.refresh(root,state,NOW+dt.timedelta(seconds=3),enabled=True,registry=CHOICES)
             final=a.previous(root)["domains"]["jra"]
-            self.assertEqual(final["promotion_utc"],c.iso(NOW))
+            self.assertEqual(final["promotion_utc"],c.iso(activated))
             self.assertEqual(final["evaluation"]["reason"],"no_new_registered_challenger")

@@ -200,11 +200,27 @@ def result_retry_at(race, at, minutes):
     return c.iso(at+dt.timedelta(minutes=minutes))
 
 
-def record_capture(root, race, captured, status, *, snapshot=None):
+def record_capture(root, race, captured, status, *, snapshot=None, s6=None):
     row=c.base_record(race,captured)|{"status":status,"run_id":os.environ.get("GITHUB_RUN_ID","local"),
                                     "attempt":os.environ.get("GITHUB_RUN_ATTEMPT","1"),
                                     "snapshot_sha256":snapshot["sha256"] if snapshot else None}
+    if s6 is not None:
+        row["s6"]=s6
     c.append_rows(root/CAPTURE_STATUS,[row])
+    if s6 is not None:
+        print("S6",race["domain"],race["race_id"],s6["reason"],
+              f"odds={s6.get('accepted','?')}/{s6.get('active','?')}",
+              f"roles={','.join(s6['locked_roles']) or '-'}")
+
+
+def s6_diagnostic(race, reason, *, quotes=None, extracted=None, roles=()):
+    return {
+        "reason":reason, "window_close_utc":race["pre_race_snapshot_window"][1],
+        "quote_read_utc":c.iso(quotes[0][0]) if quotes and len(quotes)==1 else None,
+        **{k:extracted[0][k] for k in ("active","accepted","missing","unrecognized","duplicate")
+           if extracted and len(extracted)==1},
+        "locked_roles":sorted(roles),
+    }
 
 
 def official_failure(root, phase, race, error):
@@ -308,6 +324,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
             tick=clock()
             features=None
             quotes=[]
+            extracted=[]
             if kind=="snapshot" and tick<=close:
                 if venue in limited_venues:
                     continue
@@ -315,7 +332,8 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                     provider=source[domain]
                     capture=getattr(provider,"snapshot_live",provider.snapshot)
                     if getattr(provider,"__name__",None) in {"unified.jra","unified.nar"}:
-                        features=capture(fetch,race,odds_sink=lambda values:quotes.append((clock(),values)))
+                        features=capture(fetch,race,odds_sink=lambda values:quotes.append((clock(),values)),
+                                         odds_diagnostics_sink=extracted.append)
                     else:
                         features=capture(fetch,race)
                 except (SourceError, ValueError, URLError, TimeoutError) as error:
@@ -324,14 +342,17 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                     code=official_failure(root,phase,race,error)
                     if code=="http_429":
                         limited_venues.add(venue)
-                    if "horse_name" in str(error):
-                        record_capture(root,race,clock(),"captured_incomplete")
+                    reason="incomplete_horse_names" if "horse_name" in str(error) else code
+                    record_capture(root,race,clock(),"captured_incomplete",
+                                   s6=s6_diagnostic(race,reason))
                     changed=True
                     continue
                 if (phase=="capture" and features is not None and isinstance(features,(tuple,list))
                         and any(isinstance(horse,dict) and not str(horse.get("horse_name") or "").strip()
                                 for horse in features)):
-                    record_capture(root,race,clock(),"captured_incomplete")
+                    record_capture(root,race,clock(),"captured_incomplete",
+                                   s6=s6_diagnostic(race,"incomplete_horse_names",
+                                                    quotes=quotes,extracted=extracted))
                     incident.record(root/c.INCIDENTS,phase,"incomplete_horse_names",race=race)
                     changed=True
                     continue  # Do not freeze an incomplete snapshot; a later pass may retry.
@@ -341,12 +362,16 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                 c.append_rows(c.partition(root,row,"snapshots"),[row])
                 changed=True
                 if not row["pre_race_valid"]:
-                    record_capture(root,race,clock(),"missed_window",snapshot=row)
+                    record_capture(root,race,clock(),"missed_window",snapshot=row,
+                                   s6=s6_diagnostic(race,"capture_window_closed",
+                                                    quotes=quotes,extracted=extracted))
                     continue
                 odds=win_odds.pre_start_record(race,row,*quotes[0]) if len(quotes)==1 else None
                 if odds is not None:
                     c.append_rows(c.partition(root,odds,win_odds.PARTITION),[odds])
                 locked=False
+                s6_roles=[]
+                lock_margin_missed=False
                 if all(r.get("horse_name") for r in row["runners"]):
                     models,evidence=autonomous.infer(row,boot,previous,clock,registry=policy().get("shadow_registry"))
                     locked_at=c.stamp(evidence["captured_utc"]) if evidence else clock()
@@ -363,6 +388,8 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                                                      model["training_count"],locked_at,**budget_policy)
                             if fixed is not None:
                                 extra=win_odds.s6_lock(row,fixed,odds) if odds is not None else None
+                                if extra is not None:
+                                    s6_roles.append(role)
                                 c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks,*([extra] if extra else [])])
                                 for ticket in ((*locks,*([extra] if extra else [])) if entry_gate.PRIVATE_STORAGE_CONFIGURED else ()):
                                     selected=entry_gate.decision(ticket,row,used,locked_at)
@@ -372,7 +399,20 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                                 locked=True
                         if evidence and not is_reserved(row):
                             c.append_rows(c.partition(root,evidence,autonomous.FORECAST),[evidence])
-                record_capture(root,race,clock(),"captured_with_tickets" if locked else "captured_incomplete",snapshot=row)
+                    else:
+                        lock_margin_missed=True
+                reason=("locked" if s6_roles else "lock_margin_missed" if lock_margin_missed
+                        else "no_eligible_model_lock" if odds is not None else
+                        "quote_callback_count" if len(quotes)!=1 else
+                        extracted[0]["reason"] if len(extracted)==1 and extracted[0]["reason"]!="complete" else
+                        "quote_evidence_rejected" if quotes[0][1] else "quote_unavailable")
+                record_capture(root,race,clock(),"captured_with_tickets" if locked else "captured_incomplete",
+                               snapshot=row,s6=s6_diagnostic(race,reason,quotes=quotes,
+                                                            extracted=extracted,roles=s6_roles))
+            elif kind=="snapshot":
+                record_capture(root,race,clock(),"captured_incomplete",
+                               s6=s6_diagnostic(race,"official_card_not_ready",quotes=quotes,extracted=extracted))
+                changed=True
         else:
             prior=old_results.get(version)
             requested_at=clock()
@@ -407,7 +447,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                 raise ValueError("Result adapter emitted unknown fields")
             try:
                 pay=paper.validate_official(answer["paper"]) if answer.get("paper") is not None else None
-                finish=[] if race["cancelled"] and pay else c.validate_finish(answer["finish"])
+                finish=[] if not answer["finish"] and paper.all_pools_void(pay) else c.validate_finish(answer["finish"])
             except ValueError as error:
                 if phase=="run":
                     raise

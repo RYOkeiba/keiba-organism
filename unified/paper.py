@@ -58,6 +58,11 @@ def validate_official(paper):
     return paper
 
 
+def all_pools_void(official):
+    """A zero-finisher record is not a label, nor evidence absent all five pools."""
+    return official is not None and set(validate_official(official)["void_types"]) == set(KINDS)
+
+
 def fixed(marks):
     numbers=[m["number"] for m in marks]
     pattern={"win":[(0,)],"place":[(0,)],"quinella":[(0,i) for i in (1,2,3)],
@@ -159,6 +164,46 @@ def settle(ticket, result):
     if "strategy_id" in ticket:
         data["strategy_id"]=ticket["strategy_id"]
     return c.signed(data)
+
+
+def correction(previous, replacement, tickets):
+    """Return one atomic, signed official correction and its exact portfolio deltas.
+
+    The replacement must have been verified against the official source by the
+    ingest caller. This builder does not poll, infer corrections, or write.
+    """
+    from . import core as c
+    c.verify(previous)
+    c.verify(replacement)
+    allowed={"finish","paper","captured_utc","sha256"}
+    if ({k:v for k,v in previous.items() if k not in allowed} !=
+            {k:v for k,v in replacement.items() if k not in allowed}):
+        raise ValueError("Correction changes immutable race identity")
+    if c.stamp(replacement["captured_utc"])<=c.stamp(previous["captured_utc"]):
+        raise ValueError("Correction observation must follow its predecessor")
+    before, after=validate_official(previous["paper"]),validate_official(replacement["paper"])
+    def economics(official):
+        return ({k:{tuple(row["numbers"]):row["amount_jpy"] for row in official["payouts"][k]} for k in KINDS},
+                {k:set(official["refunds"][k]) for k in KINDS},set(official["void_types"]))
+    if replacement["finish"]==previous["finish"] and economics(after)==economics(before):
+        raise ValueError("Correction contains no change")
+    if replacement["finish"]!=[] or not all_pools_void(after):
+        c.validate_finish(replacement["finish"])
+    deltas=[]
+    if len({t["sha256"] for t in tickets})!=len(tickets):
+        raise ValueError("Duplicate correction ticket")
+    for ticket in sorted(tickets,key=lambda t:t["sha256"]):
+        old, new=settle(ticket,previous),settle(ticket,replacement)
+        markets=[]
+        for a,b in zip(old["outcomes"],new["outcomes"],strict=True):
+            if any(a[k]!=b[k] for k in ("kind","stake_jpy","tickets")):
+                raise ValueError("Correction changes the original stake")
+            markets.append({"kind":a["kind"],**{f"delta_{k}":b[k]-a[k]
+                                                   for k in ("refund_jpy","payout_jpy","hits")}})
+        deltas.append({"ticket_sha256":ticket["sha256"],"previous_settlement_sha256":old["sha256"],
+                       "effective_settlement_sha256":new["sha256"],"outcomes":markets})
+    data={k:replacement[k] for k in ("domain","race_id","scheduled_start_utc","captured_utc")}
+    return c.signed({**data,"supersedes_result_sha256":previous["sha256"],"result":replacement,"deltas":deltas})
 
 
 def summary(tickets, settlements):
