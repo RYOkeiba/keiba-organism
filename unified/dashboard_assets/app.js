@@ -80,14 +80,14 @@ const read = id => $("panel-"+id).querySelector(".body");
 const races = data.races.slice().sort(ordered);
 const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
   "S4_trio_leverage","S5_adaptive_allocator"];
-const strategyNames=["5券種に均等配分","本命の複勝を厚く","馬連・ワイド重視","三連複重視","確信度で配分を調整"];
+const strategyNames=["バランス配分","本命の複勝を厚く","馬連・ワイド重視","本命・ワイド軸","確信度で配分を調整"];
 const mainChoices = mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
 const defaultStrategy = "S3_quinella_wide_focus";
 const policy = {
- S1_equal_5types:"バランス型：単勝・複勝・馬連・ワイド・三連複に均等配分",
+ S1_equal_5types:"新配分：単勝・複勝・馬連・ワイド。旧記録は5券種で別方式。",
  S2_core_low_variance:"複勝重視：本命の複勝を厚く、単勝とワイドを組み合わせる",
  S3_quinella_wide_focus:"2頭重視：馬連とワイドに絞り、確率が高い組を厚く",
- S4_trio_leverage:"三連複重視：三連複を中心に、本命の単勝も組み合わせる",
+ S4_trio_leverage:"新配分：本命の単勝・複勝とワイド。旧記録は三連複重視。",
  S5_adaptive_allocator:"レースに合わせる：本命が抜けていれば単勝など、拮抗なら馬連・ワイドを厚く"
 };
 const publishedAt = Date.parse(data.generated_at||data.generated_utc);
