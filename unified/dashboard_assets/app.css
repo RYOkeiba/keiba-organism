@@ -183,3 +183,8 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 .kairi-hero{margin-bottom:1rem}
 .kairi-hero.without-avatar{grid-template-columns:1fr}
 .kairi-hero h3{letter-spacing:.08em}
+
+/* Selection ledger: one quiet column with touch-friendly expandable detail. */
+.g-entry-reasons { list-style:none; padding:0; margin:0; }
+.g-entry-reasons li { display:grid; gap:.3rem; padding:.65rem 0; border-block-start:1px solid var(--line, currentColor); }
+.g-entry-reasons span { overflow-wrap:anywhere; }

@@ -131,7 +131,8 @@ def capture_digest(root):
 
 def new_paper_view(root):
     summary=c.read_json(root/PAPER_SUMMARY)
-    if (summary is None or c.verify(summary).get("schema_version")!=2
+    view=c.read_json(root/"docs/dashboard_data.json",{})
+    if (not isinstance(view,dict) or "g_entries" not in view or summary is None or c.verify(summary).get("schema_version")!=2
             or "cohort_metrics" not in summary.get("budget_efficiency",{})
             or not (root/PAPER_MD).is_file() or study_view.stale(root,root/PAPER_MD)):
         return True
@@ -209,6 +210,8 @@ def official_failure(root, phase, race, error):
 def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
     plan=c.validated_plan(root)
     old=c.inspect(root)
+    from . import entry_gate
+    g_entries,_,used=entry_gate.live(root,old)
     previous=autonomous.previous(root)
     boot=autonomous.bootstrap(old) if phase!="settle" else None
     old_snapshots={c.race_version(r) for r in old["snapshots"]}
@@ -305,6 +308,11 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                             if fixed is not None:
                                 extra=win_odds.s6_lock(row,fixed,odds) if odds is not None else None
                                 c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks,*([extra] if extra else [])])
+                                for ticket in (*locks,*([extra] if extra else [])):
+                                    selected=entry_gate.decision(ticket,row,used,locked_at)
+                                    if selected is not None:
+                                        c.append_rows(root/entry_gate.DECISIONS,[selected])
+                                        g_entries[ticket["sha256"]]=selected
                                 locked=True
                         if evidence and not is_reserved(row):
                             c.append_rows(c.partition(root,evidence,autonomous.FORECAST),[evidence])
@@ -359,6 +367,11 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                     for ticket in ticketed.get(version,[]):
                         settlement=paper.settle(ticket,row)
                         c.append_rows(c.partition(root,settlement,"paper_settlements"),[settlement])
+                        selected=g_entries.get(ticket["sha256"])
+                        if selected is not None:
+                            g_paid=entry_gate.settle(selected,settlement)
+                            if g_paid is not None:
+                                c.append_rows(root/entry_gate.SETTLEMENTS,[g_paid])
                 changed=True
             if pay is None and version in ticketed:
                 cursor[":".join(version)]=result_retry_at(race,clock(),25)
@@ -516,7 +529,8 @@ def transaction(root, mode, source, fetch, clock=c.now, *, raise_errors=False, r
             if not changed:
                 print("No due work; zero writes")
                 return True
-            c.inspect(staged)
+            from . import entry_gate
+            entry_gate.live(staged,c.inspect(staged))
             if mode!="capture":
                 publish(staged,write_summary=mode!="capture-view")
                 digest=capture_digest(staged)

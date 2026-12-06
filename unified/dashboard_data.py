@@ -429,8 +429,10 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
     incidents = sorted(c.read_rows(root / c.INCIDENTS), key=lambda row: c.stamp(row["captured_utc"]))
     generated = c.stamp(c.iso(now if now is not None else c.now()))
     capture_items = sorted(capture.values(), key=lambda row: c.stamp(row["captured_utc"]), reverse=True)
+    from . import entry_gate
     return {
         "schema_version": 1,
+        "g_entries": entry_gate.report(root,state),
         "generated_at": c.iso(generated),
         "generated_at_jst": generated.astimezone(c.JST).isoformat(),
         "source_commit": source_commit if isinstance(source_commit, str) and SHA.fullmatch(source_commit) else None,

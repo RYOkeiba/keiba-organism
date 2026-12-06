@@ -26,7 +26,7 @@ else
   # Protect this job's checkout, not independent changes made by other jobs.
   git diff --quiet HEAD -- data/races.json data/predictions.json data/evaluations.json data/generations.json policy.json ledger legacy_orphans.json .github/workflows/metabolism.yml
   if [ "$mode" = capture ]; then
-    paths='unified/data unified/ledger/capture_status.jsonl unified/ledger/incidents.jsonl'
+    paths='unified/data unified/ledger/capture_status.jsonl unified/ledger/incidents.jsonl unified/ledger/g_entry_decisions.jsonl'
   elif [ "$mode" = capture-view ]; then
     paths='unified/ledger/capture_view.json unified/UNIFIED_MONITOR.md unified/UNIFIED_TIPS_ROI.md unified/docs/unified_monitor.html unified/docs/unified_tips_roi.html unified/docs/dashboard_data.json unified/docs/race-live.json unified/docs/race-archive'
   else

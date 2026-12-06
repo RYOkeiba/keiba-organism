@@ -468,8 +468,61 @@ function returnsSelection(races,from,through,domain,role,model,version,strategy,
   }
   return {rows,pending,ambiguous};
 }
+function gateReturns(panel) {
+  desc(panel,"買い目も金額もSと同じ。参加するレースだけを選ぶ、別の仮想帳簿です。");
+  const filters=div(panel,"filters"), out=div(panel,"");
+  const mode=choices(filters,"記録", [["replay","過去検証（Sと同じ開始日）"],["live","自動運用（発走前に記録）"]], draw,
+    array(data.g_entries).some(x=>x.mode==="live")?"live":"replay");
+  const strategy=choices(filters,"戦略",Array.from({length:6},(_,i)=>["G"+(i+1),"G"+(i+1)+" · S"+(i+1)+"の買い目"]),draw,"G3");
+  const role=choices(filters,"予想モデル",[["shadow","検証中の候補"],["baseline","本番"]],draw);
+  const scope=choices(filters,"区分",[["","中央＋地方"],["jra","中央"],["nar","地方"]],draw);
+  const period=choices(filters,"期間",returnsPeriods,draw,"1");
+  const rule=group(panel,"現在の参加基準");
+  desc(rule,"参加：◎の予測勝率が30%以上、かつ○との差が10ポイント以上。条件未達でも、各開催場・開催日でまだ参加がなければ、最初の有効な予想を「比較枠」として1回だけ記録。条件未達で比較済みなら見送りです。");
+  desc(rule,"勝率はモデルの推定です。オッズから利益を保証する基準ではありません。G6は実際に記録されたS6単勝配分があるレースだけ。");
+  const raceLookup=new Map(races.map(r=>[r.domain+":"+r.race_id+":"+getStart(r),r]));
+  const reasons={qualified:"基準通過",comparison:"比較枠：その開催場でまだ参加がなかった",pass:"見送り：基準に届かず、比較枠も使用済み"};
+  function draw(){
+    out.replaceChildren();
+    const today=day(new Date(now()));
+    const entries=array(data.g_entries).filter(x=>x.mode===mode.value&&x.g_id===strategy.value&&x.model_role===role.value&&(!scope.value||x.domain===scope.value));
+    const [from,to]=returnsRange(period.value,today,entries.map(x=>day(x.scheduled_start_utc)));
+    const rows=entries.filter(x=>from&&day(x.scheduled_start_utc)>=from&&day(x.scheduled_start_utc)<=to);
+    const selected=rows.filter(x=>x.status!=="pass"), scored=selected.filter(x=>x.settlement);
+    const total=k=>scored.reduce((a,x)=>a+x.settlement[k],0);
+    const stake=total("stake_jpy"), paid=total("payout_jpy"), refund=total("refund_jpy"), net=paid+refund-stake;
+    const top=div(out,"kpis returns-top");
+    kpi(top,"純損益",netKpiText(scored.length?net:null),scored.length?net:null);
+    kpi(top,"回収率",pct(stake?100*(paid+refund)/stake:null));
+    kpi(top,"参加／見送り",selected.length+" / "+(rows.length-selected.length)+"R");
+    const split=div(out,"hint","通常 "+selected.filter(x=>x.status==="qualified").length+"R ／ 比較枠 "+selected.filter(x=>x.status==="comparison").length+"R ／ 精算済 "+scored.length+"R");
+    if (!rows.length) desc(out,"この条件で記録された対象レースはありません。");
+    else {
+      const details=node("details",null,"section");
+      details.append(node("summary","投資・払戻とレース別の判断理由"));out.append(details);
+      desc(details,"仮想投資 "+yen(stake)+" ／ 払戻 "+yen(paid)+" ／ 返還 "+yen(refund));
+      const list=node("ul",null,"g-entry-reasons");details.append(list);
+      for (const x of rows.slice().sort((a,b)=>Date.parse(b.scheduled_start_utc)-Date.parse(a.scheduled_start_utc))){
+        const r=raceLookup.get(x.domain+":"+x.race_id+":"+x.scheduled_start_utc), li=node("li");
+        const s=x.settlement;
+        li.append(node("strong",day(x.scheduled_start_utc)+" · "+(r?clean(r.venue||r.venue_code)+" "+(r.race_number||r.race_no)+"R":x.race_id)));
+        li.append(node("span",reasons[x.status]+" · ◎ "+x.top_win_pct+"%／差 "+x.lead_pct+"ポイント"));
+        if(x.status!=="pass") li.append(node("span",s?"純損益 "+yen(s.payout_jpy+s.refund_jpy-s.stake_jpy):"未精算","hint"));
+        list.append(li);
+      }
+    }
+  }
+  draw();
+}
 function returns() {
- const panel=read("returns"),overview=div(panel,"returns-overview"),f=div(panel,"filters"),out=div(panel,"");
+ const outer=read("returns"), switcher=div(outer,"filters");
+ const panel=div(outer,""), gPanel=div(outer,"");
+ const book=choices(switcher,"帳簿",[["s","S：通常"],["g","G：レースを選ぶ"]],()=>{
+   panel.hidden=book.value==="g";gPanel.hidden=book.value!=="g";
+   if(!gPanel.hidden&&!gPanel.hasChildNodes()) gateReturns(gPanel);
+ });
+ gPanel.hidden=true;
+ const overview=div(panel,"returns-overview"),f=div(panel,"filters"),out=div(panel,"");
  const moreFilters=node("details",null,"return-filters section");
  moreFilters.append(node("summary","研究用の詳細"));
  panel.append(moreFilters);
