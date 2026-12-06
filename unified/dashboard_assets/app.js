@@ -38,9 +38,9 @@ const sid = p => p.strategy_id || "fixed100";
 const visibleStrategy = p => sid(p) !== "S6_equalized_win";
 const displayedPortfolios = r => array(r.portfolios).filter(visibleStrategy);
 const strategyTitles={
-  S1_equal_5types:"バランス配分",S2_core_low_variance:"本命の複勝",S3_quinella_wide_focus:"馬連・ワイド",
-  S4_trifecta_box:"三連単5頭ボックス",S4_trio_leverage:"旧配分（三連複など）",S5_adaptive_allocator:"確信度別の配分",
-  S6_equalized_win:"単勝の払戻均等化",S7_place_equalized:"印5頭の複勝",
+  S1_equal_5types:"バランス配分",S2_core_low_variance:"複勝",S3_quinella_wide_focus:"馬連・ワイド",
+  S4_trifecta_box:"三連単ボックス",S4_trio_leverage:"旧配分（三連複など）",S5_adaptive_allocator:"確信度別の配分",
+  S6_equalized_win:"単勝の払戻均等化",S7_place_equalized:"5頭複勝",
 };
 const short = x => x === "fixed100" ? names.fixed100 : strategyTitles[x]||x?.split("_")[0]||"未記録";
 function node(tag, text, cls) {
@@ -120,8 +120,8 @@ const policy = {
 function allocationPolicy(id, version) {
   if(id==="fixed100") return "同じ印の所定の買い目に各100円（比較用）";
   if(id==="S6_equalized_win") return "発走前単勝オッズの逆数で印の馬の単勝を配分";
-  if(id==="S7_place_equalized") return "印5頭の複勝を、推定払戻が近くなるよう配分";
-  if(id===canonicalS4) return "印5頭の三連単ボックス";
+  if(id==="S7_place_equalized") return "印の5頭に、推定払戻が近くなるよう複勝を配分";
+  if(id===canonicalS4) return "印の5頭の1〜3着を全順序で組み合わせる";
   if(version==="full_budget_v3"){
     if(id===mainStrategies[0])return "単勝20%・複勝30%・馬連20%・ワイド30%";
     if(id===mainStrategies[3])return "◎単勝20%・複勝40%・ワイド◎○30%・◎▲10%";
