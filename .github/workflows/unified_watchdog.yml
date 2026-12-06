@@ -1,0 +1,33 @@
+name: Unified independent recovery watchdog
+on:
+  schedule:
+    - cron: '11,41 22-23,0-14 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Dispatch missing due jobs (unchecked: evaluate only)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: independent-unified-watchdog
+  cancel-in-progress: false
+jobs:
+  recovery:
+    if: github.repository == 'RYOkeiba/keiba-organism' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify dispatch safeguards
+        run: python3 -m unittest unified.tests.test_watchdog -v
+      - name: Check fresh production state and recover missing due work
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WATCHDOG_APPLY: ${{ github.event_name == 'schedule' || inputs.apply == true }}
+        run: python3 -m unified.watchdog
