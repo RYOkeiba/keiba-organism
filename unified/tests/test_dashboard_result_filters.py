@@ -25,14 +25,24 @@ const both=race("both",p(s1,150),p(s2,300));
 const other=race("other",p(s3,800));
 const owner=race("owner");
 assert.equal(resultHasPayout(refunds,[s1]),false);
-assert.deepEqual(filterResultRaces([refunds,one,both,both,other],[s1,s2],true),[one,both]);
-assert.deepEqual(filterResultRaces([refunds,one,both,other],[s1,s2],false),[refunds,one,both,other]);
+assert.deepEqual(filterResultRaces([refunds,one,both,both,other],[s1,s2],"paid"),[one,both]);
+assert.deepEqual(filterResultRaces([refunds,one,both,other],[s1,s2],"all"),[refunds,one,both,other]);
 assert.equal(resultHasPayout(owner,[s7]),false);
 ownerStudies.set(studyKey("owner",start,s7),["owner",start,100,210,0,0,0,1,2,3,4,5]);
 assert.equal(resultHasPayout(owner,[s1,s7]),true);
 assert.equal(resultHasPayout(owner,[s1]),false);
 ownerStudies.set(studyKey("owner",start,s7),["owner",start,100,0,100,0,0,1,2,3,4,5]);
 assert.equal(resultHasPayout(owner,[s7]),false);
+const negative=race("negative",p(s1,80,30),p(s2,0));
+const even=race("even",p(s1,100,50));
+const pure=race("plus",p(s1,101));
+const zeroStake=race("not-a-bet",{strategy_id:s1,settlement:{stake_jpy:0,payout_jpy:200,refund_jpy:0}});
+assert.deepEqual(filterResultRaces([negative,even,pure,zeroStake,refunds],[s1],"paid"),[negative,even,pure,zeroStake]);
+assert.deepEqual(filterResultRaces([negative,even,pure,zeroStake,refunds,one,other],[s1,s2],"profit"),[pure,one]);
+ownerStudies.set(studyKey("owner",start,s7),["owner",start,100,100,40,0,0,1,2,3,4,5]);
+assert.equal(resultHasPayout(owner,[s7],"profit"),false);
+ownerStudies.set(studyKey("owner",start,s7),["owner",start,100,101,0,0,0,1,2,3,4,5]);
+assert.equal(resultHasPayout(owner,[s1,s7],"profit"),true);
 """)
         result=subprocess.run(["node","-"],input=script,text=True,capture_output=True,check=False)
         self.assertEqual(result.returncode,0,result.stderr)
