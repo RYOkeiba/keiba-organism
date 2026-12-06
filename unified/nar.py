@@ -208,6 +208,27 @@ def _grade(*values):
     return next((x for x in ("リステッド","準重賞","重賞") if x in text),"unclassified")
 
 
+def _cancel_from_notice(root, day, venue):
+    # Only an explicit, dated, venue-matched announcement on the race programme.
+    venue_title=re.escape(VENUES[venue])
+    label=rf"{re.escape(_jp(day))}(?:\([^)]*\))?{venue_title}競馬当日メニュー"
+    tables=[tab for section in root.find("section","raceTable") for table in section.find("table")
+            if (tab:=list(rows(table))) and re.search(label,squeezed(tab[0].text()))]
+    if len(tables)!=1:
+        return None
+    d=rf"(?:{re.escape(_jp(day))}|0?{day.month}/0?{day.day})(?:\([^)]*\))?"
+    match=rf"{d}の{venue_title}競馬第([1-9]|1[0-2])競走以降は[、,].{{0,90}}(?:取り止め|取止め|中止)となりました[。.]?"
+    notices={int(m[1]) for sec in root.find("section","earlyWarning")
+             for block in sec.find("div","message") if (m:=re.fullmatch(match,squeezed(block.text())))}
+    return next(iter(notices)) if len(notices)==1 else None
+
+
+def announced_cancellation_start(fetch, day, venue):
+    if venue not in VENUES or venue=="03":
+        return None
+    return _cancel_from_notice(Tree(fetch(_url("RaceList",day,venue))).root,day,venue)
+
+
 def _program(fetch, day, venue, expected_max=None, *, future=False):
     url=_url("RaceList",day,venue)
     root=Tree(fetch(url)).root
@@ -225,6 +246,7 @@ def _program(fetch, day, venue, expected_max=None, *, future=False):
             if official and re.search(r"(?:データ|情報|出馬表|番組).{0,18}(?:ありません|未発表|未掲載|掲載されていません)",text):
                 return [],False
         raise ValueError(f"{day} {venue}: official program date/venue table missing")
+    announced_cancel=_cancel_from_notice(root,day,venue)
     answer=[]
     seen=set()
     skipped=False
@@ -241,7 +263,7 @@ def _program(fetch, day, venue, expected_max=None, *, future=False):
         if n in seen or len(c)<9:
             raise ValueError(f"{day} {venue} {n}: incomplete or duplicate schedule row")
         seen.add(n)
-        cancelled=any(re.search(r"(?:競走|開催)?取(?:り)?止(?:め)?|開催中止",clean(x.text())) for x in c[1:6])
+        cancelled=(announced_cancel is not None and n>=announced_cancel) or any(re.search(r"(?:競走|開催)?取(?:り)?止(?:め)?|開催中止",clean(x.text())) for x in c[1:6])
         if "障害" in clean(c[3].text()) or "障害" in clean(c[5].text()):
             continue
         match=re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)",clean(c[1].text()))

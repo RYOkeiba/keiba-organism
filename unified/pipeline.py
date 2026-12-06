@@ -207,6 +207,47 @@ def official_failure(root, phase, race, error):
     return code
 
 
+def reconcile_nar_cancellations(root, plan, provider, fetch, at, clock, results):
+    """Stop retries only after a dated, verified official programme notice."""
+    notice=getattr(provider,"announced_cancellation_start",None)
+    if not callable(notice):
+        return plan,False
+    today=at.astimezone(c.JST).date()
+    rows=plan["races"]
+    current=[r for r in rows if r["domain"]=="nar" and
+             c.stamp(r["scheduled_start_utc"]).astimezone(c.JST).date()==today]
+    venues=sorted({r["venue_code"] for r in current if not r["cancelled"]
+                   and c.race_version(r) not in results and c.stamp(r["result_fetch_after"])<=at})
+    cancelled={}
+    for venue in venues[:4]:
+        try:
+            first=notice(fetch,today,venue)
+        except (SourceError, ValueError, URLError, TimeoutError):
+            continue
+        if type(first) is not int or not 1<=first<=12:
+            continue
+        affected=[r for r in current if r["venue_code"]==venue and r["race_number"]>=first]
+        if any(results.get(c.race_version(r),{}).get("finish") for r in affected):
+            continue  # Do not overwrite a confirmed winning finish with an inconsistent notice.
+        for r in affected:
+            if not r["cancelled"]:
+                cancelled[c.race_version(r)]={**r,"cancelled":True,"status":"cancelled"}
+    if not cancelled:
+        return plan,False
+    observed=clock()
+    if observed<at:
+        raise ValueError("Untrustworthy cancellation observation time")
+    for r in cancelled.values():
+        status=c.base_record(r,observed)|{"cancelled":True,"status":"cancelled"}
+        c.append_rows(c.partition(root,status,"schedule"),[status])
+    replacement={k:v for k,v in plan.items() if k!="sha256"}
+    replacement["generated_utc"]=c.iso(observed)
+    replacement["races"]=[cancelled.get(c.race_version(r),r) for r in rows]
+    signed=c.signed(replacement)
+    c.write_json(root/c.PLAN,signed)
+    return signed,True
+
+
 def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
     plan=c.validated_plan(root)
     old=c.inspect(root)
@@ -220,6 +261,9 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
     for ticket in old["paper_tickets"]:
         ticketed.setdefault(c.race_version(ticket),[]).append(ticket)
     at=clock()
+    reconciled=False
+    if phase=="settle":
+        plan,reconciled=reconcile_nar_cancellations(root,plan,source.get("nar"),fetch,at,clock,old_results)
     cursor=c.read_json(root/CURSOR,{})
     if not isinstance(cursor,dict):
         raise ValueError("Invalid runtime cursor")
@@ -235,13 +279,13 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
             tasks.append((row,"snapshot" if at<=close_at else "missed"))
         if phase!="capture" and (v not in old_results or v in ticketed and prior.get("paper") is None) and at>=c.stamp(row["result_fetch_after"]):
             key=":".join(v)
-            if key not in cursor or at>=c.stamp(cursor[key]):
+            if row["cancelled"] or key not in cursor or at>=c.stamp(cursor[key]):
                 tasks.append((row,"result"))
         pending.append(row)
     order={"snapshot":0,"missed":1,"result":2}
     # Live capture is nearest deadline first, before synthetic missed rows or settlement.
     tasks.sort(key=lambda item:(order[item[1]],c.stamp(item[0]["pre_race_snapshot_window"][1]),*c.race_key(item[0])))
-    changed=phase!="capture" and bool(plan["races"]) and (refresh_view or new_paper_view(root) or previous is None)
+    changed=reconciled or phase!="capture" and bool(plan["races"]) and (refresh_view or new_paper_view(root) or previous is None)
     limited_venues=set()
     for race,kind in tasks[:MAX_TASKS]:
         domain=race["domain"]
