@@ -113,6 +113,47 @@ class PaperWorld(unittest.TestCase):
         self.assertTrue(all(x["stake_jpy"]==x["refund_jpy"] and not x["payout_jpy"]
                        for s in state["paper_settlements"] for x in s["outcomes"]))
 
+    def test_missing_settlement_recovers_only_missing_sha_without_requery(self):
+        self.run_at("plan",self.before)
+        self.run_at("run",self.before)
+        for provider in self.sources.values():
+            provider.result=lambda _f,_r:{"finish":FINISH,"paper":EVIDENCE}
+        self.run_at("settle",self.after)
+        original=c.inspect(self.root)
+        target=next(r for r in original["paper_settlements"] if r["domain"]=="nar")
+        path=c.partition(self.root,target,"paper_settlements")
+        prefix=b"".join(line for line in path.read_bytes().splitlines(keepends=True)
+                        if c.decode(line)["sha256"]!=target["sha256"])
+        path.write_bytes(prefix)  # Simulate an incomplete journal in this temporary fixture.
+        plan=c.validated_plan(self.root)
+        plan.pop("sha256")
+        plan.update(races=[],retained_pending=[])
+        c.write_json(self.root/c.PLAN,c.signed(plan))
+        for provider in self.sources.values():
+            provider.result=lambda *_:self.fail("recovery must use signed official evidence already stored")
+        self.assertTrue(pipeline.due(self.root,self.after,phase="settle"))
+        self.run_at("settle",self.after)
+        actual=c.inspect(self.root)
+        self.assertEqual(actual["paper_tickets"],original["paper_tickets"])
+        self.assertEqual(actual["results"],original["results"])
+        self.assertEqual({r["sha256"] for r in actual["paper_settlements"]},
+                         {r["sha256"] for r in original["paper_settlements"]})
+        self.assertTrue(path.read_bytes().startswith(prefix))
+        repaired=path.read_bytes()
+        self.assertFalse(pipeline.due(self.root,self.after,phase="settle"))
+        self.run_at("settle",self.after)
+        self.assertEqual(path.read_bytes(),repaired)
+
+    def test_missing_settlement_never_borrows_future_or_different_start_evidence(self):
+        task=c.task(race("jra"))
+        t=c.base_record(task,self.before)|{"sha256":"test-ticket"}
+        result=c.base_record(task,self.after)|{"paper":EVIDENCE}
+        state={"paper_tickets":[t],"paper_settlements":[],"results":[result]}
+        self.assertEqual(pipeline.missing_paper_settlements(state,self.before),[])
+        self.assertEqual(pipeline.missing_paper_settlements(state,self.after),[(t,result)])
+        moved={**result,"scheduled_start_utc":c.iso(START+dt.timedelta(minutes=2))}
+        self.assertEqual(pipeline.missing_paper_settlements({**state,"results":[moved]},self.after),[])
+
     def test_error_does_not_publish_results_or_change_monitor(self):
         self.run_at("plan",self.before)
         self.run_at("run",self.before)

@@ -58,6 +58,16 @@ class TestPaperJra(unittest.TestCase):
         self.assertEqual(result["void_types"], ["trio","wide"])
         self.assertEqual(result["payouts"]["wide"], [])
 
+    def test_one_finisher_can_pay_place_and_two_can_pay_one_wide(self):
+        one={"place":[("2","120")],"quinella":"全額返還","wide":"全額返還","trio":"返還"}
+        solo=jra.paper_dividends(table(edits=one),{2,6,15},finish((1,)),set())
+        self.assertEqual(solo["payouts"]["place"],[{"numbers":[2],"amount_jpy":120}])
+        self.assertEqual(solo["void_types"],["quinella","trio","wide"])
+        two={"place":[("2","120"),("15","150")],"wide":[("15-2","210")],"trio":"返還"}
+        pair=jra.paper_dividends(table(edits=two),{2,6,15},finish((1,2)),set())
+        self.assertEqual(pair["payouts"]["wide"],[{"numbers":[2,15],"amount_jpy":210}])
+        self.assertIsNone(jra.paper_dividends(table(edits={**one,"wide":[]}),{2,6,15},finish((1,)),set()))
+
     def test_missing_ambiguous_payouts_fail_closed(self):
         for edits in ({"wide":[]}, {"wide":[("2-6","430")]}, {"wide":[("2-2","430")]},
                       {"wide":[("2-6","430"),("6-2","440")]}, {"win":[("2","70")]},

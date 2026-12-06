@@ -153,7 +153,7 @@ class LearningTests(unittest.TestCase):
                          "scheduled_start_utc":ts(0),
                          "scheduled_start_jst":BASE.astimezone(core.JST).isoformat()})
         before, read_at, after = (BASE + timedelta(minutes=x) for x in (40, 41, 42))
-        state = {"snapshots":[row], "results":[], "paper_tickets":[]}
+        state = {"snapshots":[row], "results":[], "paper_tickets":[], "paper_settlements":[]}
         provider = mock.Mock()
         provider.result.return_value = {"finish":[{"number":1,"place":1}]}
         with mock.patch.object(core,"validated_plan",return_value={"races":[row]}), \

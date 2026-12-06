@@ -524,6 +524,13 @@ def paper_dividends(page, seen, finish, scratches):
         # the winning groups and amounts for ties and unusual field sizes.
         if len(set(ranked.values())) == len(ranked):
             ordinary = {"win": {1}, "place": {2, 3}, "quinella": {1}, "wide": {3}, "trio": {1}}
+            # A race with a depleted finish can still have officially payable
+            # pools. Never infer a refund: unsupported combinations must have
+            # their own explicit void in the official table above.
+            if len(ranked)==1:
+                ordinary["place"]={1}
+            elif len(ranked)==2:
+                ordinary["wide"]={1}
             if len(payouts) not in ordinary[kind]:
                 return None
             if kind == "place" and sorted(ranked[ns[0]] for ns in payouts) != list(range(1, len(payouts) + 1)):
@@ -588,9 +595,13 @@ def result(fetch, race):
         if not m:
             raise SourceError("Unrecognized or provisional JRA finish")
         finish.append({"number": int(n), "place": int(m[1])})
-    if len(finish) < 2 or set(seen) != set(range(1, max(seen, default=0) + 1)):
+    if not finish or set(seen) != set(range(1, max(seen, default=0) + 1)):
         raise SourceError("Partial JRA results")
     ordered = sorted(x["place"] for x in finish)
     if any(p != i and (i == 1 or p != ordered[i-2]) for i, p in enumerate(ordered, 1)):
         raise SourceError("Non-contiguous or unconfirmed JRA result places")
-    return {"finish": finish, "paper": paper_dividends(page, seen, finish, scratches)}
+    dividends=paper_dividends(page,seen,finish,scratches)
+    if len(finish)==1 and (dividends is None or not dividends["payouts"]["win"]
+                           or not {"quinella","wide","trio"}<=set(dividends["void_types"])):
+        return None  # Do not learn or settle a lone finish from incomplete evidence.
+    return {"finish":finish,"paper":dividends}

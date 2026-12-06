@@ -145,12 +145,22 @@ def capture_view_due(root):
     return current is not None and (receipt is None or c.verify(receipt).get("capture_status_sha256")!=current)
 
 
+def missing_paper_settlements(state, at):
+    """Find unpaired tickets using audited, exact-version official evidence only."""
+    official={c.race_version(row):row for row in state["results"]
+              if row.get("paper") is not None and c.stamp(row["captured_utc"])<=at}
+    settled={row["ticket_sha256"] for row in state["paper_settlements"]}
+    return [(ticket, official[version]) for ticket in state["paper_tickets"]
+            if ticket["sha256"] not in settled and (version:=c.race_version(ticket)) in official]
+
+
 def due_phases(root, at):
     plan=c.validated_plan(root)
     state=c.inspect(root)
     capture=False
     view=capture_view_due(root)
-    settle=bool(plan["races"]) and (new_paper_view(root) or autonomous.previous(root) is None)
+    settle=bool(missing_paper_settlements(state,at)) or (
+        bool(plan["races"]) and (new_paper_view(root) or autonomous.previous(root) is None))
     snaps={c.race_version(r) for r in state["snapshots"]}
     results={c.race_version(r) for r in state["results"]}
     cursor=c.read_json(root/CURSOR,{})
@@ -426,6 +436,21 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                 cursor.pop(":".join(version),None)
     if phase=="capture":
         return changed
+    # This deliberately ignores the current planner horizon and result retry
+    # cursor: the verified result already exists. Capture stays first, and
+    # normal settlement only handles races without an existing paper result.
+    repairs=missing_paper_settlements(old,at)
+    for ticket,result in repairs:
+        settlement=paper.settle(ticket,result)
+        c.append_rows(c.partition(root,settlement,"paper_settlements"),[settlement])
+        selected=g_entries.get(ticket["sha256"])
+        if selected is not None:
+            g_paid=entry_gate.settle(selected,settlement)
+            if g_paid is not None:
+                c.append_rows(root/entry_gate.SETTLEMENTS,[g_paid])
+    if repairs:
+        print(f"Repaired missing audited paper settlements: {len(repairs)}")
+        changed=True
     available_days={}
     for row in pending:
         day=c.stamp(row["scheduled_start_utc"]).astimezone(c.JST).date().isoformat()
