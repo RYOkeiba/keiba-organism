@@ -380,7 +380,7 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
         "calibration_bins": _sealed_calibration(state, models),
         "study": _project(study, ("as_of_utc", "candidate_captured_races", "domains", "promotion_eligible",
                                   "quality", "sealed_races_excluded", "settled_dataset_sha256", "source_commit",
-                                  "study_only")),
+                                  "study_only", "dirt_transfer")),
         "operations": {
             "coverage": plan.get("coverage", {}),
             "captured_races": sum(row["pre_race_valid"] is True for row in race_rows),

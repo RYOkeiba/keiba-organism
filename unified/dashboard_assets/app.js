@@ -644,23 +644,37 @@ function ops(){
  const at=now(), dayJst=day(new Date(at)), shown=races.filter(r=>day(getStart(r))===dayJst);
  const past=shown.filter(r=>r.status!=="unconfirmed"&&r.status!=="cancelled"&&!isUpcoming(r,at));
  const incidents=array(o.incidents);
- const todaysIncidents=incidents.filter(r=>day(r.captured_utc||r.at)===dayJst);
+ const todaysIncidents=incidents.filter(r=>day(r.captured_utc||r.at)===dayJst)
+   .sort((a,b)=>Date.parse(b.captured_utc||b.at)-Date.parse(a.captured_utc||a.at));
  const issues=new Map();
  for(const i of todaysIncidents){
    const r=races.find(x=>x.race_id===i.race_id&&(!i.scheduled_start_utc||getStart(x)===i.scheduled_start_utc));
    if(i.stage==="settle"&&r&&hasOfficialResult(r)&&r.status==="settled")continue;
    if(i.stage==="capture"&&r?.pre_race_valid===true)continue;
-   issues.set(i.race_id||i.stage||"unknown",{i,r});
+   const key=JSON.stringify([i.race_id||null,i.scheduled_start_utc||null,i.stage||null]);
+   if(!issues.has(key))issues.set(key,{i,r});
  }
  const next=races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed");
  const waiting=next?predictionTiming(next,at):null;
  const issueLink=$("ops-link");
  issueLink.hidden=false;
- issueLink.textContent=issues.size?"稼働 · 要確認 "+issues.size+"件":num(o.incident_count)?"稼働 · 記録を確認":"稼働 · 未確認";
+ issueLink.textContent=issues.size?"稼働 · 未解決 "+issues.size+"件":num(o.incident_count)?"稼働 · 記録を確認":"稼働 · 未確認";
  issueLink.dataset.attention=String(issues.size>0);
- const notice=group(panel,issues.size?"要確認 "+issues.size+"件":"今の記録");
+ const notice=group(panel,issues.size?"未解決の記録 "+issues.size+"件":"今の記録");
  if(!issues.size)desc(notice,"今日の直近の記録に未解消と見られる障害はありません。リアルタイムの稼働は未確認です。");
- for(const {i,r} of issues.values())desc(notice,(r?raceLabel(r):clean(i.race_id||i.stage))+" · "+clean(i.stage)+" · "+when(i.captured_utc||i.at));
+ for(const {i,r} of issues.values()){
+   const start=r?getStart(r):i.scheduled_start_utc;
+   const date=start?day(start).slice(5).replace("-","/")+" ":"";
+   const target=r?raceLabel(r):i.race_id?clean(i.race_id):"システム全体";
+   const done=r&&hasOfficialResult(r);
+   const reason=i.stage==="settle"?(done?"公式結果は取得済み・仮想精算未完了":"公式結果を取り込めず・仮想精算待ち"):
+      i.stage==="capture"?"発走前の出馬表を取得できず":
+      i.stage==="plan"?"開催予定を更新できず":
+      "処理に失敗した記録あり";
+   desc(notice,date+target+"｜"+reason);
+   desc(notice,"最新の失敗記録： "+when(i.captured_utc||i.at));
+ }
+ if(issues.size)desc(notice,"この件数はまだ解決を確認できない記録です。システム全体の停止を示すものではありません。");
  desc(notice,next?"次の発走："+raceLabel(next)+" "+hhmm(Date.parse(getStart(next)))+" JST ／ "+waiting.label+" "+waiting.detail:"次の発走予定は未確認です。");
  const intro=group(panel,"いまの状況");
  desc(intro,"画面のデータがいつ更新されたか、出馬表や結果がどこまでそろったかを確認できます。");
@@ -875,6 +889,19 @@ function studyRecap(parent) {
  const note=group(parent,"学習ノート｜直近のStudy");
  if(!rows.length){desc(note,"研究の実行結果はまだ配信されていません。");studyHistory(note,rows);return;}
  desc(note,"自動で調べる仕事です。研究結果だけで本番モデルや仮想配分を変更しません。");
+ const transfer=vals(s.dirt_transfer);
+ if(transfer.length){
+   const experiment=group(note,"中央・地方ダートは学び合える？");
+   desc(experiment,"両方の過去データを使う候補と、同じ区分だけで学ぶ候補を、同じレースで別々に採点します。本番の採用判定には使いません。");
+   for(const [domain,v] of transfer){
+     const sec=group(experiment,scopeText(domain));
+     desc(sec,"研究に使えるダート "+v.eligible_dirt+"件。比較採点 "+v.races+"件／"+v.race_days+"開催日。");
+     if(!v.metrics)desc(sec,"まだ標本が足りず、相手のデータが役立つかは判断できません。");
+     else for(const k of ["log_loss","brier"]){
+       const m=v.metrics[k];if(m)desc(sec,metricText(k)+"の差："+dec(m.mean)+"（推定範囲 "+m.interval.map(dec).join(" ～ ")+"、マイナスは相互学習が良い）");
+     }
+   }
+ }
  if(s.as_of_utc)desc(note,"研究に使ったデータの時点："+when(s.as_of_utc));
  if(num(s.sealed_races_excluded))desc(note,"本番採用の試験用データ "+s.sealed_races_excluded+"レースは研究から分離。");
  const summaries=div(note,"friday-grid");
