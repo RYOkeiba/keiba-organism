@@ -53,6 +53,7 @@ class DashboardAppTests(unittest.TestCase):
         self.assertIn('data:image/webp;base64,UklGR', page)
         self.assertIn("採点済み", page)
         self.assertIn("学習ノート｜直近のStudy", page)
+        self.assertIn("詳細：これまでに学習したこと", page)
         self.assertIn("どの情報が役立つかは判断できません", page)
         self.assertIn("実行中かどうかは未確認", page)
 

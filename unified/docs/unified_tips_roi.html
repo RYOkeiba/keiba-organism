@@ -1271,10 +1271,58 @@ function calendar() {
   paint();
 }
 
+function studyHistory(note, studyRows) {
+ const detail=node("details",null,"section");
+ detail.id="friday-study-history";
+ detail.append(node("summary","詳細：これまでに学習したこと"));note.append(detail);
+ desc(detail,"「予想を作るために使った過去データ」と「どの情報が役立つかの実験」は別々に表示します。");
+ const examples={
+   frame_draw:"枠と馬番。内・外の位置の違い。",
+   weight_body:"斤量、馬体重、前走からの馬体重の増減。",
+   entity_history:"馬・騎手・調教師の、発走までに確定していた成績。",
+   relative_form:"同じレース内での相対差や、過去走の条件と成績。"
+ };
+ const recorded=group(detail,"予想モデルが過去データを使った記録");
+ desc(recorded,"発走前に保存された候補の記録です。学習件数は予想ごとの過去レース数で、別々の予想の件数は合計しません。");
+ for(const domain of ["jra","nar"]){
+   const byRace=new Map();
+   for(const r of races.filter(x=>x.domain===domain)){
+     for(const p of forecastRows(r)){
+       if(p.model_role!=="shadow"||!num(p.training_count)||p.training_count<=0||!p.model_id||
+          !(Date.parse(p.captured_utc)<Date.parse(getStart(r))))continue;
+       const id=key(r)+"|"+p.model_id;
+       const prior=byRace.get(id);
+       if(!prior||Date.parse(p.captured_utc)<Date.parse(prior.p.captured_utc))byRace.set(id,{r,p});
+     }
+   }
+   const saved=[...byRace.values()].sort((a,b)=>Date.parse(b.p.captured_utc)-Date.parse(a.p.captured_utc));
+   const sec=group(recorded,scopeText(domain));
+   if(saved.length)desc(sec,"発走前の候補記録 "+saved.length+"件。下には新しい順で最大12件を表示。");
+   table(sec,["対象レース","予想を保存した時刻","候補モデル","学習に使った過去レース"],saved.slice(0,12).map(({r,p})=>[raceLabel(r),when(p.captured_utc),modelText(p.model_id),p.training_count+"件"]));
+ }
+ const experiments=group(detail,"Studyで調べた特徴と結果");
+ if(!studyRows.length)desc(experiments,"Studyレポートはまだ配信されていません。");
+ for(const [domain,report] of studyRows){
+   const sec=group(experiments,scopeText(domain)), experimentsList=vals(report.ablation);
+   if(!experimentsList.length)desc(sec,"特徴ごとの実験記録はまだありません。");
+   for(const [feature,value] of experimentsList){
+     const card=group(sec,featureLabel(feature));
+     if(examples[feature])desc(card,examples[feature]);
+     const n=value?.races;
+     if(num(n))desc(card,"比較採点："+n+"件"+(num(value.race_days)?"・"+value.race_days+"開催日":""));
+     const usable=["log_loss","brier"].map(k=>[k,studyMetric(value?.metrics,k)]).filter(([,v])=>num(v));
+     if(usable.length){
+       for(const [k,v] of usable)desc(card,"この情報を外したときの"+metricText(k)+"の差："+dec(v)+(v>0?"（誤差が増えた）":v<0?"（誤差が減った）":"（同値）"));
+       desc(card,"点推定だけでは有用とは断定できません。別の期間でも確認します。");
+     }else desc(card,"結果："+researchStatus(value?.status)+"。この情報が役立つかは未判定です。");
+   }
+ }
+}
+
 function studyRecap(parent) {
  const s=data.study||{}, rows=vals(s.domains), queue=array(data.research_queue);
  const note=group(parent,"学習ノート｜直近のStudy");
- if(!rows.length){desc(note,"研究の実行結果はまだ配信されていません。");return;}
+ if(!rows.length){desc(note,"研究の実行結果はまだ配信されていません。");studyHistory(note,rows);return;}
  desc(note,"自動で調べる仕事です。研究結果だけで本番モデルや仮想配分を変更しません。");
  if(s.as_of_utc)desc(note,"研究に使ったデータの時点："+when(s.as_of_utc));
  if(num(s.sealed_races_excluded))desc(note,"本番採用の試験用データ "+s.sealed_races_excluded+"レースは研究から分離。");
@@ -1309,6 +1357,7 @@ function studyRecap(parent) {
    }
  }
  desc(note,proposals.length?"次にすること：別期間でも再現した改善を、候補モデルとして点検します。":"次にすること：比較に必要なレースと開催日を集め、別の期間でも同じ改善が出るか確かめます。");
+ studyHistory(note,rows);
  const link=node("a","詳しい実験を見る");link.href="#study";note.append(link);
 }
 
