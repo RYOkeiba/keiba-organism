@@ -60,7 +60,7 @@ class DashboardAppTests(unittest.TestCase):
         self.assertNotIn("<td>S6_equalized_win</td>", fallback)
         self.assertEqual(json.loads(serialized.split("</script>", 1)[0]), payload)
         js = (app._ASSETS/"app.js").read_text()
-        self.assertNotIn("S6_equalized_win", js.split("const mainStrategies", 1)[1].split("const strategyNames", 1)[0])
+        self.assertNotIn("S6_equalized_win", js.split("const mainStrategies", 1)[1].split("const archivedChoices", 1)[0])
         self.assertIn("data.strategies.filter(m=>visibleStrategy(m)", js)
 
     def test_refresh_link_and_status_are_accessible(self):
@@ -136,10 +136,10 @@ assert.equal(incidentDisposition({...failure,stage:"settle"},{official:true,stat
         js = (app._ASSETS/"app.js").read_text()
         live = js.split("function live()", 1)[1].split("function settlement", 1)[0]
         performance = js.split("function returns()", 1)[1].split("function brain()", 1)[0]
-        self.assertIn('[...mainChoices,...resultOnlyChoices],draw,readDefaultStrategy()', live)
+        self.assertIn('strategyPicker(f,"表示戦略",draw,readDefaultStrategy())', live)
         self.assertNotIn('固定100円', live)
         self.assertNotIn('comparisonChoices', live)
-        self.assertIn('mainChoices,draw,defaultStrategy', performance)
+        self.assertIn('strategyPicker(f,"戦略",draw,readDefaultStrategy())', performance)
         self.assertIn('研究用の詳細', performance)
         self.assertIn('固定100円（比較用）を表示', performance)
         for label in ("純損益","回収率","的中／精算","判定待ち"):

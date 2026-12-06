@@ -62,6 +62,11 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 .result-payout-toggle{display:inline-flex;gap:.35rem;min-height:44px;align-items:center;font-weight:700;cursor:pointer}
 .result-payout-toggle input{width:1.1rem;height:1.1rem;accent-color:var(--primary)}
 .result-filters .hint{margin:0;font-size:.85rem}
+.strategy-research{margin:.3rem 0;color:var(--muted);font-size:.88rem}
+.strategy-research summary{min-height:44px;align-content:center;cursor:pointer;font-weight:700}
+.strategy-research .result-strategy-toggles{padding:.2rem 0}
+.strategy-research[hidden]{display:none}
+.single-strategy-research{flex-basis:100%}
 .race-jumps button{min-width:44px;margin:0;padding:0 .5rem}
 .forecast-time{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .55rem;background:var(--tint);border-radius:.55rem;padding:.45rem .65rem;font-size:.88rem}
 .forecast-time strong{color:var(--tint-ink)}.forecast-time span{color:var(--muted)}
@@ -807,8 +812,12 @@ const raceLabel = r => market(r) + " " + clean(r.venue || r.venue_code) + " " + 
 const sid = p => p.strategy_id || "fixed100";
 const visibleStrategy = p => sid(p) !== "S6_equalized_win";
 const displayedPortfolios = r => array(r.portfolios).filter(visibleStrategy);
-const short = x => x === "fixed100" ? names.fixed100 :
-  x==="S4_trio_leverage" ? "旧S4（当時の配分）" : x?.split("_")[0] || "未記録";
+const strategyTitles={
+  S1_equal_5types:"バランス配分",S2_core_low_variance:"本命の複勝",S3_quinella_wide_focus:"馬連・ワイド",
+  S4_trifecta_box:"三連単5頭ボックス",S4_trio_leverage:"旧配分（三連複など）",S5_adaptive_allocator:"確信度別の配分",
+  S6_equalized_win:"単勝の払戻均等化",S7_place_equalized:"印5頭の複勝",
+};
+const short = x => x === "fixed100" ? names.fixed100 : strategyTitles[x]||x?.split("_")[0]||"未記録";
 function node(tag, text, cls) {
   const n = document.createElement(tag);
   if (text != null) n.textContent = text;
@@ -851,24 +860,27 @@ const read = id => $("panel-"+id).querySelector(".body");
 const races = data.races.slice().sort(ordered);
 const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
   "S4_trio_leverage","S5_adaptive_allocator"];
-const strategyNames=["バランス配分","本命の複勝を厚く","馬連・ワイド重視","当時の三連複／本命・ワイド軸","確信度で配分を調整"];
-const archivedChoices=mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
+const archivedChoices=mainStrategies.map(x=>[x,short(x)]);
 const canonicalS4="S4_trifecta_box";
-const mainChoices=[...archivedChoices.slice(0,3),[canonicalS4,"S4｜印5頭の三連単ボックス（共有画面では未集計）"],
+const mainChoices=[...archivedChoices.slice(0,3),[canonicalS4,short(canonicalS4)+"（共有画面では未集計）"],
                    ...archivedChoices.slice(4)];
 const defaultStrategy = "S3_quinella_wide_focus";
 const resultOnlyChoices=[
-  ["S6_equalized_win","S6｜単勝・払戻均等化（共有画面では未集計）"],
-  ["S7_place_equalized","S7｜印5頭の複勝・払戻均等化（共有画面では未集計）"],
+  ["S6_equalized_win",short("S6_equalized_win")+"（共有画面では未集計）"],
+  ["S7_place_equalized",short("S7_place_equalized")+"（共有画面では未集計）"],
 ];
 const resultOnly=id=>resultOnlyChoices.some(([value])=>value===id);
+const researchStrategy=id=>["S1_equal_5types","S5_adaptive_allocator","S6_equalized_win"].includes(id);
+const visibleChoices=()=>[...mainChoices,...resultOnlyChoices].filter(([id])=>!researchStrategy(id));
+const researchChoices=()=>[...mainChoices,...resultOnlyChoices].filter(([id])=>researchStrategy(id));
 const ownerStudies=new Map(), ownerPaidTickets=new Map();
 const studyKey=(id,start,k)=>id+"|"+Date.parse(start)+"|"+k;
 const studyFor=(r,k)=>ownerStudies.get(studyKey(r.race_id,getStart(r),k));
 const sharedDefaultKey="keiba.dashboard.liveDefaultStrategy.v1";
+const normalizeStrategyPreference=id=>id==="S4_trio_leverage"?canonicalS4:id;
 function readDefaultStrategy(){
   try{
-    const id=localStorage.getItem(sharedDefaultKey);
+    const id=normalizeStrategyPreference(localStorage.getItem(sharedDefaultKey));
     if(mainChoices.some(([value])=>value===id)||resultOnly(id))return id;
   }catch{}
   return defaultStrategy;
@@ -904,6 +916,29 @@ function modelAllocationLabel(id, strategy, version) {
 }
 function modelResearchLabel(id) {
   return modelText(id)+"（予想・採点用。買い方は戦略ごとに別）";
+}
+function strategyPicker(parent,title,changed,selected){
+  const select=choices(parent,title,[...visibleChoices(),...researchChoices()],changed,selected);
+  select.setAttribute("aria-label",title);
+  const research=node("details",null,"strategy-research single-strategy-research");
+  const summary=node("summary","研究用");research.append(summary);
+  const list=div(research,"result-strategy-toggles");
+  const researchButtons=[];
+  for(const [id] of researchChoices()){
+    const b=node("button",short(id));b.type="button";b.title=allocationLabel(id);
+    b.setAttribute("aria-label",allocationLabel(id));
+    b.addEventListener("click",()=>{select.value=id;sync();select.dispatchEvent(new Event("change",{bubbles:true}));});
+    list.append(b);researchButtons.push([id,b]);
+  }
+  parent.append(research);
+  function sync(){
+    for(const option of select.options)if(researchStrategy(option.value))
+      option.hidden=option.disabled=option.value!==select.value;
+    for(const [id,b] of researchButtons)b.setAttribute("aria-pressed",String(id===select.value));
+    summary.textContent=researchStrategy(select.value)?"研究用（"+short(select.value)+"を表示中）":"研究用";
+  }
+  select.addEventListener("change",sync);sync();
+  return {select,research,sync};
 }
 const publishedAt = Date.parse(data.generated_at||data.generated_utc);
 const now = () => Math.max(Date.now(), Number.isFinite(publishedAt)?publishedAt:0);
@@ -1174,9 +1209,12 @@ function card(out,r,pick,{compact=false,at=now(),resultPicks=null}={}) {
     if (base.captured_utc) desc(col,"ロック "+when(base.captured_utc));
     ticket(col,primary,pick);
     const other=shown.filter(x=>x!==primary);
-    if(other.length) {
-      const d=node("details");d.append(node("summary","その他の戦略（"+other.length+"）"));
-      for(const p of other){strategyLine(d,sid(p),p.allocation_version);ticket(d,p);} col.append(d);
+    const extraResearch=p=>researchStrategy(sid(p))||sid(p)==="S4_trio_leverage";
+    for(const [label,list] of [["その他の戦略",other.filter(p=>!extraResearch(p))],
+                               ["研究用",other.filter(extraResearch)]]){
+      if(!list.length)continue;
+      const d=node("details");d.append(node("summary",label+"（"+list.length+"）"));
+      for(const p of list){strategyLine(d,sid(p),p.allocation_version);ticket(d,p);} col.append(d);
     }
   }
   out.append(article);
@@ -1193,6 +1231,12 @@ function live() {
   const resultToggles=div(resultControls,"result-strategy-toggles");
   resultToggles.setAttribute("role","group");
   resultToggles.setAttribute("aria-label","結果で表示する戦略（複数選択可）");
+  const resultResearch=node("details",null,"strategy-research"), resultResearchSummary=node("summary","研究用");
+  resultResearch.append(resultResearchSummary);
+  const resultResearchToggles=div(resultResearch,"result-strategy-toggles");
+  resultResearchToggles.setAttribute("role","group");
+  resultResearchToggles.setAttribute("aria-label","研究用の戦略（複数選択可）");
+  resultControls.append(resultResearch);
   const payoutLabel=node("label",null,"result-payout-toggle"), payoutOnly=node("input");
   payoutOnly.type="checkbox";
   payoutLabel.append(payoutOnly,document.createTextNode(" 払戻ありのみ"));
@@ -1203,7 +1247,7 @@ function live() {
   const today=day(new Date(now())), nextDate=day(getStart(races.find(r=>isUpcoming(r,now()))||{}));
   const modes=[["upcoming","これから"],["judging","判定待ち"],["results","結果"]];
   let mode="upcoming",limit=12,activeVenue="",priorMode=null,resultSelection=null;
-  const resultButtons=[...mainChoices,...resultOnlyChoices].map(([id])=>{
+  const resultButtons=[...visibleChoices(),...researchChoices()].map(([id])=>{
     const b=node("button",short(id));b.type="button";
     b.title=allocationLabel(id);
     b.setAttribute("aria-label",allocationLabel(id));
@@ -1214,7 +1258,7 @@ function live() {
       }else selected.add(id);
       resultSelection=selected;reset();
     });
-    resultToggles.append(b);return [id,b];
+    (researchStrategy(id)?resultResearchToggles:resultToggles).append(b);return [id,b];
   });
   payoutOnly.addEventListener("change",reset);
   try{priorMode=sessionStorage.getItem("keiba.dashboard.liveMode.v1");}catch{}
@@ -1240,9 +1284,8 @@ function live() {
   const domain=choices(f,"区分",[["","すべて"],["jra","JRA"],["nar","NAR"]],()=>{activeVenue="";reset();});
   const sites=[...new Map(races.map(r=>[r.domain+":"+r.venue_code,r])).values()];
   const venue=choices(f,"競馬場",[["","すべて"],...sites.map(r=>[r.domain+":"+r.venue_code,r.venue||r.venue_code])],()=>{activeVenue=venue.value;reset();});
-  const strategy=choices(f,"表示戦略",[...mainChoices,...resultOnlyChoices],draw,readDefaultStrategy());
-  strategy.setAttribute("aria-label","表示戦略");
-  const preferred=choices(f,"既定の表示戦略（この端末）",[...mainChoices,...resultOnlyChoices],()=>{
+  const picked=strategyPicker(f,"表示戦略",draw,readDefaultStrategy()), strategy=picked.select;
+  const setting=strategyPicker(f,"既定の表示戦略（この端末）",()=>{
     try{
       localStorage.setItem(sharedDefaultKey,preferred.value);
       storageHint.textContent="既定の戦略を保存しました。";
@@ -1251,8 +1294,7 @@ function live() {
     strategy.value=preferred.value;
     resultSelection=null;
     draw();
-  },readDefaultStrategy());
-  preferred.setAttribute("aria-label","既定の表示戦略（この端末）");
+  },readDefaultStrategy()), preferred=setting.select;
   const storageHint=div(f,"hint");storageHint.setAttribute("role","status");
   window.addEventListener("message",e=>{
     if(e.source!==window.parent||window.parent===window||!e.data?.ownerModelView)return;
@@ -1272,15 +1314,15 @@ function live() {
         ownerPaidTickets.set(studyKey(a[0],a[1],k),w.map(([kind,numbers,stake_jpy,payout_jpy])=>({kind,numbers,stake_jpy,payout_jpy})));
       }
     }
-    if(v.preferred&&[...mainChoices,...resultOnlyChoices].some(([x])=>x===v.preferred)&&preferred.value!==v.preferred){
-      preferred.value=v.preferred;strategy.value=v.preferred;
+    const preferredId=normalizeStrategyPreference(v.preferred);
+    if(preferredId&&[...mainChoices,...resultOnlyChoices].some(([x])=>x===preferredId)&&preferred.value!==preferredId){
+      preferred.value=preferredId;strategy.value=preferredId;
     }
     if(ownerStudies.size)for(const select of [preferred,strategy])for(const option of select.options)
       if([canonicalS4,"S7_place_equalized"].includes(option.value))option.textContent=option.textContent.replace("（共有画面では未集計）","");
     if(v.saved)storageHint.textContent="既定の戦略をこの端末に保存しました。";
     draw();
   });
-  let lastDrawMode=null, resultOverride=resultOnly(strategy.value)?strategy.value:null;
   const policyHint=div(f,"filter-policy hint");
   policyHint.id="live-strategy-policy";policyHint.setAttribute("aria-live","polite");
   strategy.setAttribute("aria-describedby",policyHint.id);
@@ -1329,20 +1371,16 @@ function live() {
         notice.append(info);
       }
     }
-    if(mode!=="results"&&resultOnly(strategy.value)){
-      resultOverride=strategy.value;strategy.value=defaultStrategy;
-    }else if(mode==="results"&&lastDrawMode!==mode&&resultOverride)strategy.value=resultOverride;
-    if(mode==="results")resultOverride=resultOnly(strategy.value)?strategy.value:null;
-    lastDrawMode=mode;
-    for(const option of strategy.options)if(resultOnly(option.value)){
-      option.hidden=mode!=="results";option.disabled=mode!=="results";
-    }
+    picked.sync();setting.sync();
     const displayed=strategy.value;
     const resultPicks=resultButtons.map(([id])=>id).filter(id=>(resultSelection||new Set([displayed])).has(id));
     resultControls.hidden=mode!=="results";
     strategy.closest("label").hidden=mode==="results";
+    picked.research.hidden=mode==="results";
     if(mode==="results"){
       for(const [id,b] of resultButtons)b.setAttribute("aria-pressed",String(resultPicks.includes(id)));
+      const pickedResearch=resultPicks.filter(researchStrategy).map(short);
+      resultResearchSummary.textContent=pickedResearch.length?"研究用（"+pickedResearch.join("・")+"を表示中）":"研究用";
       resultHint.textContent=resultPicks.map(short).join("・")+
         (payoutOnly.checked?"：いずれかに払戻があるレース（返還のみは除外）":"：タップで複数選択");
     }
@@ -1554,7 +1592,7 @@ function returns() {
  const model=choices(advanced,"予想モデル",[["","全モデル（参考）"],...modelIDs.map(i=>[i,modelText(i)])],draw,modelIDs.includes("race_relative_calibrated_v4")?"race_relative_calibrated_v4":"");
  const versions=[...new Set(races.flatMap(r=>displayedPortfolios(r).map(p=>p.allocation_version||"legacy")))];
  const version=choices(advanced,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
- const strategy=choices(f,"戦略",mainChoices,draw,defaultStrategy);
+ const strategyFilter=strategyPicker(f,"戦略",draw,readDefaultStrategy()), strategy=strategyFilter.select;
  const compareLabel=node("label",null,"returns-compare");
  const compareFixed=node("input");compareFixed.type="checkbox";
  compareLabel.append(compareFixed,document.createTextNode(" 固定100円（比較用）を表示"));
@@ -1567,6 +1605,8 @@ function returns() {
    const at=now(), today=day(new Date(at));
    const selected=compareFixed.checked?"fixed100":strategy.value;
    strategy.disabled=compareFixed.checked;
+   strategyFilter.research.hidden=compareFixed.checked;
+   strategyFilter.sync();
    for(const option of model.options) if(option.value)
      option.textContent=modelAllocationLabel(option.value,selected,version.value);
    dayLabel.hidden=period.value!=="date";
@@ -1578,15 +1618,15 @@ function returns() {
    range.setAttribute("role","status");
    const selectPeriod=id=>returnsSelection(races,from,through,domain.value,role.value,model.value,version.value,id,at);
    const {rows,pending,ambiguous}=selectPeriod(selected);
-   policyHint.textContent=allocationLabel(selected,version.value)+(selected===canonicalS4?"｜共有画面では未集計":"");
+   policyHint.textContent=allocationLabel(selected,version.value)+(studyStrategy(selected)?"｜共有画面では未集計":"");
    overview.append(node("h3",period.value==="1"?"今日の収支":"選択期間の収支"),
-                   node("p",(mainChoices.find(([id])=>id===selected)?.[1]||"固定100円（比較用）")+" · "+scopeText(domain.value||"total"),"hint"),range);
+                   node("p",([...mainChoices,...resultOnlyChoices].find(([id])=>id===selected)?.[1]||"固定100円（比較用）")+" · "+scopeText(domain.value||"total"),"hint"),range);
    const gs=div(overview,"kpis returns-top");
    const t0=rows.length?sum(rows):null, rate=t0?roi(t0):null;
    kpi(gs,"純損益",netKpiText(t0?.net),t0?.net);
    kpi(gs,"回収率",pct(num(rate)?100+rate:null),rate);
-   kpi(gs,"的中／精算",selected===canonicalS4?"未集計":rows.filter(row=>row.hits).length+" / "+rows.length+"R");
-   kpi(gs,"判定待ち",selected===canonicalS4?"未集計":pending+"R");
+   kpi(gs,"的中／精算",studyStrategy(selected)?"未集計":rows.filter(row=>row.hits).length+" / "+rows.length+"R");
+   kpi(gs,"判定待ち",studyStrategy(selected)?"未集計":pending+"R");
    if(ambiguous)desc(overview,"同じレースに比較対象が複数あるため "+ambiguous+"R を除外。");
    const analysis=node("details",null,"section");
    analysis.append(node("summary","内訳・推移を見る"));out.append(analysis);
@@ -1611,7 +1651,7 @@ function returns() {
      breakdown(analysis,"券種別",coupons,r=>names[r.kind]||clean(r.kind));
    } else desc(out,"選択条件に一致する精算済レースはありません。");
    table(group(analysis,"選択期間の戦略別集計"),["戦略","精算R","判定待ちR","実質投資","払戻","純損益","純損益率"],
-     archivedChoices.map(([id,label])=>{
+     archivedChoices.filter(([id])=>!researchStrategy(id)||id===selected).map(([id,label])=>{
        const result=selectPeriod(id);
        const t=sum(result.rows),measured=result.rows.length>0;
        return [label,result.rows.length,result.pending,yen(measured?t.stake-t.refund:null),yen(measured?t.payout:null),
