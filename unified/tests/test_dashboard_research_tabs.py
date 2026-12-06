@@ -31,7 +31,7 @@ page["dashboard-data"]={textContent:JSON.stringify({
  schema_version:1, races:[], strategies:[],
  kairi_research:{domain:"jra",status:"waiting_for_verified_pre_race_odds",signed_quote_races:0,
   paired_races:0,jst_days:0,diagnostic_gate:{races:30,days:8},
-  collection:{created_utc:"2026-12-06T03:00:00Z",status:"partial",known:{official_fan_vote:2},added:2},
+  collection:{created_utc:"2026-12-06T03:00:00Z",status:"partial",known:{official_fan_vote:2},added:2,attention_counts:{30:0,50:0,75:0,90:0,unrated:20}},
   candidate_templates:[{hypothesis:"発走前に公式確認できた引退予告を別検証"}]},
  models:{jra:{candidate_model:"race_relative_calibrated_v4",active_model:null,
   evaluation:{decision:"held",reason:"insufficient_paired_races",paired_races:5,jst_days:2,
@@ -64,6 +64,7 @@ const kairi=txt(page["kairi-note"]);
 assert.match(kairi,/K\.A\.I\.R\.I\. .*中央競馬専用.*発走前の単勝オッズを待っています/);
 assert.match(kairi,/0 \/ 30レース.*0 \/ 8日.*予想・採点・世代はまだありません/);
 assert.match(kairi,/情報収集の記録.*12:00 JST.*一部の情報源.*公式ファン投票 2.*今回の追加：2件/);
+assert.match(kairi,/注目度と判定理由.*30 ｜ 気になる ｜ 0件.*90 ｜ ウマいレース ｜ 保留.*判定材料なし：20レース/);
 assert.match(kairi,/これから検証する仮説.*引退予告/);
 """
 

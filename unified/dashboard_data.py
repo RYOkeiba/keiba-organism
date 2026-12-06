@@ -51,8 +51,15 @@ def _kairi_collection(root):
             value = known.get(key)
             if type(value) is int and value >= 0:
                 counts[key] = value
-        return {"created_utc": created, "status": block["status"], "known": counts,
-                "added": added if type(added) is int and added >= 0 else None}
+        result = {"created_utc": created, "status": block["status"], "known": counts,
+                  "added": added if type(added) is int and added >= 0 else None}
+        attention = row.get("attention")
+        if isinstance(attention, dict) and attention.get("version") == "attention_v1":
+            src = attention.get("counts")
+            keys = ("30", "50", "75", "90", "unrated")
+            if isinstance(src, dict) and all(type(src.get(k)) is int and src[k] >= 0 for k in keys):
+                result["attention_counts"] = {k: src[k] for k in keys}
+        return result
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         # An optional research status document must not block today's dashboard.
         return None

@@ -50,4 +50,6 @@ class CollectionTests(unittest.TestCase):
             report=c.verify(c.read_json(root/s.REPORT))
             self.assertEqual(report["collection"]["status"],"partial")
             self.assertEqual(report["collection"]["added"],0)
+            self.assertNotIn("races",report["attention"])
+            self.assertEqual(report["attention"]["counts"]["unrated"],0)
             self.assertEqual((root/s.OBS).read_bytes(),before)

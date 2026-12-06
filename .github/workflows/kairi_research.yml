@@ -28,7 +28,7 @@ jobs:
       - name: Install the official source parser
         run: python -m pip install -r unified/requirements.txt
       - name: Verify time and provenance safeguards
-        run: python -m unittest -v unified.tests.test_kairi unified.tests.test_kairi_collect unified.tests.test_kairi_evolve
+        run: python -m unittest -v unified.tests.test_kairi unified.tests.test_kairi_collect unified.tests.test_kairi_evolve unified.tests.test_kairi_attention
       - name: Collect public JRA observations and verify available evidence
         run: python -m unified.kairi_collect
       - name: Persist only K.A.I.R.I. evidence

@@ -1007,6 +1007,22 @@ function kairiRecap(parent) {
    table(sources,["情報源","記録件数"],Object.entries(labels).map(([key,label])=>[label,collection.known?.[key]??"未計測"]));
    if(num(collection.added)) desc(sources,"今回の追加："+collection.added+"件。");
  }
+ const scale=group(panel,"注目度と判定理由");
+ desc(scale,"数字は確認できた根拠の段階。勝率や的中率ではありません。");
+ const levels=[
+    [30,"気になる","公式の話題と対象馬を照合できた。"],
+    [50,"ズレあり","発走15分前の人気と実力予想に順位の差があった。"],
+    [75,"注目","別時点と似た条件でも再確認が必要。いまは保留。"],
+    [90,"ウマいレース","将来の別開催で再現・承認が必要。いまは保留。"]];
+ for(const [n,label,reason] of levels){
+   const row=node("details",null,"section");
+   const count=collection?.attention_counts?.[n];
+   row.append(node("summary",n+" ｜ "+label+" ｜ "+(n>=75?"保留":num(count)?count+"件":"未計測")));
+   desc(row,reason);scale.append(row);
+ }
+ const unknown=collection?.attention_counts?.unrated;
+ if(num(unknown))desc(scale,"判定材料なし："+unknown+"レース（収集時点の発走前予定）。");
+ if(!k.signed_quote_races)desc(scale,"発走前オッズが未確認のため、人気との比較はまだできません。");
  const candidates=array(k.candidate_templates);
  if(candidates.length){
    const topics=group(panel,"これから検証する仮説");

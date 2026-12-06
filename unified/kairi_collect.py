@@ -140,11 +140,12 @@ def collect(root, fetch, now=c.now):
         c.append_rows(root/OBS,added)
     counts={v:sum(r["kind"]==v for r in prior+added) for v in CATEGORIES}
     status={"status":"partial" if failures else "ok","known":counts,"added":len(added),"errors":failures}
-    from . import kairi_evolve
+    from . import kairi_attention, kairi_evolve
     evaluated_at=now()
     experiment=kairi_evolve.evaluate(root,state,intake,prior+added,evaluated_at)
+    attention=kairi_attention.evaluate(root,state,prior+added,evaluated_at)
     c.write_json(root/REPORT,c.signed({"domain":"jra","created_utc":c.iso(evaluated_at),
-                                     "collection":status,"intake":intake,"experiment":experiment}))
+                                     "collection":status,"intake":intake,"experiment":experiment,"attention":{k:v for k,v in attention.items() if k!="races"}}))
     return status
 
 
