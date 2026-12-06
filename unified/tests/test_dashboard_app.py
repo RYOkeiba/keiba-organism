@@ -106,5 +106,6 @@ assert.equal(liveMode({start:"unknown"},at),null);
         self.assertIn('mainChoices,draw,defaultStrategy', live)
         self.assertNotIn('comparisonChoices', live)
         self.assertIn('comparisonChoices,draw,defaultStrategy', performance)
+        self.assertIn('const defaultStrategy = "S3_quinella_wide_focus";', js)
         self.assertIn('固定100円（比較用）', js)
         self.assertIn('ps.filter(x=>sid(x)!=="fixed100")', js)

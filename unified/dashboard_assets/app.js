@@ -81,7 +81,7 @@ const mainStrategies = ["S1_equal_5types","S2_core_low_variance","S3_quinella_wi
 const strategyNames=["5券種に均等配分","本命の複勝を厚く","馬連・ワイド重視","三連複重視","確信度で配分を調整","払戻をそろえる"];
 const mainChoices = mainStrategies.map((x,i)=>[x,short(x)+"｜"+strategyNames[i]]);
 const comparisonChoices = [...mainChoices,["fixed100","固定100円（比較用）"]];
-const defaultStrategy = "S5_adaptive_allocator";
+const defaultStrategy = "S3_quinella_wide_focus";
 const policy = {
  S1_equal_5types:"バランス型：単勝・複勝・馬連・ワイド・三連複に均等配分",
  S2_core_low_variance:"複勝重視：本命の複勝を厚く、単勝とワイドを組み合わせる",
