@@ -432,7 +432,8 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
     from . import entry_gate
     return {
         "schema_version": 1,
-        "g_entries": entry_gate.report(root,state),
+        "g_entries": entry_gate.report(root,state) if entry_gate.PRIVATE_STORAGE_CONFIGURED else [],
+        "g_entries_available": entry_gate.PRIVATE_STORAGE_CONFIGURED,
         "generated_at": c.iso(generated),
         "generated_at_jst": generated.astimezone(c.JST).isoformat(),
         "source_commit": source_commit if isinstance(source_commit, str) and SHA.fullmatch(source_commit) else None,

@@ -6,6 +6,9 @@ STRATEGIES = {key:f"G{i}" for i,key in enumerate((*budget.STRATEGIES,pre_race_wi
 DECISIONS = "ledger/g_entry_decisions.jsonl"
 SETTLEMENTS = "ledger/g_entry_settlements.jsonl"
 VERSION = "confidence_first_card_v1"
+# This repository is public. Enable persistence and export only in an
+# owner-authorized private checkout, never by re-enabling this public runner.
+PRIVATE_STORAGE_CONFIGURED = False
 REPLAY_CUTOFF = "2026-12-06T06:10:18+00:00"
 
 

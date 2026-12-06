@@ -211,7 +211,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
     plan=c.validated_plan(root)
     old=c.inspect(root)
     from . import entry_gate
-    g_entries,_,used=entry_gate.live(root,old)
+    g_entries,_,used=(entry_gate.live(root,old) if entry_gate.PRIVATE_STORAGE_CONFIGURED else ({},{},set()))
     previous=autonomous.previous(root)
     boot=autonomous.bootstrap(old) if phase!="settle" else None
     old_snapshots={c.race_version(r) for r in old["snapshots"]}
@@ -308,7 +308,7 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                             if fixed is not None:
                                 extra=win_odds.s6_lock(row,fixed,odds) if odds is not None else None
                                 c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks,*([extra] if extra else [])])
-                                for ticket in (*locks,*([extra] if extra else [])):
+                                for ticket in ((*locks,*([extra] if extra else [])) if entry_gate.PRIVATE_STORAGE_CONFIGURED else ()):
                                     selected=entry_gate.decision(ticket,row,used,locked_at)
                                     if selected is not None:
                                         c.append_rows(root/entry_gate.DECISIONS,[selected])

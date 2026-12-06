@@ -470,6 +470,10 @@ function returnsSelection(races,from,through,domain,role,model,version,strategy,
 }
 function gateReturns(panel) {
   desc(panel,"買い目も金額もSと同じ。参加するレースだけを選ぶ、別の仮想帳簿です。");
+  if(data.g_entries_available===false) {
+    desc(panel,"G帳簿は、本人だけがアクセスできる保存先に切り替えるまで表示を停止しています。S帳簿は引き続き使えます。");
+    return;
+  }
   const filters=div(panel,"filters"), out=div(panel,"");
   const mode=choices(filters,"記録", [["replay","過去検証（Sと同じ開始日）"],["live","自動運用（発走前に記録）"]], draw,
     array(data.g_entries).some(x=>x.mode==="live")?"live":"replay");
