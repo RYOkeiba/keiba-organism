@@ -362,7 +362,7 @@ def inspect(root):
                                 math.fsum(p.values()),1,rel_tol=1e-9):
                         raise ValueError("Invalid prediction probabilities")
         result_sets[kind]=rows
-    from . import pre_race_win_odds as win_odds
+    from . import budget, pre_race_win_odds as win_odds
     odds_rows=all_rows(root,win_odds.PARTITION)
     odds_index={}
     for receipt in odds_rows:
@@ -398,16 +398,13 @@ def inspect(root):
                     raise ValueError("Unverified or invalid S6 win-odds lock")
             else:
                 race_role=(k[:2],item["snapshot_sha256"])
-                version=item["diagnostics"].get("allocation_version")
-                basis=(version,item["model_id"],item["training_count"],item["captured_utc"],canonical(item["probabilities"]))
+                basis=(item["model_id"],item["training_count"],item["captured_utc"],canonical(item["probabilities"]))
                 if race_role not in allocations:
-                    expected=paper.budget_locks(snap,item["model_id"],item["model_role"],item["probabilities"],
-                                                item["training_count"],stamp(item["captured_utc"]),allocation_version=version)
-                    allocations[race_role]=(basis,{row["strategy_id"]:row for row in expected},set())
-                old_basis,expected,seen=allocations[race_role]
-                if old_basis!=basis or expected.get(item["strategy_id"])!=item:
+                    allocations[race_role]=(basis,snap,{})
+                old_basis,_,seen=allocations[race_role]
+                if old_basis!=basis or item["strategy_id"] not in budget.STRATEGIES:
                     raise ValueError("Changed or forged paper allocation")
-                seen.add(item["strategy_id"])
+                seen[item["strategy_id"]]=item
         else:
             members={r["number"]:r.get("horse_name") for r in snap["runners"]}
             marks=item["marks"]
@@ -422,8 +419,21 @@ def inspect(root):
                                    "model_id","model_role","training_count","marks","tickets","sha256"}):
                 raise ValueError("Malformed signed paper ticket")
         ticket_index[item["sha256"]]=item
-    if any(set(rows)!=seen for _,rows,seen in allocations.values()):
-        raise ValueError("Only a complete signed five-strategy cohort may be published")
+    for _,snap,seen in allocations.values():
+        if set(seen)!=set(budget.STRATEGIES):
+            raise ValueError("Only a complete signed five-strategy cohort may be published")
+        first=next(iter(seen.values()))
+        versions={x["diagnostics"].get("allocation_version") for x in seen.values()}
+        if budget.SELECTIVE_VERSION in versions:
+            version=budget.SELECTIVE_VERSION
+        elif len(versions)==1:
+            version=next(iter(versions))
+        else:
+            raise ValueError("Changed or forged paper allocation versions")
+        expected=paper.budget_locks(snap,first["model_id"],first["model_role"],first["probabilities"],
+                                    first["training_count"],stamp(first["captured_utc"]),allocation_version=version)
+        if seen!={row["strategy_id"]:row for row in expected}:
+            raise ValueError("Changed or forged paper allocation")
     seen_settlement=set()
     for item in stored_settlements:
         lock=ticket_index.get(item["ticket_sha256"])

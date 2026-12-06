@@ -97,14 +97,21 @@ def lock(snapshot, model_id, role, probabilities, training_count, captured):
 def budget_locks(snapshot, model_id, role, probabilities, training_count, captured, *, allocation_version=ALLOCATION_VERSION):
     """Freeze all policies together, with a shared forecast and no outcome inputs."""
     from . import core as c
-    from .budget import recommend
+    from .budget import SELECTIVE_VERSION, SELECTIVE_STRATEGIES, live_allocation_version, recommend
+    if allocation_version==SELECTIVE_VERSION and live_allocation_version(captured)!=SELECTIVE_VERSION:
+        raise ValueError("Optimized paper allocation predates authorized activation")
     base=lock(snapshot,model_id,role,probabilities,training_count,captured)
     if base is None:
         return []
     allocations=recommend(probabilities, allocation_version=allocation_version)
+    # The entire v2 diagnostics payload contributes to the immutable receipt
+    # hash. Keep that exact payload for S2 and S3, not just the ticket amounts.
+    v2=recommend(probabilities, allocation_version=ALLOCATION_VERSION) if allocation_version==SELECTIVE_VERSION else None
     common={k:v for k,v in base.items() if k not in {"sha256","tickets"}}
     records=[]
-    for strategy,value in allocations["strategies"].items():
+    for strategy in allocations["strategies"]:
+        cohort=v2 if v2 is not None and strategy not in SELECTIVE_STRATEGIES else allocations
+        value=cohort["strategies"][strategy]
         wager=sum(t["stake_jpy"] for t in value["tickets"])
         if wager>10_000 or (allocation_version is not None and wager!=10_000):
             raise ValueError("Invalid virtual budget")
@@ -113,7 +120,7 @@ def budget_locks(snapshot, model_id, role, probabilities, training_count, captur
             raise ValueError("Ticket violates fixed 100-JPY budget units")
         records.append(c.signed({**common,"strategy_id":strategy,
                         "allowed_budget_jpy":10_000,"unspent_cash_jpy":10_000-wager,
-                        "allocation_reason":value["allocation_reason"],"diagnostics":allocations["diagnostics"],
+                        "allocation_reason":value["allocation_reason"],"diagnostics":cohort["diagnostics"],
                         "probabilities":probabilities,"tickets":value["tickets"]}))
     return records
 

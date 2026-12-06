@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from . import core as c
-from . import incident, paper, autonomous, study_view, pre_race_win_odds as win_odds
+from . import incident, paper, budget, autonomous, study_view, pre_race_win_odds as win_odds
 from .study import is_reserved
 from .source import Fetch, SourceError
 
@@ -298,13 +298,15 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
                     locked_at=c.stamp(evidence["captured_utc"]) if evidence else clock()
                     # Reserve time for the final audit and transport; a second check is made at push.
                     if locked_at < c.stamp(row["scheduled_start_utc"])-dt.timedelta(seconds=45):
+                        version=budget.live_allocation_version(locked_at)
+                        budget_policy={"allocation_version":version} if version==budget.SELECTIVE_VERSION else {}
                         for role, model in models.items():
                             if model is None:
                                 continue
                             fixed=paper.lock(row,model["model_id"],role,model["probabilities"],
                                              model["training_count"],locked_at)
                             locks=paper.budget_locks(row,model["model_id"],role,model["probabilities"],
-                                                     model["training_count"],locked_at)
+                                                     model["training_count"],locked_at,**budget_policy)
                             if fixed is not None:
                                 extra=win_odds.s6_lock(row,fixed,odds) if odds is not None else None
                                 c.append_rows(c.partition(root,fixed,"paper_tickets"),[fixed,*locks,*([extra] if extra else [])])

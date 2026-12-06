@@ -1,4 +1,5 @@
 """Harville paper portfolios from probabilities only; no outcome or odds input."""
+from datetime import datetime, timezone
 from fractions import Fraction
 from itertools import combinations
 import math
@@ -7,9 +8,18 @@ BUDGET=10_000
 UNIT=100
 PRECISION=12
 ALLOCATION_VERSION="full_budget_v2"
+# Opt in only in live capture. Default callers retain reproducible v2.
+SELECTIVE_VERSION="full_budget_v3"
+SELECTIVE_FROM_UTC=datetime(2026,12,6,9,20,tzinfo=timezone.utc)
 STRATEGIES=("S1_equal_5types","S2_core_low_variance","S3_quinella_wide_focus",
             "S4_trio_leverage","S5_adaptive_allocator")
+SELECTIVE_STRATEGIES=frozenset(STRATEGIES[i] for i in (0,3,4))
 FIELD_MINIMUM={"win":2,"place":5,"quinella":3,"wide":4,"trio":4}
+
+def live_allocation_version(lock_time):
+    if not isinstance(lock_time,datetime) or lock_time.utcoffset() is None:
+        raise ValueError("An aware pre-race seal timestamp is required")
+    return SELECTIVE_VERSION if lock_time>=SELECTIVE_FROM_UTC else ALLOCATION_VERSION
 
 
 def _validate(probabilities):
@@ -87,9 +97,10 @@ def _stake_units(items,budget,weighted):
 
 
 def recommend(probabilities, *, allocation_version=ALLOCATION_VERSION):
-    if allocation_version not in (None, ALLOCATION_VERSION):
+    if allocation_version not in (None, ALLOCATION_VERSION, SELECTIVE_VERSION):
         raise ValueError("Unknown budget allocation version")
     legacy=allocation_version is None
+    optimized=allocation_version==SELECTIVE_VERSION
     p=_validate(probabilities)
     rank=sorted(p,key=lambda n:(-p[n],n))
     p1=round(p[rank[0]],PRECISION)
@@ -105,6 +116,9 @@ def recommend(probabilities, *, allocation_version=ALLOCATION_VERSION):
         regime="dominant"
         s5=[("win",5000,win,False),("quinella",3000,pair,True),("trio",2000,anchored,True)]
         explanation="首位確率と2位との差が大きいので、単勝を軸に馬連・三連複へ。"
+        if optimized:
+            s5=[("win",5000,win,False),("quinella",3000,pair,True),("place",2000,win,False)]
+            explanation="首位優勢なので、単勝5,000円・馬連3,000円・◎複勝2,000円。"
     elif max(p.values())-min(p.values())<=1e-12 or entropy>=.95 and p1<=.24 and gap<=.045:
         if legacy:
             regime,s5="no_bet",[]
@@ -113,6 +127,9 @@ def recommend(probabilities, *, allocation_version=ALLOCATION_VERSION):
             regime="uniform_or_flat"
             s5=[("place",5000,win,False),("wide",3000,short,True),("win",2000,win,False)]
             explanation="一様・横並びでも、複勝5,000円・ワイド3,000円・単勝2,000円を仮想配分。"
+            if optimized:
+                s5=[("place",6000,win,False),("wide",3000,short,True),("win",1000,win,False)]
+                explanation="一様・横並びなので、複勝6,000円・ワイド3,000円・単勝1,000円を仮想配分。"
     elif entropy>=.90:
         regime="high_entropy"
         if legacy:
@@ -121,6 +138,9 @@ def recommend(probabilities, *, allocation_version=ALLOCATION_VERSION):
         else:
             s5=[("wide",7500,short,True),("quinella",2500,pair,True)]
             explanation="予測が分散しているため、ワイド7,500円・馬連2,500円を仮想配分。"
+            if optimized:
+                s5=[("wide",8000,short,True),("quinella",2000,pair,True)]
+                explanation="予測が分散しているため、ワイド8,000円・馬連2,000円を仮想配分。"
     else:
         regime="balanced"
         s5=[("wide",6000,pair,True),("quinella",4000,pair,True)]
@@ -132,6 +152,13 @@ def recommend(probabilities, *, allocation_version=ALLOCATION_VERSION):
         ("馬連4,000円・ワイド6,000円をHarville推定確率で配分。",[("quinella",4000,pair,True),("wide",6000,pair,True)]),
         ("三連複8,000円をHarville推定確率で配分し、単勝2,000円で補完。",[("trio",8000,leverage,True),("win",2000,win,False)]),
         (f"{explanation} p1={p1:.3f}、上位差={gap:.3f}、エントロピー={entropy:.3f}。",s5)]
+    if optimized:
+        rules[0]=("三連複を外し、単勝2,000円・複勝3,000円・馬連2,000円・ワイド3,000円。",[
+            ("win",2000,win,False),("place",3000,win,False),("quinella",2000,pair,False),
+            ("wide",3000,short,False)])
+        rules[3]=("◎単勝2,000円・複勝4,000円・ワイド◎○3,000円と◎▲1,000円。",[
+            ("win",2000,win,False),("place",4000,win,False),("wide",3000,[short[0]],False),
+            ("wide",1000,[short[1]],False)])
     portfolios,audit={},{}
     for strategy,(reason,groups) in zip(STRATEGIES,rules,strict=True):
         tickets,chances,missing=[],[],[]
@@ -171,4 +198,4 @@ def recommend(probabilities, *, allocation_version=ALLOCATION_VERSION):
         audit[strategy]={"allocated_jpy":allocated,"cash_jpy":BUDGET-allocated,
                          "unavailable_groups":missing,"estimated_hit_probabilities_in_ticket_order":chances}
     return {"diagnostics":{"p1":p1,"margin_1_2":gap,"entropy":entropy,"regime":regime,"rank":rank,
-                           "accounting":audit,"paper_only":True,**({} if legacy else {"allocation_version":ALLOCATION_VERSION})},"strategies":portfolios}
+                           "accounting":audit,"paper_only":True,**({} if legacy else {"allocation_version":allocation_version})},"strategies":portfolios}
