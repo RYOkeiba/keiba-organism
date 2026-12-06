@@ -26,6 +26,24 @@ class NarPaper(unittest.TestCase):
         self.assertEqual(evidence['payouts']['quinella'],[{'numbers':[1,2],'amount_jpy':1230}])
         self.assertTrue(all(nums==[4] for nums in evidence['refunds'].values()))
 
+    def test_blank_rank_requires_exact_stopped_status_in_official_margin(self):
+        html=source().replace("<th>馬名</th>","<th>馬名</th><th>着差</th>")
+        html=html.replace("<td>horse</td>","<td>horse</td><td></td>")
+        html=html.replace("<td>失格</td><td>1</td><td>5</td><td>horse</td><td></td>",
+                          "<td></td><td>1</td><td>5</td><td>horse</td><td>中止</td>")
+        outcome=nar.result(lambda _:html,RACE)
+        self.assertEqual(outcome["finish"],[{"number":1,"place":1},{"number":2,"place":1},
+                                            {"number":3,"place":3}])
+        self.assertTrue(all(nums==[4] for nums in validate_official(outcome["paper"])["refunds"].values()))
+        for malformed in (html.replace("<td>中止</td>","<td></td>"),
+                          html.replace("<td>中止</td>","<td>中止見込</td>"),
+                          html.replace("<td>中止</td>","<td>取消</td>"),
+                          html.replace("<th>着差</th>","<th>備考</th>"),
+                          html.replace("<td>中止</td>","<td>中止</td><td></td>"),
+                          html.replace("<td>horse</td><td>中止</td>","<td>中止</td><td></td>")):
+            with self.subTest(malformed=malformed), self.assertRaisesRegex(ValueError,"finishing label"):
+                nar.result(lambda _:malformed,RACE)
+
     def test_void_results_are_not_assumed(self):
         void=nar.result(lambda _:source({**LABELS,'ワイド':[('全返還','')]}),RACE)['paper']
         self.assertEqual(validate_official(void)['void_types'],['wide'])

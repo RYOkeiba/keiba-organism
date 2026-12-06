@@ -514,8 +514,12 @@ def result(fetch,race):
     if len(tables)!=1:
         raise ValueError("ambiguous NAR result table")
     tab=list(rows(tables[0]))
-    if not tab or not {"着順","馬番"} <= {squeezed(x.text()) for x in cells(tab[0])}:
+    headers=[squeezed(x.text()) for x in cells(tab[0])] if tab else []
+    if not {"着順","馬番"} <= set(headers):
         raise ValueError("unlabeled NAR result columns")
+    # In official RaceMarkTable a stopped runner can have an empty rank
+    # cell, with the explicit status in the margin column (not a scratch).
+    margin_col=headers.index("着差") if headers.count("着差")==1 else None
     all_numbers=[]
     finished=[]
     scratched=set()
@@ -533,6 +537,9 @@ def result(fetch,race):
             finished.append({"number":number,"place":int(place[1])})
         elif label in _NAR_SCRATCH:
             scratched.add(number)
+        elif (not label and margin_col is not None and len(c)==len(headers)
+              and squeezed(c[margin_col].text())=="中止"):
+            continue
         elif label not in {"中止","競走中止","失格","棄権"}:
             raise ValueError("unrecognized NAR finishing label")
     if (not all_numbers or sorted(all_numbers)!=list(range(1,max(all_numbers)+1))
