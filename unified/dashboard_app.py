@@ -6,7 +6,7 @@ import re
 
 
 _TABS = (
-    ("live", "今日", "予想と結果"), ("calendar", "日程", "開催カレンダー"), ("returns", "収支", "仮想収支"),
+    ("live", "今日", "予想と結果"), ("returns", "収支", "仮想収支"),
     ("friday", "育成", "研究ラボ"),
 )
 _ASSETS = Path(__file__).with_name("dashboard_assets")

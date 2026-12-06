@@ -34,14 +34,16 @@ class DashboardAppTests(unittest.TestCase):
             with self.subTest(gate=n):
                 self.assertGreaterEqual(ratio(back.ljust(6, back[0]), fg.ljust(6, fg[0])), 4.5)
 
-    def test_four_tabs_keyboard_dom_and_fallback(self):
+    def test_three_tabs_keyboard_dom_and_fallback(self):
         page = app.enhance('<main><table><tr><td>互換集計</td></tr></table></main>',
                            {"schema_version":1, "races":[], "strategies":[]})
         p = Structure()
         p.feed(page)
         tabs = [d for t,d in p.tags if t=="button" and d.get("role")=="tab"]
-        self.assertEqual([d["id"] for d in tabs], ["tab-live","tab-calendar","tab-returns","tab-friday"])
+        self.assertEqual([d["id"] for d in tabs], ["tab-live","tab-returns","tab-friday"])
         panels = {d.get("id"): d for t,d in p.tags if d.get("role")=="tabpanel"}
+        self.assertNotIn("panel-calendar", panels)
+        self.assertIn('calendar:"live"',page)
         for tab in tabs:
             self.assertEqual(panels[tab["aria-controls"]]["aria-labelledby"],tab["id"])
         for element in ("ops-link", "panel-ops", "panel-study", "panel-brain"):

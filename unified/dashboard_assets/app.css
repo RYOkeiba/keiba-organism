@@ -121,7 +121,7 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 .friday-empty{color:var(--muted)}
 
 /* Fast routes: four primary tabs; operations and preferences are secondary. */
-#navigation [role=tablist]{grid-template-columns:repeat(4,minmax(0,1fr));max-width:38rem}
+#navigation [role=tablist]{grid-template-columns:repeat(3,minmax(0,1fr));max-width:38rem}
 #navigation button{font-size:.96rem}
 .mast{align-items:center}
 .mast-actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:flex-start}

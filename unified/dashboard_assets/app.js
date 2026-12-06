@@ -826,6 +826,7 @@ function ops(){
  else table(errs,["時刻","段階","内容","対象","実行ID"],array(o.incidents).slice(0,20).map(i=>[when(i.captured_utc||i.at),i.stage,i.code||i.type||i.reason||i.message,i.race_id,i.run_id]));
 }
 function calendar() {
+  if (!$("panel-calendar")) return;
   const panel=read("calendar"), layout=div(panel,"calendar-layout"), side=div(layout,"calendar-sidebar"), controls=div(side,"calendar-controls"), board=div(side,"calendar-board"), out=div(layout,"calendar-results");
   const coverage=data.operations?.coverage||{};
   const dates=[...new Set([...races.map(r=>day(getStart(r))),...Object.keys(coverage.jra||{}),...Object.keys(coverage.nar||{})])].filter(Boolean).sort();
@@ -1182,7 +1183,7 @@ function friday(){
 }
 
 live();calendar();returns();brain();study();ops();friday();kairiRecap(read("kairi"));
-const aliases={predictions:"live",performance:"returns",analysis:"returns",settlements:"returns"};
+const aliases={calendar:"live",predictions:"live",performance:"returns",analysis:"returns",settlements:"returns"};
 const buttons=Array.from($("navigation").querySelectorAll("button"));
 const trainingModes=["friday","brain","study","kairi"];
 function activate(focus=false) {
@@ -1226,7 +1227,7 @@ source.append(node("small","表示元 "+clean(data.source_commit).slice(0,12)));
 const updateLink=$("dash-refresh"), updateStatus=$("refresh-status");
 const updateKey="keiba.dashboard.refresh.v1";
 const stamp=data.generated_at||data.generated_utc;
-const routes=["live","calendar","returns","friday","brain","study","kairi","ops","archive"];
+const routes=["live","returns","friday","brain","study","kairi","ops","archive"];
 const view=()=>{const raw=location.hash.slice(1);return routes.includes(raw)?raw:(aliases[raw]||"live");};
 const showRefresh=text=>{updateStatus.hidden=false;updateStatus.textContent=text;};
 if(updateLink&&updateStatus){
