@@ -95,8 +95,8 @@ jobs:
           fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record retrospective research cycle"
-          # If main moved, fail closed; the next scheduled run retries from main.
-          git push origin HEAD:main
+          # Rebase once only onto verified, disjoint unified outputs.
+          bash scripts/push_retrospective.sh
       - name: Save only the incident on failed research (no partial data publication)
         if: failure() && !cancelled() && steps.gate.outcome == 'success' && steps.persist.outcome == 'skipped'
         env:
