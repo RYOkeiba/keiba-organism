@@ -29,6 +29,13 @@ EXPERIMENTS = {
 }
 BASE = "study_isolated_v1"
 STUDY_RESERVATION_DAY = dt.date(2026, 12, 6)
+TRANSFER = "cross_dirt_v1"
+TRANSFER_LOCAL = "local_dirt_control"
+TRANSFER_FIELDS = (
+    "field_size", "distance", "distance_missing", "carried_vs_field",
+    "weight_carried_race_z", "weight_carried_race_rank", "weight_carried_missing",
+    "form_missing", "form_days_since", "form_distance_change", "form_distance_missing",
+)
 
 
 def is_reserved(race):
@@ -92,6 +99,16 @@ def _info(card):
 
 def _design(card, option):
     fs = card.get("features_v4", card["features"])
+    if option == TRANSFER:
+        # Only comparable numeric race/card features cross domain boundaries.
+        # Domain-specific offsets and feature effects can depart from the shared ones.
+        rows = []
+        for features in fs:
+            common = {key: features[key] for key in TRANSFER_FIELDS if key in features}
+            market = card["key"][0]
+            rows.append({**common, "market": market,
+                         **{f"{market}:{key}": value for key, value in common.items()}})
+        return rows
     if option.startswith("omit:"):
         group = option.split(":", 1)[1]
         return [{k: v for k, v in row.items() if _feature_group(k) != group} for row in fs]
@@ -121,7 +138,7 @@ def _design(card, option):
     return fs
 
 
-def _one_model(train, tests, option, *, temperature=1.):
+def _one_model(train, tests, option, *, temperature=1., race_weights=None):
     """Fit study controls immediately before a fold; never pass test labels."""
     import numpy as np
     from sklearn.feature_extraction import DictVectorizer
@@ -135,7 +152,10 @@ def _one_model(train, tests, option, *, temperature=1.):
     x = scaler.transform(raw)
     y = np.array([int(r["number"] == winner) for card, winner in train for r in card["runners"]])
     bounds = np.cumsum([0, *[len(card["runners"]) for card, _ in train]])
-    weights = [1. / len(card["runners"]) for card, _ in train for _ in card["runners"]]
+    if race_weights is None:
+        race_weights = [1.] * len(train)
+    weights = [weight / len(card["runners"])
+               for (card, _), weight in zip(train, race_weights, strict=True) for _ in card["runners"]]
     with threadpool_limits(limits=1):
         if option == "conditional":
             from scipy.optimize import minimize
@@ -198,7 +218,8 @@ def _predict(train, tests, option):
     return _one_model(train, tests, BASE, temperature=temperature)
 
 
-def walk_forward(cards, versions, options, as_of, *, predict=_predict):
+def walk_forward(cards, versions, options, as_of, *, predict=_predict,
+                 other_training=(), minimum_other=0):
     """Use frozen weekly folds. Training labels must predate the entire fold."""
     dated = defaultdict(list)
     ready = []
@@ -212,16 +233,19 @@ def walk_forward(cards, versions, options, as_of, *, predict=_predict):
         monday = row["day"] - dt.timedelta(days=row["day"].weekday())
         dated[monday].append((row, winner))
     out = []
+    train_candidates = [card for card, _ in ready] + list(other_training)
     for monday, fold in sorted(dated.items()):
         start = min(card["cutoff"] for card, _ in fold)
         train = []
-        for card, _ in ready:
+        for card in train_candidates:
             if card["day"] < monday and card["cutoff"] < start:
                 available = ml._as_of(versions.get(card["key"], []), start)
                 winner = ml._winner(available, card)
                 if winner is not None:
                     train.append(({**card, "study_label_at": available["publication"]}, winner))
-        if len(train) < MIN_TRAIN:
+        target = fold[0][0]["key"][0]
+        same = sum(card["key"][0] == target for card, _ in train)
+        if same < MIN_TRAIN or len(train) - same < minimum_other:
             continue
         tests = [card for card, _ in fold]
         outputs = {variant: predict(train, tests, variant) for variant in options}
@@ -233,6 +257,36 @@ def walk_forward(cards, versions, options, as_of, *, predict=_predict):
                 raise ValueError("Invalid study probabilities")
             out.append({"card": card, "index": ix, "p": vectors})
     return out
+
+
+def _dirt_predict(train, tests, option):
+    target = tests[0]["key"][0]
+    own = [pair for pair in train if pair[0]["key"][0] == target]
+    source = [pair for pair in train if pair[0]["key"][0] != target]
+    if option == TRANSFER_LOCAL:
+        return _one_model(own, tests, TRANSFER)
+    # Source evidence cannot dominate simply because it has more races.
+    source_weight = len(own) / (2. * len(source))
+    return _one_model(own + source, tests, TRANSFER,
+                      race_weights=[2./3.] * len(own) + [2.*source_weight/3.] * len(source))
+
+
+def dirt_transfer(points, versions, as_of):
+    """Non-promotable retrospective comparison in the independent Study cohort."""
+    dirt = {domain: [card for card in cards if card.get("surface") == "dirt"]
+            for domain, cards in points.items()}
+    report = {}
+    for domain, cards in dirt.items():
+        source = [card for key, rows in dirt.items() if key != domain for card in rows]
+        rows = walk_forward(cards, versions, (TRANSFER, TRANSFER_LOCAL), as_of,
+                            predict=_dirt_predict, other_training=source, minimum_other=MIN_TRAIN)
+        # Direction and both metrics are fixed before scoring. No deployment
+        # decisions use these diagnostics, even if all intervals favor transfer.
+        stats = statistics(rows, TRANSFER, TRANSFER_LOCAL, tail=.05 / 8)
+        stats.update(eligible_dirt=len(cards), source_dirt=len(source),
+                     promotion_eligible=False, comparison=TRANSFER+" − "+TRANSFER_LOCAL)
+        report[domain] = stats
+    return report
 
 
 def _score(row, option):
@@ -419,6 +473,7 @@ def diagnose(cards, labels, queue, as_of, digest, excluded, source_sha):
               "settled_dataset_sha256":digest,"source_commit":source_sha,"as_of_utc":c.iso(as_of),
               "sealed_races_excluded":excluded,"candidate_captured_races":len(cards),
               "research_queue_sha256":_digest(queue),"quality":quality,"domains":{}}
+    report["dirt_transfer"] = dirt_transfer(points, versions, as_of)
     today=as_of.astimezone(c.JST).date()
     options=[BASE,*["omit:"+x for x in GROUPS],
              *[EXPERIMENTS[h["id"]][1] for h in queue["hypotheses"]
@@ -463,6 +518,12 @@ def markdown(report):
             return row["status"]
         return " / ".join(f"{k} {v['mean']:.6f} [{v['interval'][0]:.6f}, {v['interval'][1]:.6f}]"
                           for k,v in row["metrics"].items())
+    if report.get("dirt_transfer"):
+        lines.extend(["## 中央・地方ダートの相互学習（研究のみ）", "",
+          "相互学習と単独学習を同じダートレースで採点。試行方向は別々に集計し、本番昇格には利用しません。"])
+        for domain, v in report["dirt_transfer"].items():
+            lines.append(f"- {domain}: 対象 {v['eligible_dirt']}R・相手側 {v['source_dirt']}R・比較 {v['races']}R／{v['race_days']}開催日: {metrics(v)}")
+        lines.append("")
     for domain, d in report["domains"].items():
         s=d["scored"]
         lines.extend([f"## {domain}",

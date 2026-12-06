@@ -75,6 +75,43 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(len(out),len(observed))
         self.assertEqual(study.statistics(out)["status"],study.INSUFFICIENT)
 
+    def test_dirt_transfer_is_paired_and_excludes_turf_and_late_results(self):
+        points = {"JRA": [], "NAR": []}
+        versions = {}
+        for i in range(35):
+            for domain in points:
+                day = dt.date(2026, 10, 1) + dt.timedelta(days=i)
+                start = dt.datetime.combine(day, dt.time(11), dt.timezone.utc)
+                key = (domain, str(i))
+                points[domain].append({"key": key, "start": start, "day": day,
+                    "cutoff": start-dt.timedelta(minutes=10), "surface": "turf" if i == 0 else "dirt",
+                    "runners": [{"number": 1}, {"number": 2}],
+                    "features": [{"carried_vs_field": 1, "jockey_id": "never share",
+                                  "final_odds": 99}, {"carried_vs_field": -1}]})
+                versions[key] = [{"start": start,
+                    "publication": start+dt.timedelta(minutes=40), "places": {1: 1, 2: 2}}]
+        late = ("NAR", "1")
+        versions[late][0]["publication"] = points["JRA"][-1]["cutoff"]
+        seen = set()
+        def fit(train, tests, option, *, race_weights=None):
+            target = tests[0]["key"][0]
+            markets = {card["key"][0] for card, _ in train}
+            seen.add((target, len(markets)))
+            self.assertTrue(all(card["surface"] == "dirt" for card, _ in train))
+            self.assertTrue(all(card["study_label_at"] < min(x["cutoff"] for x in tests)
+                                and card["key"] != late for card, _ in train))
+            self.assertTrue(all(t["key"][0] == target and t["surface"] == "dirt" for t in tests))
+            self.assertNotIn("jockey_id", study._design(tests[0], option)[0])
+            self.assertNotIn("final_odds", study._design(tests[0], option)[0])
+            if len(markets) == 2:
+                self.assertAlmostEqual(sum(race_weights), sum(c["key"][0] == target for c, _ in train))
+            return [[.6, .4] for _ in tests]
+        with patch.object(study, "_one_model", side_effect=fit):
+            reports = study.dirt_transfer(points, versions, c.stamp("2026-12-06T00:00:00Z"))
+        self.assertEqual(seen, {(d, n) for d in points for n in (1, 2)})
+        self.assertTrue(all(r["eligible_dirt"] == 34 and r["races"] > 0
+                            and not r["promotion_eligible"] for r in reports.values()))
+
     def test_calibration_matches_brier_on_constant_bins(self):
         rows=[{"card":{},"p":{"q":[.8,.2]},"index":0},
               {"card":{},"p":{"q":[.8,.2]},"index":1}]
