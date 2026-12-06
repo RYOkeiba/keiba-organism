@@ -46,5 +46,8 @@ class RetrospectivePublicationTests(unittest.TestCase):
     def test_overlapping_legacy_change_is_left_intact(self):
         scenario("legacy.txt",False)
 
+    def test_changed_unified_policy_is_not_an_output_only_conflict(self):
+        scenario("unified/policy.json",False)
+
     def test_invalid_rebased_ledger_is_not_published(self):
         scenario("unified/docs/race-live.json",False,True)

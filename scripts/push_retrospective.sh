@@ -21,8 +21,8 @@ if [ "$tip" = "$base" ] || ! git merge-base --is-ancestor "$base" "$tip"; then
     exit 1
 fi
 # Do not rebase onto changed legacy inputs, code, workflows or reports. In
-# particular, only a different subsystem's output below unified/ is disjoint.
-if ! git diff --quiet "$base" "$tip" -- . ':!unified'; then
+# particular, only known generated output paths may advance without recomputation.
+if ! git diff --quiet "$base" "$tip" -- . ':!unified/data' ':!unified/docs' ':!unified/ledger' ':!unified/kairi_data' ':!unified/UNIFIED_MONITOR.md' ':!unified/UNIFIED_TIPS_ROI.md'; then
     echo 'Retrospective retry refused: remote legacy inputs or code changed' >&2
     exit 1
 fi
