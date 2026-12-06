@@ -5,7 +5,7 @@ import math
 import os
 import re
 from pathlib import Path
-from . import core as c
+from . import core as c, result_preview
 
 START_DAY = dt.date(2026, 12, 6)
 FEED = Path("docs/race-live.json")
@@ -37,7 +37,7 @@ def public_metadata(race, day):
     return out
 
 
-def project(dashboard, previous=None, *, day=None):
+def project(dashboard, previous=None, *, day=None, early=None):
     now = c.stamp(dashboard["generated_at"])
     current = now.astimezone(c.JST).date()
     day = day or max(current, START_DAY)
@@ -69,6 +69,10 @@ def project(dashboard, previous=None, *, day=None):
         finish = []
         if not cancelled and race.get("result_sha256") and race.get("result_captured_utc") and c.stamp(race["result_captured_utc"]) >= start+dt.timedelta(minutes=30):
             finish = [{"place":r["place"],"number":r["number"],"name":r.get("horse_name", "")} for r in race["top_finish"]]
+        elif not cancelled and early:
+            numbers={r["number"]:r.get("horse_name","") for r in race.get("runners", [])}
+            finish = [{**r,"name":numbers.get(r["number"],"")}
+                      for r in early.get(c.race_version(race), ())]
         out.append({"id":key,"domain":race["domain"],"venue":race["venue"],"number":race["race_no"],
                     "start":start.astimezone(c.JST).isoformat(timespec="minutes"),
                     "cancelled":cancelled,"prediction":posted,"finish":finish,
@@ -116,7 +120,11 @@ def _save_feed(path, feed, publication):
 
 def publish(root, dashboard):
     previous=c.read_json(root/FEED, {})
-    feed=project(dashboard,previous)
+    planned=c.validated_plan(root)
+    as_of=c.stamp(dashboard["generated_at"])
+    early=result_preview.visible(root,planned,as_of)
+    official=project(dashboard,previous)
+    feed=project(dashboard,previous,early=early) if early else official
     publication=publication_provenance(os.environ)
     _save_feed(root/FEED,feed,publication)
     # Preserve the same allowlisted public view by race day. Earlier cards can
@@ -125,13 +133,13 @@ def publish(root, dashboard):
     current=dt.date.fromisoformat(feed["date"])
     now=c.stamp(dashboard["generated_at"]).astimezone(c.JST).date()
     if feed["races"] and current<=now:
-        _save_feed(directory/(feed["date"]+".json"),feed,publication)
+        _save_feed(directory/(feed["date"]+".json"),official,publication)
     for offset in range(1,8):
         day=current-dt.timedelta(days=offset)
         if day<START_DAY:
             break
         path=directory/(day.isoformat()+".json")
-        old_feed=previous if previous.get("date")==day.isoformat() else c.read_json(path,{})
+        old_feed=c.read_json(path,{})
         if not old_feed.get("races"):
             continue
         revised=project(dashboard,old_feed,day=day)

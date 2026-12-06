@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from . import core as c
 from . import incident, paper, budget, autonomous, study_view, pre_race_win_odds as win_odds
 from .study import is_reserved
-from . import public_predictions
+from . import public_predictions, result_preview
 from .source import Fetch, SourceError
 
 CURSOR=Path("ledger/cursor.json")
@@ -207,6 +207,7 @@ def due_phases(root, at):
         eligible_days.setdefault(day,[]).append(v)
     settle=settle or any(day not in cursor.get("trained_days",[]) and coverage_complete(plan,day) and set(versions)<=results
                          for day,versions in eligible_days.items())
+    settle=settle or bool(result_preview.due(root,plan,state["results"],at))
     return {"capture":capture,"settle":settle,"view":view}
 
 
@@ -562,7 +563,9 @@ def operate(root, source, fetch, clock, *, phase="run", refresh_view=False):
         c.write_json(root/CURSOR,cursor)
     if changed:
         autonomous.refresh(root,c.inspect(root),clock(),enabled=policy()["auto_promote"]=="gated",registry=policy().get("shadow_registry"))
-    return changed
+    preview_changed=phase=="settle" and result_preview.collect(
+        root,plan,list(old_results.values()),clock(),clock,source,fetch,limited_venues=limited_venues)
+    return changed or preview_changed
 
 
 def publish(root, *, write_summary=True):
