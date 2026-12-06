@@ -3,7 +3,7 @@ import math
 import re
 from collections import defaultdict, deque
 
-from . import core as c, jra, nar
+from . import autonomous, core as c, jra, nar
 from .source import SourceError
 
 VENUES = {
@@ -343,12 +343,17 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
         budget_summary = evaluate_budget(tickets, settled)
     if fixed_summary is None:
         fixed_summary = fixed_public_summary(tickets, settled)
-    learning = _verified(root, "autonomous_learning")
+    learning = autonomous.previous(root) or {}
     models = {domain: _project(learning.get("domains", {}).get(domain, {}), (
         "active_model", "candidate_model", "eligible_settled", "training_ready", "evaluation", "drift",
         "promotion_utc")) for domain in c.DOMAINS}
-    for m in models.values():
-        if m.get("active_model") == "uniform_no_training_v1":
+    for domain, m in models.items():
+        # The original benchmark is the starting generation, not a promotion.
+        # Only recorded production activations advance the number, never shadows.
+        lineage = learning.get("domains", {}).get(domain)
+        if lineage is not None:
+            m["generation"] = 1 + len(autonomous._activation_history(lineage))
+        if m.get("active_model") == autonomous.UNIFORM:
             m["active_model"] = None
         if "evaluation" in m:
             e = m["evaluation"]

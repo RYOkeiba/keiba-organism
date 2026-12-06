@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from unified import core
+from unified import autonomous, core
 from unified.dashboard_data import build_dashboard_data
 
 
@@ -116,6 +117,21 @@ class DashboardDataTests(unittest.TestCase):
         self.assertNotIn("uniform_no_training_v1",json.dumps(view))
         self.assertEqual(len(self.state["paper_settlements"]),2)
         self.assertEqual(self.state["paper_tickets"][0]["tickets"][0]["numbers"],[1])
+
+    def test_generation_counts_only_verified_production_activations_by_domain(self):
+        self.assertNotIn("generation", self.project()["models"]["jra"])
+        state = {"domains": {
+            "jra": {"active_model": autonomous.UNIFORM, "activation_history": [],
+                    "candidate_model": autonomous.CANDIDATE_V4},
+            "nar": {"active_model": autonomous.CANDIDATE_V4, "activation_history": [
+                {"model": autonomous.CANDIDATE}, {"model": autonomous.CANDIDATE_V4}]},
+        }}
+        with patch.object(autonomous, "previous", return_value=state):
+            models = self.project()["models"]
+        self.assertEqual(models["jra"]["generation"], 1)
+        self.assertIsNone(models["jra"]["active_model"])
+        self.assertEqual(models["nar"]["generation"], 3)
+        self.assertNotIn("activation_history", models["nar"])
 
     def test_equal_probabilities_of_any_model_are_not_a_public_ranking(self):
         self.set_snapshot(True)

@@ -921,7 +921,7 @@ function friday(){
  current.append(node("span","F.R.I.D.A.Y. ・ 競馬研究ラボ","friday-flag"));
  const stage=node("h3"), next=node("p"), rec=node("small");current.append(stage,next,rec);
  const paths=group(panel,"育成レベル");
- desc(paths,"過去の結果で候補を学習し、発走前に残した予想をあとから採点します。進み具合は実績値です。");
+ desc(paths,"中央・地方は別々に育成します。候補を試すだけでは世代は変わらず、本採用で一代進みます。");
  const cards=div(paths,"friday-grid");
  const decisions=group(panel,"いまの判断");
  const decisionCards=div(decisions,"friday-grid");
@@ -931,6 +931,9 @@ function friday(){
    const dayMin=10, warmup=num(o.training_min)?o.training_min:10;
    const active=m?.active_model, ready=m?.training_ready==="training_ready";
    const area=group(cards,scopeText(dom)), verdict=group(decisionCards,scopeText(dom));
+   if (Number.isInteger(m?.generation) && m.generation >= 1) {
+     area.append(node("strong", (m.generation===1 ? "初代" : m.generation+"代目")+" F.R.I.D.A.Y.","friday-flag"));
+   } else desc(area,"世代：未確認");
    area.append(node("span",!m?"育成記録なし":active?"本採用済み":ready?"候補を検証中":"学習データ集め","badge"));
    const bar=(name,value,max)=>{
      const track=div(area,"friday-progress");
