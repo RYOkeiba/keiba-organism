@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-06",
+  "title": "英国のムーア騎手が、中山で騎乗",
+  "what": "短期免許は、海外の騎手が決まった期間だけ日本のレースに乗れる許可です。ムーア騎手は12月5日から7日まで騎乗できます。",
+  "why": "今日は中山7Rと8Rで騎乗。海外の有名騎手が乗ると、馬の実力に加えて騎手の知名度でも人気が集まるのかを調べています。実際に人気が偏ったかはまだ分かりません。",
+  "notice_url": "https://www.jra.go.jp/news/202612/120201.html",
+  "races": [
+    {"race": "中山7R", "number": 1, "horse": "アスクデッドヒート", "card_url": "https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0106202605020720261206%2F29"},
+    {"race": "中山8R", "number": 13, "horse": "エリカマユーリ", "card_url": "https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dde0106202605020820261206%2FDE"}
+  ]
+}

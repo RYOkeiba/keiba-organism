@@ -972,19 +972,21 @@ function studyHistory(note, studyRows) {
  }
 }
 
-function kairiTodayTopics(parent, day=jstDate.format(new Date())){
- if(day!=="2026-12-06") return;
- const section=group(parent,"今日の話題 ｜ 12月6日");
+function kairiTodayTopics(parent, day=jstDate.format(new Date()), story=data.kairi_today){
+ if(!story || story.date!==day) return;
+ const section=group(parent,"今日の話題");
  section.classList.add("calendar-notes");
- desc(section,"R.ムーア騎手の短期免許。告知はカイリが検知し、以下の騎乗は公式出馬表で手動確認。予想や注目度の判定ではありません。");
- for(const [race,number,name,url] of [["中山7R","1","アスクデッドヒート","https://sp.jra.jp/JRADB/accessD.html?CNAME=sw01dde0106202605020720261206%2F29"],["中山8R","13","エリカマユーリ","https://app.jra.jp/JRADB/accessD.html?CNAME=sw01dde0106202605020820261206%2FDE"]]){
+ section.append(node("h4",story.title));
+ desc(section,story.what);
+ desc(section,story.why);
+ for(const row of story.races){
    const card=node("article",null,"section");
-   card.append(node("h4",race+" ｜ "+number+" "+name));
-   const a=node("a",race+"の公式出馬表");
-   a.setAttribute("href",url);card.append(a);section.append(card);
+   card.append(node("h4",row.race+" ｜ "+row.number+" "+row.horse));
+   const a=node("a",row.race+"の公式出馬表");
+   a.setAttribute("href",row.card_url);card.append(a);section.append(card);
  }
- const article=node("a","JRAの短期免許発表");
- article.setAttribute("href","https://www.jra.go.jp/news/202612/120201.html");section.append(article);
+ const article=node("a","JRAの発表を読む");
+ article.setAttribute("href",story.notice_url);section.append(article);
 }
 
 function kairiRecap(parent) {

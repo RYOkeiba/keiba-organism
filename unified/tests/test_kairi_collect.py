@@ -51,6 +51,7 @@ class CollectionTests(unittest.TestCase):
             self.assertEqual(report["collection"]["status"],"partial")
             self.assertEqual(report["collection"]["added"],0)
             self.assertNotIn("races",report["attention"])
+            self.assertNotIn("verified_jockey_topics",report["attention"])
             self.assertEqual(report["attention"]["counts"]["unrated"],0)
             self.assertEqual((root/s.OBS).read_bytes(),before)
 

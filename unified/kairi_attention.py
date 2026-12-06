@@ -3,7 +3,7 @@ from collections import Counter
 import math
 from pathlib import Path
 
-from . import core as c, pre_race_win_odds as odds
+from . import core as c, pre_race_win_odds as odds, kairi_jockey_topics
 
 TOPICS = Path("kairi_data/attention_topic_links.jsonl")
 LEVELS = {30: "気になる", 50: "ズレあり", 75: "注目", 90: "ウマいレース"}
@@ -114,9 +114,12 @@ def evaluate(root, state, observations, as_of):
                                "blocked":[{"code":x,"text":REASONS[x]} for x in missing],
                                "topic_evidence":evidence,"market_comparison":gap,"publishable":False}))
     counts = Counter(str(r["tier"] or "unrated") for r in races)
+    jockey_topics=kairi_jockey_topics.verified_topics((plan or {}).get("races",[]), snapshots, observations, as_of)
     return {"version":"attention_v1", "private_only":True, "comparison_minutes_before":MINUTES_BEFORE,
             "active_tiers":[30, 50], "held_tiers":[75, 90], "counts":{str(n):counts[str(n)] for n in LEVELS}
-            | {"unrated":counts["unrated"]}, "races":races}
+            | {"unrated":counts["unrated"]}, "races":races,
+            "verified_jockey_topics":jockey_topics,
+            "verified_jockey_topic_count":len(jockey_topics)}
 
 
 def main(argv=None):

@@ -31,6 +31,32 @@ def _verified(root, name):
     return row
 
 
+def _kairi_today(root, generated):
+    """Date-bound editorial copy from the same GitHub file as the public card."""
+    try:
+        row = c.read_json(root / "docs/kairi_today.json")
+        if not isinstance(row,dict) or row.get("date")!=generated.astimezone(c.JST).date().isoformat():
+            return None
+        for key, limit in (("title",120),("what",240),("why",320)):
+            if not isinstance(row.get(key),str) or not 1<=len(row[key])<=limit:
+                return None
+        if not re.fullmatch(r"https://www[.]jra[.]go[.]jp/news/[0-9]{6}/[0-9]{6}[.]html",row["notice_url"]):
+            return None
+        entries=row["races"]
+        if not isinstance(entries,list) or not 1<=len(entries)<=12:
+            return None
+        for e in entries:
+            if (not isinstance(e.get("race"),str) or not 1<=len(e["race"])<=14
+                    or not isinstance(e.get("horse"),str) or not 1<=len(e["horse"])<=50
+                    or type(e.get("number")) is not int or not 1<=e["number"]<=30
+                    or not re.fullmatch(r"https://(?:sp|app|www)[.]jra[.]jp/JRADB/accessD[.]html[?]CNAME=[A-Za-z0-9/%]+",e["card_url"])):
+                return None
+        return {k:row[k] for k in ("date","title","what","why","notice_url")} | {
+            "races":[{k:e[k] for k in ("race","number","horse","card_url")} for e in entries]}
+    except (OSError,ValueError,AttributeError,KeyError,TypeError):
+        return None  # Optional editorial items must never break race publication.
+
+
 def _kairi_collection(root):
     """Read verified collector telemetry; never export source rows or errors."""
     try:
@@ -418,6 +444,7 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
         "models": models,
         "market_comparison": market_comparison,
         "kairi_research": {**kairi.intake(state), "collection": _kairi_collection(root)},
+        "kairi_today": _kairi_today(root,generated),
         "calibration_bins": _sealed_calibration(state, models),
         "study": _project(study, ("as_of_utc", "candidate_captured_races", "domains", "promotion_eligible",
                                   "quality", "sealed_races_excluded", "settled_dataset_sha256", "source_commit",

@@ -148,7 +148,7 @@ def collect(root, fetch, now=c.now):
     experiment=kairi_evolve.evaluate(root,state,intake,prior+added,evaluated_at)
     attention=kairi_attention.evaluate(root,state,prior+added,evaluated_at)
     c.write_json(root/REPORT,c.signed({"domain":"jra","created_utc":c.iso(evaluated_at),
-                                     "collection":status,"intake":intake,"experiment":experiment,"attention":{k:v for k,v in attention.items() if k!="races"}}))
+                                     "collection":status,"intake":intake,"experiment":experiment,"attention":{k:v for k,v in attention.items() if k not in {"races","verified_jockey_topics"}}}))
     return status
 
 
