@@ -133,6 +133,8 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 .live-glance{grid-template-columns:1fr 1fr}
 .live-layout,.calendar-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
 .live-content,.calendar-results{min-width:0}
+.live-day-summary:not(:empty){margin-bottom:.6rem}
+.live-day-summary .hint{overflow-wrap:anywhere}
 .live-filter,.race-detail{background:var(--subtle);border:1px solid var(--rule);border-radius:.7rem;padding:0 .6rem}
 .live-filter[open],.race-detail[open]{padding-bottom:.55rem}
 .race-detail{margin-top:.5rem}

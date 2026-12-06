@@ -26,6 +26,27 @@ class DashboardDataTests(unittest.TestCase):
         return build_dashboard_data(self.root, plan=self.plan, state=self.state, now=self.now,
                                     source_commit="a"*40)
 
+    def test_plan_day_attestation_counts_cancellations_and_uses_jst(self):
+        self.plan["races"].append({
+            **self.race,"domain":"nar","venue_code":"31","race_id":"cancelled",
+            "scheduled_start_utc":"2026-12-05T15:30:00+00:00","cancelled":True})
+        view=self.project()
+        self.assertEqual(view["operations"]["schedule_day_counts"],{"2026-12-06":{"jra":1,"nar":1}})
+        self.assertEqual(view["operations"]["coverage"]["day_close"]["counts"],
+                         view["operations"]["schedule_day_counts"])
+        self.assertNotIn("coverage",self.plan)
+        self.assertEqual([r["status"] for r in view["races"] if r["race_id"]=="cancelled"],["cancelled"])
+
+    def test_official_finish_attestation_requires_winner_and_post_start_result_hash(self):
+        row = {**self.version,"captured_utc":"2026-12-06T00:40:00+00:00",
+               "sha256":"b"*64,"finish":[{"number":1,"place":1}]}
+        for replacement, expected in (
+            ({},True),({"sha256":None},False),({"finish":[]},False),
+            ({"captured_utc":"2026-12-06T00:20:00+00:00"},False),
+        ):
+            self.state["results"]=[row | replacement]
+            self.assertIs(self.project()["races"][0]["official_finish_confirmed"],expected)
+
     def test_kairi_data_exports_observed_counts_and_no_live_predictions(self):
         row = self.project()["kairi_research"]
         self.assertEqual(row["domain"], "jra")

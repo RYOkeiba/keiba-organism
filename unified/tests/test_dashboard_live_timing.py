@@ -41,6 +41,38 @@ assert.deepEqual([late,legacy,early].sort(newestResultFirst).map(r=>r.race_id),[
 assert.ok(newestResultFirst({...late,result_captured_utc:early.result_captured_utc},early)<0);
 assert.ok(newestResultFirst(late,{...legacy,result_captured_utc:"invalid"})<0);
 assert.equal(Object.keys(policy).length,5);
+
+const scenario={
+ plan_generated_utc:"2026-12-06T04:00:00Z",
+ coverage:{jra:{"2026-12-06":"published"},nar:{"2026-12-06":"published"}},
+ schedule_day_counts:{"2026-12-06":{jra:2,nar:1}}
+};
+const at=Date.parse("2026-12-06T08:00:00Z");
+const earlyWait={domain:"jra",race_id:"early",status:"locked",scheduled_start_utc:"2026-12-06T06:00:00Z"};
+const lastRun={domain:"jra",race_id:"last",status:"result_only",scheduled_start_utc:"2026-12-06T07:00:00Z",
+  result_captured_utc:"2026-12-06T07:30:00Z",result_sha256:"a".repeat(64),top_finish:[{place:1}]};
+const cancelled={domain:"nar",race_id:"cancelled",status:"cancelled",scheduled_start_utc:"2026-12-06T10:00:00Z"};
+const complete=[earlyWait,lastRun,cancelled];
+assert.equal(liveMode(cancelled,at),null,"cancelled never upcoming");
+assert.equal(liveMode(cancelled,Date.parse("2026-12-06T11:00:00Z")),null,"cancelled never awaiting result");
+assert.equal(liveDaySummary(complete,scenario,at).state,"ended","an earlier result can remain pending");
+assert.deepEqual(liveDaySummary(complete,scenario,at).cancelled,[cancelled]);
+assert.equal(liveDaySummary(complete,scenario,at).pending,1);
+const shared={coverage:{...scenario.coverage,day_close:{
+ counts:scenario.schedule_day_counts,plan_generated_utc:scenario.plan_generated_utc
+}}};
+const cleanLast={...lastRun,official_finish_confirmed:true};
+delete cleanLast.result_sha256;
+assert.equal(liveDaySummary([earlyWait,cleanLast,cancelled],shared,at).state,"ended");
+assert.equal(liveDaySummary([earlyWait,{...cleanLast,official_finish_confirmed:false},cancelled],shared,at).state,"finalPending");
+assert.equal(liveDaySummary([earlyWait,{...cleanLast,result_captured_utc:"2026-12-06T09:00:00Z"},cancelled],shared,at).state,"finalPending");
+assert.equal(liveDaySummary([earlyWait,{...lastRun,status:"locked",result_sha256:null},cancelled],scenario,at).state,"finalPending","no guessing last finish from the clock alone");
+assert.equal(liveDaySummary([earlyWait,lastRun],scenario,at).state,"unknown","missing race fails closed");
+assert.equal(liveDaySummary(complete,{...scenario,plan_generated_utc:"2026-12-05T04:00:00Z"},at).state,"unknown","old schedule fails closed");
+assert.equal(liveDaySummary(complete,{...scenario,coverage:{...scenario.coverage,nar:{"2026-12-06":"partial"}}},at).state,"unknown","partial coverage fails closed");
+assert.equal(liveDaySummary([earlyWait,lastRun,{...cancelled,status:"unconfirmed"}],scenario,at).state,"unknown");
+assert.equal(liveDaySummary([earlyWait,lastRun,{...cancelled,status:"pending"}],scenario,at).state,"open");
+assert.equal(liveDaySummary(complete.map(r=>({...r,status:"cancelled"})),scenario,at).allCancelled,true);
 """)
         result = subprocess.run(["node", "-"], input=js, text=True, capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -51,6 +51,21 @@ class PublicPredictionsTest(unittest.TestCase):
         self.assertEqual(end["races"][0]["prediction"],v["races"][0]["prediction"])
         self.assertEqual(end["races"][0]["finish"][0]["number"],2)
 
+    def test_cancelled_card_suppresses_obsolete_marks_and_finish_without_mutating_source(self):
+        published=project(self.fixture())
+        later=self.fixture()
+        source=later["races"][0]
+        later["generated_at"]="2026-12-06T01:11:00+00:00"
+        source.update(status="cancelled",result_sha256="a"*64,
+            result_captured_utc="2026-12-06T01:10:00+00:00",top_finish=[{"place":1,"number":2}])
+        cancelled=project(later,published)["races"][0]
+        self.assertEqual(cancelled["id"],published["races"][0]["id"])
+        self.assertTrue(cancelled["cancelled"])
+        self.assertIsNone(cancelled["prediction"])
+        self.assertEqual(cancelled["finish"],[])
+        self.assertTrue(published["races"][0]["prediction"]["marks"])
+        self.assertEqual(source["portfolios"][0]["tickets"],["SECRET_TICKET"])
+
     def test_tie_missed_and_prelaunch_not_shown(self):
         early=self.fixture()
         early["races"][0]["portfolios"][0]["marks"][0]["probability"]=0.3

@@ -197,6 +197,12 @@ def _race(race, snapshots, results, by_version, settlements, capture):
         "snapshot_sha256": snapshot.get("sha256"),
         "result_captured_utc": result.get("captured_utc"),
         "result_sha256": result.get("sha256"),
+        "official_finish_confirmed": bool(
+            not race.get("cancelled") and result.get("captured_utc")
+            and re.fullmatch(r"[a-f0-9]{64}", result.get("sha256") or "")
+            and c.stamp(result["captured_utc"]) >= c.stamp(race["scheduled_start_utc"])
+            and any(entry["place"] == 1 for entry in top_finish)
+        ),
         "run_id": _run_id(cap.get("run_id")),
         "model_id": primary.get("model_id"),
         "marks": primary.get("marks", []),
@@ -399,6 +405,12 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
     race_rows = [_race(row, snapshots, results, by_version, settlements, capture)
                  for row in sorted(races.values(), key=lambda row: (c.stamp(row["scheduled_start_utc"]),
                                                                     row["domain"], row["race_id"]))]
+    # Independently attest expected row counts from the validated current
+    # plan. An empty/incomplete display must not be mistaken for day close.
+    scheduled_by_day = defaultdict(lambda: {"jra": 0, "nar": 0})
+    for row in plan["races"]:
+        local_day = c.stamp(row["scheduled_start_utc"]).astimezone(c.JST).date().isoformat()
+        scheduled_by_day[local_day][row["domain"]] += 1
     versions = {c.race_version(row) for row in races.values() if not row.get("cancelled")}
     market, market_comparison = market_benchmark.report(state, versions, snapshots, results)
     for row in race_rows:
@@ -453,7 +465,10 @@ def build_dashboard_data(root, *, plan=None, state=None, now=None, source_commit
                                   "quality", "sealed_races_excluded", "settled_dataset_sha256", "source_commit",
                                   "study_only", "dirt_transfer")),
         "operations": {
-            "coverage": plan.get("coverage", {}),
+            "coverage": {**plan.get("coverage", {}), "day_close": {
+                "counts": dict(scheduled_by_day), "plan_generated_utc": plan.get("generated_utc"),
+            }},
+            "schedule_day_counts": dict(scheduled_by_day),
             "captured_races": sum(row["pre_race_valid"] is True for row in race_rows),
             "settled_races": sum(row["status"] == "settled" for row in race_rows),
             "horizon_start_jst": plan.get("horizon_start_jst"),

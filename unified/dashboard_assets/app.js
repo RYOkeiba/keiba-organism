@@ -112,6 +112,44 @@ function liveMode(r,at){
  return Number.isFinite(start)?(start>at?"upcoming":"judging"):null;
 }
 
+function liveDaySummary(rows,ops,at) {
+  const today=day(new Date(at));
+  const todayRows=rows.filter(r=>day(getStart(r))===today);
+  const cancelled=todayRows.filter(r=>r.status==="cancelled");
+  const official=ops?.coverage, seal=official?.day_close;
+  const counts=(ops?.schedule_day_counts??seal?.counts)?.[today];
+  const check=domain=>{
+    const coverage=official?.[domain]?.[today], n=counts?.[domain];
+    return Number.isSafeInteger(n)&&n>=0&&n===todayRows.filter(r=>r.domain===domain).length&&
+      (coverage==="published"&&n>0||coverage==="no_meeting"&&n===0);
+  };
+  const planAt=Date.parse(ops?.plan_generated_utc??seal?.plan_generated_utc);
+  if(!today||!todayRows.length||!Number.isFinite(planAt)||planAt>at||
+     day(new Date(planAt))!==today||!["jra","nar"].every(check)||
+     todayRows.some(r=>!["jra","nar"].includes(r.domain))||
+     new Set(todayRows.map(r=>r.domain+":"+r.race_id)).size!==todayRows.length) {
+    return {state:"unknown",cancelled};
+  }
+  const runnable=todayRows.filter(r=>r.status!=="cancelled");
+  if(runnable.some(r=>r.status==="unconfirmed"))return {state:"unknown",cancelled};
+  if(!runnable.length)return {state:"ended",cancelled,allCancelled:true,pending:0};
+  const last=Math.max(...runnable.map(r=>Date.parse(getStart(r))));
+  const confirmed=r=>{
+    const resultAt=Date.parse(r.result_captured_utc);
+    if(r.official_finish_confirmed===true)
+      return !r.result_captured_utc||resultAt>=Date.parse(getStart(r))&&resultAt<=at;
+    return r.official_finish_confirmed!==false&&
+      typeof r.result_sha256==="string"&&/^[a-f0-9]{64}$/.test(r.result_sha256)&&
+      resultAt>=Date.parse(getStart(r))&&resultAt<=at&&array(r.top_finish).some(x=>x.place===1);
+  };
+  const pending=runnable.filter(r=>Date.parse(getStart(r))<=at&&!confirmed(r)).length;
+  if(last>at)return {state:"open",cancelled,pending};
+  // Delays are possible. A final result (not the clock alone) confirms
+  // that the last scheduled race ran. Earlier result waits do not block close.
+  const lastConfirmed=runnable.filter(r=>Date.parse(getStart(r))===last).every(confirmed);
+  return {state:lastConfirmed?"ended":"finalPending",cancelled,pending};
+}
+
 function predictionTiming(r,at) {
   if(r.status==="cancelled") return {label:"開催取消",detail:""};
   const earliest=forecastRows(r).map(row=>Date.parse(row.captured_utc)).filter(Number.isFinite).sort((a,b)=>a-b)[0];
@@ -278,7 +316,9 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
 }
 function live() {
   const panel=read("live"), layout=div(panel,"live-layout"), aside=div(layout,"live-sidebar"), quick=div(aside,"grid live-glance");
-  const content=div(layout,"live-content"), controls=div(content,"live-switch sticky-switch");
+  const content=div(layout,"live-content"), notice=div(content,"live-day-summary"),
+    controls=div(content,"live-switch sticky-switch");
+  notice.setAttribute("aria-live","polite");
   const filterBox=node("details",null,"live-filter");filterBox.append(node("summary","日付・競馬場・戦略で絞る"));content.append(filterBox);
   const f=div(filterBox,"filters");
   const out=div(content,""), dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
@@ -333,7 +373,30 @@ function live() {
   }
   function draw() {
     const at=now();
-    quick.replaceChildren();out.replaceChildren();
+    quick.replaceChildren();out.replaceChildren();notice.replaceChildren();
+    if(!date.value||date.value===day(new Date(at))){
+      const end=liveDaySummary(races,data.operations,at);
+      if(end.state==="ended"){
+        const box=div(notice,"kpi");
+        box.append(node("strong","本日のレースは終了しました"));
+        if(end.allCancelled)desc(box,"予定されていたレースはすべて中止・取消です。");
+        if(end.pending)desc(box,"公式結果待ち："+end.pending+"R");
+      }else if(end.state==="finalPending"){
+        desc(notice,"本日の最後の発走予定時刻を過ぎました。最終レースの公式結果を確認中です。");
+      }
+      if(end.cancelled.length){
+        const info=node("details",null,"race-detail");
+        info.append(node("summary","本日の中止・取消（"+end.cancelled.length+"R）"));
+        const byVenue=new Map();
+        for(const r of end.cancelled){
+          const name=market(r)+" "+clean(r.venue||r.venue_code);
+          if(!byVenue.has(name))byVenue.set(name,[]);
+          byVenue.get(name).push(clean(r.race_no??r.race_number)+"R");
+        }
+        for(const [name,indices] of byVenue)desc(info,name+"："+indices.join("、"));
+        notice.append(info);
+      }
+    }
     policyHint.textContent=policy[strategy.value]||"";
     const publicResults=races.filter(r=>liveMode(r,at)==="results").sort(newestResultFirst);
     glance(races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"),"次の発走","upcoming");

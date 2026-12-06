@@ -46,7 +46,8 @@ def project(dashboard, previous=None, *, day=None):
         if start.astimezone(c.JST).date() != day:
             continue
         key = f'{race["domain"]}:{race["race_id"]}:{c.iso(start)}'
-        posted = prior.get(key, {}).get("prediction") if race["status"] != "cancelled" else None
+        cancelled = race["status"] == "cancelled"
+        posted = prior.get(key, {}).get("prediction") if not cancelled else None
         if posted is None and current >= START_DAY and now < start-dt.timedelta(seconds=45) and race["status"] == "locked" and race.get("pre_race_valid") is True:
             for p in race.get("portfolios", []):
                 if p.get("strategy_id") != "fixed100" or p.get("forecast_status") != "published" or "uniform_no_training" in p.get("model_id",""):
@@ -64,11 +65,11 @@ def project(dashboard, previous=None, *, day=None):
                         "marks":[{"mark":m["mark"],"number":m["number"],"name":m["horse_name"]} for m in ms]}
                 break
         finish = []
-        if race.get("result_sha256") and race.get("result_captured_utc") and c.stamp(race["result_captured_utc"]) >= start+dt.timedelta(minutes=30):
+        if not cancelled and race.get("result_sha256") and race.get("result_captured_utc") and c.stamp(race["result_captured_utc"]) >= start+dt.timedelta(minutes=30):
             finish = [{"place":r["place"],"number":r["number"],"name":r.get("horse_name", "")} for r in race["top_finish"]]
         out.append({"id":key,"domain":race["domain"],"venue":race["venue"],"number":race["race_no"],
                     "start":start.astimezone(c.JST).isoformat(timespec="minutes"),
-                    "cancelled":race["status"]=="cancelled","prediction":posted,"finish":finish,
+                    "cancelled":cancelled,"prediction":posted,"finish":finish,
                     **public_metadata(race, day)})
     return {"date":day.isoformat(),"updated":now.astimezone(c.JST).isoformat(timespec="seconds"),"races":out}
 
