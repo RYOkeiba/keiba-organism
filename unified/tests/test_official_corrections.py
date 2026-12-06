@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from unified import core as c, jra, paper, pipeline
+from unified import core as c, correction_preview, jra, paper, pipeline
 from unified.tests.test_jra_paper import table
 from unified.tests.test_paper_flow import RUNNERS, FINISH, EVIDENCE
 from unified.tests.test_pipeline import START, Provider, race
@@ -87,6 +87,28 @@ class Corrections(unittest.TestCase):
         c.append_rows(self.path,[c.signed(row)])
         with self.assertRaisesRegex(ValueError,"incomplete official correction"):
             c.inspect(self.root)
+
+    def test_official_preview_is_read_only_and_rejects_disagreement(self):
+        from unittest.mock import Mock
+        version=c.race_version(self.previous)
+        at=self.after+dt.timedelta(minutes=11)
+        original={k:self.previous[k] for k in ("finish","paper")}
+        changed={k:self.replacement[k] for k in ("finish","paper")}
+        p=Mock()
+        p.result.side_effect=[changed,changed]
+        report=correction_preview.preview(self.root,version,self.previous["sha256"],p,object,lambda:at)
+        self.assertEqual(report["status"],"preview_only")
+        self.assertEqual(report["correction"]["supersedes_result_sha256"],self.previous["sha256"])
+        self.assertEqual(len(report["correction"]["deltas"]),len(self.tickets))
+        self.assertFalse(self.path.exists())
+        p.result.side_effect=[original,original]
+        self.assertEqual(correction_preview.preview(self.root,version,self.previous["sha256"],p,object,lambda:at)["status"],"unchanged")
+        p.result.side_effect=[changed,original]
+        with self.assertRaisesRegex(ValueError,"disagree"):
+            correction_preview.preview(self.root,version,self.previous["sha256"],p,object,lambda:at)
+        with self.assertRaisesRegex(ValueError,"predecessor"):
+            correction_preview.preview(self.root,version,"0"*64,p,object,lambda:at)
+        self.assertFalse(self.path.exists())
 
     def test_stale_parent_and_no_op_rejected(self):
         with self.assertRaisesRegex(ValueError,"no change"):
