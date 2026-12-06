@@ -29,6 +29,23 @@ class PreRaceWinOddsTests(unittest.TestCase):
         self.assertEqual(got,[{"1":"10.2","2":"10.2"}])
         self.assertTrue(all("odds" not in str(r) for r in runners))
 
+    def test_jra_card_accepts_official_ban_ninki_label_for_complete_field(self):
+        # JRA renders labels such as 27.7(9番人気), not only the older 9人気 form.
+        class JraOfficialLabelFetch(Fetch):
+            def __call__(self, url):
+                value = super().__call__(url)
+                return value.replace('99.0</div>', '27.7(9番人気)</div>')
+
+        fetch = JraOfficialLabelFetch()
+        race = next(r for r in jra.plan(fetch, [DAY]) if r["race_number"] == 1)
+        got = []
+        runners = jra.snapshot(fetch, race, odds_sink=got.append)
+        self.assertEqual(got, [{"1": "27.7", "2": "27.7"}])
+        self.assertTrue(all("odds" not in str(row) for row in runners))
+        self.assertEqual(quote("２７．７（９ 番人気）"), "27.7")
+        self.assertIsNone(quote("確定 27.7(9番人気)"))
+        self.assertIsNone(quote("27.7(9番人気) 払戻"))
+
     def test_source_availability_and_ordering(self):
         at=dt.datetime(2026,12,6,6,tzinfo=c.UTC)
         race={"domain":"jra","race_id":"race123","scheduled_start_utc":c.iso(at),

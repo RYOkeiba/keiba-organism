@@ -47,8 +47,20 @@ fi
 if git diff --cached --quiet; then exit 0; fi
 python -m unified.check_append
 git commit -m "Unified research: ${mode} [skip ci]"
-# Merge unrelated committed work without force; conflicts abort.
-git pull --rebase origin main
+# Only a verified presentation-only conflict is eligible for one replay.
+candidate="$(git rev-parse HEAD)"
+if ! git pull --rebase origin main; then
+  if [ "$mode" != settle ] && [ "$mode" != capture-view ]; then exit 1; fi
+  conflicts="$(git diff --name-only --diff-filter=U)"
+  if [ "$conflicts" != unified/docs/unified_tips_roi.html ]; then exit 1; fi
+  upstream="$(git rev-parse FETCH_HEAD)"
+  git rebase --abort
+  python -m unified.persist_safe_replay "$candidate" "$upstream" "$mode"
+  python -m unittest discover -s tests -v
+  (cd unified && PYTHONPATH=.. python -m unittest discover -s tests -v)
+  python -m unittest discover -s unified/backtest/tests -v
+  if [ "$(git rev-parse HEAD)" = "$upstream" ]; then exit 0; fi
+fi
 python -m unified.check_append --committed
 if [ "$mode" = failure ]; then
   git diff --quiet HEAD^ HEAD -- . ':!unified/ledger/incidents.jsonl'
