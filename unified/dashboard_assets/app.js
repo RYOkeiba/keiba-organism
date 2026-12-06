@@ -182,7 +182,7 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     if(timing.detail) badge.append(node("span",timing.detail));
   }
   const portfolios=array(r.portfolios);
-  const body=compact?node("details"):article;
+  const body=node("details");
   if(compact){
     strategyLine(article,pick);
     const chosen=portfolios.filter(p=>sid(p)===pick);
@@ -195,7 +195,9 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
     }
     if(!chosen.length) desc(article,pick==="S6_equalized_win"?"オッズ未取得：S6の仮想収支は未計測":"この戦略の仮想精算対象なし");
     if(!portfolios.length&&!array(r.marks).length){out.append(article);return;}
-    body.append(node("summary","予想・買い目・払戻の内訳"));article.append(body);
+  }
+  if(portfolios.length||array(r.marks).length){
+    body.className="race-detail";body.append(node("summary",compact?"予想・買い目・払戻の内訳":"予想印・配分を見る"));article.append(body);
   }
   if (!portfolios.length) {
      if (array(r.marks).length) marks(body,r.marks);
@@ -222,15 +224,25 @@ function card(out,r,pick,{compact=false,at=now()}={}) {
   out.append(article);
 }
 function live() {
-  const panel=read("live"), quick=div(panel,"grid live-glance"), controls=div(panel,"live-switch"), f=div(panel,"filters");
-  const out=div(panel,""), dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
+  const panel=read("live"), layout=div(panel,"live-layout"), aside=div(layout,"live-sidebar"), quick=div(aside,"grid live-glance");
+  const content=div(layout,"live-content"), controls=div(content,"live-switch sticky-switch");
+  const filterBox=node("details",null,"live-filter");filterBox.append(node("summary","日付・競馬場・戦略で絞る"));content.append(filterBox);
+  const f=div(filterBox,"filters");
+  const out=div(content,""), dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
   const today=day(new Date(now())), nextDate=day(getStart(races.find(r=>isUpcoming(r,now()))||{}));
   let mode="upcoming",limit=12, activeVenue="";
   const started=node("button","これから"), done=node("button","結果");
   controls.setAttribute("role","group");controls.setAttribute("aria-label","LIVEの表示");
   for(const [button,id] of [[started,"upcoming"],[done,"results"]]){
     button.type="button";controls.append(button);
-    button.addEventListener("click",()=>{mode=id;limit=12;draw();});
+    button.addEventListener("click",()=>{
+      mode=id;limit=12;
+      if(id==="results"&&!races.some(r=>day(getStart(r))===date.value&&hasOfficialResult(r))) {
+        const last=races.filter(hasOfficialResult).filter(r=>(!domain.value||r.domain===domain.value)&&(!activeVenue||r.domain+":"+r.venue_code===activeVenue)).at(-1);
+        if(last)date.value=day(getStart(last));
+      } else if(id==="upcoming"&&dates.includes(today))date.value=today;
+      draw();
+    });
   }
   const date=choices(f,"開催日（JST）",[["","全日"],...dates.map(d=>[d,d])],reset,dates.includes(today)?today:nextDate||dates[0]||"");
   const domain=choices(f,"区分",[["","すべて"],["jra","JRA"],["nar","NAR"]],()=>{activeVenue="";reset();});
@@ -257,7 +269,7 @@ function live() {
   }
   function jumpTo(r) {
     const target=$("live-race-"+races.indexOf(r));
-    if(target){target.focus({preventScroll:true});target.scrollIntoView({block:"start"});}
+    if(target){const detail=target.querySelector(".race-detail");if(detail)detail.open=true;target.focus({preventScroll:true});target.scrollIntoView({block:"start"});}
   }
   function draw() {
     const at=now();
@@ -272,7 +284,7 @@ function live() {
     const shown=races.filter(r=>(!date.value||day(getStart(r))===date.value)&&
       (!domain.value||r.domain===domain.value)&&(!venue.value||r.domain+":"+r.venue_code===venue.value)&&
       isUpcoming(r,at)===(mode==="upcoming"));
-    if(mode==="results")shown.reverse();
+    if(mode==="results")shown.sort((a,b)=>Number(hasOfficialResult(b))-Number(hasOfficialResult(a)) || ordered(b,a));
     const count=div(out,"hint");count.setAttribute("aria-live","polite");
     count.textContent=(mode==="upcoming"?"発走が近い順":"新しい順")+" · "+shown.length+"レース";
     if(!shown.length){desc(out,mode==="upcoming"?"この条件で、これからのレースはありません。":"この条件で、発走予定時刻を過ぎたレースはありません。");return;}
@@ -390,14 +402,17 @@ function returns() {
  const dayLabel=node("label","指定する開催日（JST）"), selectedDay=node("input");
  selectedDay.type="date";selectedDay.value=day(new Date(now()));selectedDay.max=selectedDay.value;
  dayLabel.append(selectedDay);f.append(dayLabel);selectedDay.addEventListener("change",draw);
- const domain=choices(f,"区分",[["","中央＋地方"],["jra","中央（JRA）"],["nar","地方（NAR）"]],draw);
- const role=choices(f,"モデルの種類",[["shadow","検証中の候補"],["baseline","本番"]],draw);
+ const moreFilters=node("details",null,"return-filters");moreFilters.append(node("summary","区分・モデル・配分版で絞る"));
+ const advanced=div(moreFilters,"filters");
+ const domain=choices(advanced,"区分",[["","中央＋地方"],["jra","中央（JRA）"],["nar","地方（NAR）"]],draw);
+ const role=choices(advanced,"モデルの種類",[["shadow","検証中の候補"],["baseline","本番"]],draw);
  const modelIDs=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.model_id)).filter(Boolean))];
- const model=choices(f,"予想モデル",[["","全モデル（参考）"],...modelIDs.map(i=>[i,modelText(i)])],draw,modelIDs.includes("race_relative_calibrated_v4")?"race_relative_calibrated_v4":"");
+ const model=choices(advanced,"予想モデル",[["","全モデル（参考）"],...modelIDs.map(i=>[i,modelText(i)])],draw,modelIDs.includes("race_relative_calibrated_v4")?"race_relative_calibrated_v4":"");
  const versions=[...new Set(races.flatMap(r=>array(r.portfolios).map(p=>p.allocation_version||"legacy")))];
- const version=choices(f,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
+ const version=choices(advanced,"配分版",[["","全版（参考）"],...versions.map(i=>[i,i])],draw);
  const strategy=choices(f,"戦略",comparisonChoices,draw,defaultStrategy);
  const policyHint=div(f,"filter-policy hint");
+ f.append(moreFilters);
  policyHint.id="returns-strategy-policy";policyHint.setAttribute("aria-live","polite");
  strategy.setAttribute("aria-describedby",policyHint.id);
  function draw() {
@@ -414,25 +429,32 @@ function returns() {
    const {rows,pending,ambiguous}=selectPeriod(strategy.value);
    policyHint.textContent=policy[strategy.value]||(strategy.value==="fixed100"?"同じ予想で配分の効果を比べる研究用": "");
    if(strategy.value==="S6_equalized_win"&&!rows.length) desc(out,"発走前オッズの記録があるレースだけを比較します。未取得は未計測で、損益0円にはしません。");
-   desc(out,"回収率は元の金額を100%とした割合。純損益率はそこからの増減で、100%回収なら0%です。");
-   desc(out,"未精算 "+pending+"R（ロック済み・損益集計外）"+(ambiguous?" ／ 重複比較を除外 "+ambiguous+"R":""));
-   const gs=div(out,"kpis");
+   const gs=div(out,"kpis returns-top");
+   const t0=rows.length?sum(rows):null;
+   kpi(gs,"純損益",t0?signed(t0.net):"未計測",t0?.net);
+   kpi(gs,"投資額",t0?yen(t0.stake):"未計測");
+   kpi(gs,"払戻",t0?yen(t0.payout):"未計測");
+   desc(out,(t0?"返還 "+yen(t0.refund)+" ／ ":"")+"精算済み "+rows.length+"R ／ 未精算 "+pending+"R"+(ambiguous?" ／ 重複比較を除外 "+ambiguous+"R":""));
+   const analysis=node("details",null,"section");
+   analysis.append(node("summary","内訳・推移を見る"));out.append(analysis);
+   desc(analysis,"回収率は元の金額を100%とした割合。純損益率はそこからの増減で、100%回収なら0%です。");
+   const d=div(analysis,"kpis");
    if(rows.length) {
      const t=sum(rows), p=series(rows), span="累積 "+rows.length+"R";
-     [["精算レース",rows.length+"R"],["投資額",yen(t.stake)],["払戻",yen(t.payout)],["返還",yen(t.refund)],["純損益",yen(t.net),t.net],["回収率",pct(num(roi(t))?100+roi(t):null),roi(t)],["純損益率",pct(roi(t)),roi(t)],["最大の落ち込み",yen(Math.min(...p.dd))]].forEach(x=>kpi(gs,...x));
-     const plots=group(out,"レース順の損益推移");
+     [["回収率",pct(num(roi(t))?100+roi(t):null),roi(t)],["純損益率",pct(roi(t)),roi(t)],["最大の落ち込み",yen(Math.min(...p.dd))]].forEach(x=>kpi(d,...x));
+     const plots=group(analysis,"レース順の損益推移");
      chart(plots,"累積損益",p.equity,yen,{zero:"¥0",last:span,xTitle:"発走順 →"});
      chart(plots,"ドローダウン",p.dd,yen,{zero:"¥0",drawdown:true,last:span,xTitle:"発走順 →"});
      chart(plots,"直近20レースの純損益率",p.rolling,pct,{zero:"0%",last:"見送り・全額返還を除外",xTitle:"発走順 →"});
-     breakdown(out,"開催場別",rows,r=>market(r)+" "+clean(r.venue||r.venue_code));
-     breakdown(out,"馬場別",rows,r=>({turf:"芝",dirt:"ダート"}[r.surface]||clean(r.surface)));
+     breakdown(analysis,"開催場別",rows,r=>market(r)+" "+clean(r.venue||r.venue_code));
+     breakdown(analysis,"馬場別",rows,r=>({turf:"芝",dirt:"ダート"}[r.surface]||clean(r.surface)));
      chart(plots,"直近20投資レースの的中率",p.rollingHit,pct,{zero:"0%",last:"見送り・全額返還を除外",xTitle:"発走順 →"});
-     breakdown(out,"距離別",rows,r=>num(r.distance)?r.distance+"m":"未記録");
-     breakdown(out,"中央・地方別",rows,r=>scopeText(r.domain));
+     breakdown(analysis,"距離別",rows,r=>num(r.distance)?r.distance+"m":"未記録");
+     breakdown(analysis,"中央・地方別",rows,r=>scopeText(r.domain));
      const coupons=rows.flatMap(row=>row.outcomes.map(o=>({r:{kind:o.kind},stake:o.stake_jpy,payout:o.payout_jpy,refund:o.refund_jpy,net:o.payout_jpy+o.refund_jpy-o.stake_jpy})));
-     breakdown(out,"券種別",coupons,r=>names[r.kind]||clean(r.kind));
+     breakdown(analysis,"券種別",coupons,r=>names[r.kind]||clean(r.kind));
    } else desc(out,"選択条件に一致する精算済レースはありません。");
-   table(group(out,"選択期間の戦略別集計"),["戦略","精算R","未精算R","実質投資","払戻","純損益","純損益率"],
+   table(group(analysis,"選択期間の戦略別集計"),["戦略","精算R","未精算R","実質投資","払戻","純損益","純損益率"],
      comparisonChoices.map(([id,label])=>{
        const result=selectPeriod(id);
        const t=sum(result.rows),measured=result.rows.length>0;
@@ -623,6 +645,23 @@ function ops(){
  const past=shown.filter(r=>r.status!=="unconfirmed"&&r.status!=="cancelled"&&!isUpcoming(r,at));
  const incidents=array(o.incidents);
  const todaysIncidents=incidents.filter(r=>day(r.captured_utc||r.at)===dayJst);
+ const issues=new Map();
+ for(const i of todaysIncidents){
+   const r=races.find(x=>x.race_id===i.race_id&&(!i.scheduled_start_utc||getStart(x)===i.scheduled_start_utc));
+   if(i.stage==="settle"&&r&&hasOfficialResult(r)&&r.status==="settled")continue;
+   if(i.stage==="capture"&&r?.pre_race_valid===true)continue;
+   issues.set(i.race_id||i.stage||"unknown",{i,r});
+ }
+ const next=races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed");
+ const waiting=next?predictionTiming(next,at):null;
+ const issueLink=$("ops-link");
+ issueLink.hidden=false;
+ issueLink.textContent=issues.size?"稼働 · 要確認 "+issues.size+"件":num(o.incident_count)?"稼働 · 記録を確認":"稼働 · 未確認";
+ issueLink.dataset.attention=String(issues.size>0);
+ const notice=group(panel,issues.size?"要確認 "+issues.size+"件":"今の記録");
+ if(!issues.size)desc(notice,"今日の直近の記録に未解消と見られる障害はありません。リアルタイムの稼働は未確認です。");
+ for(const {i,r} of issues.values())desc(notice,(r?raceLabel(r):clean(i.race_id||i.stage))+" · "+clean(i.stage)+" · "+when(i.captured_utc||i.at));
+ desc(notice,next?"次の発走："+raceLabel(next)+" "+hhmm(Date.parse(getStart(next)))+" JST ／ "+waiting.label+" "+waiting.detail:"次の発走予定は未確認です。");
  const intro=group(panel,"いまの状況");
  desc(intro,"画面のデータがいつ更新されたか、出馬表や結果がどこまでそろったかを確認できます。");
  const counters=div(intro,"kpis");
@@ -678,7 +717,7 @@ function ops(){
  else table(errs,["時刻","段階","内容","対象","実行ID"],array(o.incidents).slice(0,20).map(i=>[when(i.captured_utc||i.at),i.stage,i.code||i.type||i.reason||i.message,i.race_id,i.run_id]));
 }
 function calendar() {
-  const panel=read("calendar"), controls=div(panel,"calendar-controls"), board=div(panel,"calendar-board"), out=div(panel,"");
+  const panel=read("calendar"), layout=div(panel,"calendar-layout"), side=div(layout,"calendar-sidebar"), controls=div(side,"calendar-controls"), board=div(side,"calendar-board"), out=div(layout,"calendar-results");
   const coverage=data.operations?.coverage||{};
   const dates=[...new Set([...races.map(r=>day(getStart(r))),...Object.keys(coverage.jra||{}),...Object.keys(coverage.nar||{})])].filter(Boolean).sort();
   const today=day(new Date(now()));
@@ -687,12 +726,12 @@ function calendar() {
   const prev=node("button","‹ 前の月","more"), next=node("button","次の月 ›","more"), title=node("strong");
   prev.type=next.type="button";
   controls.append(prev,title,next);
-  const instruction=node("p","カレンダーの日付を押して、下のレース一覧から出馬表を開けます。","hint");
+  const instruction=node("p","日付を選び、レース一覧から出馬表を開けます。","hint");
   board.after(instruction);
-  const filters=div(panel,"filters calendar-domain");
+  const filters=div(side,"filters calendar-domain");
   controls.after(filters);
   const domain=choices(filters,"主催",[["","JRA＋NAR"],["jra","JRA（中央）"],["nar","NAR（地方）"]],()=>paint());
-  const scope=div(panel,"calendar-notes");filters.after(scope);
+  const scope=div(side,"calendar-notes");filters.after(scope);
   desc(scope,"日本時間。モニターが取得した公式番組の全レースを掲載（中央・地方の平地）。未公表・未取得は、開催なしとは別です。");
   const from=data.operations?.horizon_start_jst, through=data.operations?.horizon_end_jst;
   if(from&&through) desc(scope,"直近の番組収集範囲： "+from+" ～ "+through+"（過去の記録も閲覧可）");
@@ -774,7 +813,8 @@ function calendar() {
     }
     for(const rows of byVenue.values()){
       const title=market(rows[0])+" "+(rows[0].venue||rows[0].venue_code)+" · "+rows.length+"レース";
-      const g=group(out,title);
+      const g=node("details",null,"section");g.append(node("summary",title));out.append(g);
+      g.open=byVenue.size===1;
       for(const r of rows)runnerCard(g,r);
     }
     if(focus)active?.focus({preventScroll:true});
@@ -869,11 +909,12 @@ function studyRecap(parent) {
  }
  desc(note,proposals.length?"次にすること：別期間でも再現した改善を、候補モデルとして点検します。":"次にすること：比較に必要なレースと開催日を集め、別の期間でも同じ改善が出るか確かめます。");
  studyHistory(note,rows);
- const link=node("a","詳しい実験を見る");link.href="#study";note.append(link);
+ const link=node("a","詳しい実験を見る");link.href="#study";link.addEventListener("click",ev=>{const detail=$("friday-study-history");if(!detail)return;ev.preventDefault();detail.open=true;detail.scrollIntoView({block:"start"});detail.querySelector("summary").focus({preventScroll:true});});note.append(link);
 }
 
 function friday(){
- const panel=read("friday"), o=data.operations||{};
+ const panel=read("friday"), notes=read("study"), o=data.operations||{};
+ const subnav=$("panel-friday").querySelector(".friday-sections");panel.before(subnav);
  const hero=group(panel,"F.R.I.D.A.Y.");hero.classList.add("friday-hero");hero.replaceChildren();
  hero.append($("friday-pet").content.cloneNode(true));
  const current=div(hero,"");
@@ -913,7 +954,8 @@ function friday(){
    }
    if(num(paired))desc(verdict,"次の目安：採点あと"+Math.max(0,gateMin-paired)+"件"+(num(days)?"・開催あと"+Math.max(0,dayMin-days)+"日":"")+"。到達だけでは採用されません。");
  }
- studyRecap(panel);
+ const original=Array.from(notes.childNodes);notes.replaceChildren();studyRecap(notes);
+ const historic=node("details",null,"section");historic.append(node("summary","従来の詳しい実験・全仮説"),...original);notes.append(historic);
  const recent=group(panel,"直近に記録した仕事"), events=[];
  for(const x of array(o.capture_statuses))events.push({at:x.captured_utc,what:(status[x.status]||clean(x.status))+"："+clean(x.race_id)});
  for(const x of array(o.incidents))events.push({at:x.captured_utc||x.at,what:"要確認："+clean(x.race_id)+"・"+clean(x.stage)});
@@ -938,16 +980,27 @@ function friday(){
 live();calendar();returns();brain();study();ops();friday();
 const aliases={predictions:"live",performance:"returns",analysis:"returns",settlements:"returns"};
 const buttons=Array.from($("navigation").querySelectorAll("button"));
+const trainingModes=["friday","brain","study"];
 function activate(focus=false) {
- const hash=location.hash.slice(1);
- const archive=hash==="archive";
- const id=buttons.some(b=>b.id==="tab-"+hash)?hash:(aliases[hash]||"live");
+ const raw=location.hash.slice(1), hash=aliases[raw]||raw;
+ const archive=hash==="archive", opsPanel=hash==="ops";
+ const training=trainingModes.includes(hash);
+ const id=training?"friday":buttons.some(b=>b.id==="tab-"+hash)?hash:"live";
  $("archive").hidden=!archive;
  $("dashboard").hidden=archive;
+ $("panel-ops").hidden=!opsPanel;
+ if(opsPanel)$("ops-link").setAttribute("aria-current","page");else $("ops-link").removeAttribute("aria-current");
  for(const b of buttons) {
-   const on=b.id==="tab-"+id; b.setAttribute("aria-selected",String(on)); b.tabIndex=on?0:-1;
+   const on=!opsPanel&&b.id==="tab-"+id;
+   b.setAttribute("aria-selected",String(on));b.tabIndex=(on||opsPanel&&b.id==="tab-live")?0:-1;
    $(b.getAttribute("aria-controls")).hidden=!on;
-   if(on&&focus) b.focus();
+   if(on&&focus)b.focus();
+ }
+ $("panel-friday").querySelector(".body").hidden=training&&hash!=="friday";
+ for(const mode of ["brain","study"])$("panel-"+mode).hidden=hash!==mode;
+ for(const a of $("panel-friday").querySelectorAll(".friday-sections a")){
+   const on=a.hash==="#"+(training?hash:"friday");
+   if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
  }
 }
 buttons.forEach((b,i)=>{

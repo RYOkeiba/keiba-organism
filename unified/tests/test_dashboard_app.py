@@ -32,16 +32,18 @@ class DashboardAppTests(unittest.TestCase):
             with self.subTest(gate=n):
                 self.assertGreaterEqual(ratio(back.ljust(6, back[0]), fg.ljust(6, fg[0])), 4.5)
 
-    def test_six_tabs_keyboard_dom_and_fallback(self):
+    def test_four_tabs_keyboard_dom_and_fallback(self):
         page = app.enhance('<main><table><tr><td>互換集計</td></tr></table></main>',
                            {"schema_version":1, "races":[], "strategies":[]})
         p = Structure()
         p.feed(page)
         tabs = [d for t,d in p.tags if t=="button" and d.get("role")=="tab"]
-        self.assertEqual([d["id"] for d in tabs], ["tab-live","tab-calendar","tab-returns","tab-brain","tab-study","tab-ops","tab-friday"])
+        self.assertEqual([d["id"] for d in tabs], ["tab-live","tab-calendar","tab-returns","tab-friday"])
         panels = {d.get("id"): d for t,d in p.tags if d.get("role")=="tabpanel"}
         for tab in tabs:
             self.assertEqual(panels[tab["aria-controls"]]["aria-labelledby"],tab["id"])
+        for element in ("ops-link", "panel-ops", "panel-study", "panel-brain"):
+            self.assertTrue(any(d.get("id")==element for _,d in p.tags))
         self.assertIn('<main id="archive"><h2>互換テーブル</h2><table>',page)
         self.assertFalse(any(d.get("src") for t,d in p.tags if t=="script"))
         self.assertNotIn("fetch(",page)
