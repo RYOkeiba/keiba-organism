@@ -32,6 +32,14 @@ assert.equal(predictionTiming({...r,portfolios:[p]},t("10:01")).detail,"発走�
 assert.equal(predictionTiming({...r,portfolios:[{...p,forecast_status:"withheld_uniform"}]},t("10:01")).label,"予想公開の目安");
 assert.equal(hasOfficialResult({...r,result_captured_utc:"2026-12-05T10:50:00Z"}),true);
 assert.equal(isUpcoming({...r,status:"settled"},t("10:19")),false);
+// A delayed result for an earlier race must rank above a newer start.
+const early={...r,race_id:"early",result_captured_utc:"2026-12-05T11:20:00Z"};
+const late={...r,race_id:"late",scheduled_start_utc:"2026-12-05T10:40:00Z",
+            result_captured_utc:"2026-12-05T11:10:00+00:00"};
+const legacy={...late,race_id:"legacy",status:"result_only",result_captured_utc:null};
+assert.deepEqual([late,legacy,early].sort(newestResultFirst).map(r=>r.race_id),["early","late","legacy"]);
+assert.ok(newestResultFirst({...late,result_captured_utc:early.result_captured_utc},early)<0);
+assert.ok(newestResultFirst(late,{...legacy,result_captured_utc:"invalid"})<0);
 assert.equal(Object.keys(policy).length,6);
 """)
         result = subprocess.run(["node", "-"], input=js, text=True, capture_output=True, check=False)

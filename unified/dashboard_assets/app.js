@@ -96,6 +96,13 @@ const clockJst = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-
 const hhmm = x=>clockJst.format(new Date(x));
 const forecastRows = r=>array(r.portfolios).filter(x=>x.forecast_status!=="withheld_uniform"&&array(x.marks).length);
 const hasOfficialResult = r=>!!r.result_captured_utc||array(r.top_finish).length>0||["settled","result_only"].includes(r.status);
+// Prefer when a final result reached us, not when that race was due to start.
+const resultTime = r => {
+  const received = Date.parse(r.result_captured_utc);
+  const start = Date.parse(getStart(r));
+  return Number.isFinite(received) ? received : Number.isFinite(start) ? start : -Infinity;
+};
+const newestResultFirst = (a,b) => resultTime(b)-resultTime(a) || ordered(b,a);
 const isUpcoming = (r,at)=>Date.parse(getStart(r))>at&&r.status!=="cancelled"&&!hasOfficialResult(r);
 // "判定待ち" describes result availability, not the virtual settlement state.
 function liveMode(r,at){
@@ -318,7 +325,7 @@ function live() {
     box.append(button);
     const forecast=predictionTiming(r,now());
     desc(box,modeToShow==="upcoming"?hhmm(Date.parse(getStart(r)))+"発走 · "+forecast.label+" "+forecast.detail:
-      (array(r.top_finish).map(x=>x.place+"着 "+x.number).join(" ／ ")||"公式結果あり")+" · "+when(getStart(r)));
+      (array(r.top_finish).map(x=>x.place+"着 "+x.number).join(" ／ ")||"公式結果あり")+" · "+(Number.isFinite(Date.parse(r.result_captured_utc))?"結果取得 "+when(r.result_captured_utc):"発走 "+when(getStart(r))));
   }
   function jumpTo(r) {
     const target=$("live-race-"+races.indexOf(r));
@@ -328,18 +335,18 @@ function live() {
     const at=now();
     quick.replaceChildren();out.replaceChildren();
     policyHint.textContent=policy[strategy.value]||"";
-    const publicResults=races.filter(r=>liveMode(r,at)==="results");
+    const publicResults=races.filter(r=>liveMode(r,at)==="results").sort(newestResultFirst);
     glance(races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"),"次の発走","upcoming");
-    glance(publicResults.at(-1),"直近の確定結果","results");
+    glance(publicResults[0],"直近の確定結果","results");
     for(const [button,id] of segments)button.setAttribute("aria-pressed",String(mode===id));
     for(const o of venue.options) o.hidden=!!o.value&&!!domain.value&&!o.value.startsWith(domain.value+":");
     venue.value=activeVenue;
     const shown=races.filter(r=>(!date.value||day(getStart(r))===date.value)&&
       (!domain.value||r.domain===domain.value)&&(!venue.value||r.domain+":"+r.venue_code===venue.value)&&
       liveMode(r,at)===mode);
-    if(mode==="results")shown.sort((a,b)=>Number(hasOfficialResult(b))-Number(hasOfficialResult(a)) || ordered(b,a));
+    if(mode==="results")shown.sort(newestResultFirst);
     const count=div(out,"hint");count.setAttribute("aria-live","polite");
-    count.textContent=({upcoming:"発走が近い順",judging:"発走予定順 · 公式結果待ち",results:"新しい順"}[mode])+" · "+shown.length+"レース";
+    count.textContent=({upcoming:"発走が近い順",judging:"発走予定順 · 公式結果待ち",results:"結果が届いた順（新しい順）"}[mode])+" · "+shown.length+"レース";
     if(!shown.length){desc(out,({upcoming:"この条件で、これからのレースはありません。",
         judging:"この条件で、判定待ちのレースはありません。",
         results:"この条件で、公式結果が届いたレースはありません。"}[mode]));return;}
