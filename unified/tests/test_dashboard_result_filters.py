@@ -43,6 +43,11 @@ ownerStudies.set(studyKey("owner",start,s7),["owner",start,100,100,40,0,0,1,2,3,
 assert.equal(resultHasPayout(owner,[s7],"profit"),false);
 ownerStudies.set(studyKey("owner",start,s7),["owner",start,100,101,0,0,0,1,2,3,4,5]);
 assert.equal(resultHasPayout(owner,[s1,s7],"profit"),true);
+const g=r=>r.race_id==="one"||r.race_id==="refunds";
+assert.deepEqual(filterResultRaces([refunds,one,pure,one],[s1,s2],"all","selected",g),[refunds,one]);
+assert.deepEqual(filterResultRaces([refunds,one,pure],[s1,s2],"profit","selected",g),[one]);
+assert.deepEqual(filterResultRaces([refunds,one,pure],[s1,s2],"all","unmarked",g),[pure]);
+assert.deepEqual(filterResultRaces([refunds,one,pure],[s1,s2],"all","selected",null),[refunds,one,pure]);
 """)
         result=subprocess.run(["node","-"],input=script,text=True,capture_output=True,check=False)
         self.assertEqual(result.returncode,0,result.stderr)

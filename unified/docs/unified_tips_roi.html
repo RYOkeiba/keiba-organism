@@ -64,6 +64,7 @@ progress{width:100%;height:.46rem;accent-color:var(--blue);display:block;margin:
 .result-cash-filter button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
 .result-cash-filter button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #result-cash-help{line-height:1.35;margin:0 0 .35rem}
+.result-g-filter{border-top:1px solid var(--control-line);padding-top:.5rem;margin-top:.5rem}.result-g-filter>strong{font-size:.86rem}.result-g-filter .result-cash-filter{margin:.25rem 0 .4rem}
 .result-filters .hint{margin:0;font-size:.85rem}
 .strategy-research{margin:.3rem 0;color:var(--muted);font-size:.88rem}
 .strategy-research summary{min-height:44px;align-content:center;cursor:pointer;font-weight:700}
@@ -1140,10 +1141,11 @@ function resultHasPayout(r,picks,mode="paid") {
   return picks.some(id=>{const t=studyStrategy(id)&&studyFor(r,id);return t&&matches(t[2],t[3]);})||
     displayedPortfolios(r).some(p=>{const z=wanted.has(sid(p))&&settlement(p);return z&&matches(z.stake,z.payout);});
 }
-function filterResultRaces(rows,picks,cashMode) {
+function filterResultRaces(rows,picks,cashMode,gMode="all",gSelected=null) {
   const seen=new Set();
   return rows.filter(r=>{
     if(cashMode!=="all"&&!resultHasPayout(r,picks,cashMode))return false;
+    if(gMode!=="all"&&typeof gSelected==="function"&&Boolean(gSelected(r))!==(gMode==="selected"))return false;
     const identity=r.domain+"|"+r.race_id;
     if(seen.has(identity))return false;
     seen.add(identity);
@@ -1259,6 +1261,18 @@ function live() {
   });
   const cashHelp=node("p",null,"hint");cashHelp.id="result-cash-help";cashHelp.setAttribute("aria-live","polite");
   resultControls.append(cashHelp);
+  const gChoice=typeof window.gChoice_==="function" ? r=>window.gChoice_(r.race_id,Date.parse(getStart(r)),"results") : null;
+  let gMode="all";
+  const gButtons=[];
+  if(gChoice){
+    const area=div(resultControls,"result-g-filter");
+    const title=node("strong","Gのレース選別");area.append(title);
+    const group=div(area,"result-cash-filter");group.setAttribute("role","group");group.setAttribute("aria-label","Gのレース選別で絞る");
+    for(const [value,label] of [["all","すべて"],["selected","G参加のみ"],["unmarked","G表示なし"]]){
+      const b=node("button",label);b.type="button";b.addEventListener("click",()=>{if(gMode!==value){gMode=value;reset();}});
+      gButtons.push([value,b]);group.append(b);
+    }
+  }
   const resultHint=node("p",null,"hint");resultHint.setAttribute("aria-live","polite");resultControls.append(resultHint);
   content.append(resultControls);
   const out=div(content,""), dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
@@ -1399,6 +1413,7 @@ function live() {
       const pickedResearch=resultPicks.filter(researchStrategy).map(short);
       resultResearchSummary.textContent=pickedResearch.length?"研究用（"+pickedResearch.join("・")+"を表示中）":"研究用";
       for(const [value,b] of cashButtons)b.setAttribute("aria-pressed",String(cashMode===value));
+      for(const [value,b] of gButtons)b.setAttribute("aria-pressed",String(gMode===value));
       cashHelp.textContent=resultCashChoices.find(([value])=>value===cashMode)[2];
       resultHint.textContent="表示中："+resultPicks.map(short).join("・");
     }
@@ -1412,12 +1427,12 @@ function live() {
     let shown=races.filter(r=>(!date.value||day(getStart(r))===date.value)&&
       (!domain.value||r.domain===domain.value)&&(!venue.value||r.domain+":"+r.venue_code===venue.value)&&
       liveMode(r,at)===mode);
-    if(mode==="results")shown=filterResultRaces(shown.sort(newestResultFirst),resultPicks,cashMode);
+    if(mode==="results")shown=filterResultRaces(shown.sort(newestResultFirst),resultPicks,cashMode,gMode,gChoice);
     const count=div(out,"hint");count.setAttribute("aria-live","polite");
     count.textContent=({upcoming:"発走が近い順",judging:"発走予定順 · 公式結果待ち",results:"結果が届いた順（新しい順）"}[mode])+" · "+shown.length+"レース";
     if(!shown.length){desc(out,({upcoming:"この条件で、これからのレースはありません。",
         judging:"この条件で、判定待ちのレースはありません。",
-        results:cashMode==="profit"?"選んだ戦略で払戻が投資額を上回ったレースはありません。":cashMode==="paid"?"選んだ戦略で払戻があるレースはありません。":"この条件で、公式結果が届いたレースはありません。"}[mode]));return;}
+        results:gMode!=="all"?"選んだG参加・収支条件に合うレースはありません。":cashMode==="profit"?"選んだ戦略で払戻が投資額を上回ったレースはありません。":cashMode==="paid"?"選んだ戦略で払戻があるレースはありません。":"この条件で、公式結果が届いたレースはありません。"}[mode]));return;}
     if(mode==="results"&&venue.value&&date.value){
       const shortcuts=div(out,"race-jumps");
       shortcuts.setAttribute("role","group");shortcuts.setAttribute("aria-label","レース番号へ移動");
