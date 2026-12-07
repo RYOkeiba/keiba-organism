@@ -67,13 +67,18 @@ footer button[aria-pressed=true]{box-shadow:none}
 .ticket-detail{margin-top:6px;border-top:1px solid var(--line)}.ticket-detail>summary{min-height:44px;line-height:1.3;font-weight:750;font-size:13px;padding:13px 0;cursor:pointer}.ticket-panel{font-size:13px;margin-bottom:.5rem}.ticket-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:.4rem 0}.ticket-choice>button{font-size:12px;min-width:0}.ticket-lines{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.ticket-lines th,.ticket-lines td{padding:.35rem .28rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.ticket-lines th{font-size:12px;color:var(--muted)}.ticket-lines td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}.ticket-lines td:last-child,.ticket-lines th:last-child{text-align:right;white-space:nowrap}.ticket-total{font-weight:750;margin-top:.45rem}.ticket-next{width:100%;margin-top:.4rem}
 
 #race-participation{min-height:44px;padding-inline:.65rem;font-weight:740}.ticket-series{grid-template-columns:repeat(4,minmax(0,1fr))}.ticket-series>button{font-weight:760}
+
+#training-panel{gap:10px}.academy{--unit:var(--accent);display:grid;gap:10px}.academy[data-unit="kairi"]{--unit:var(--accent)}
+.academy-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.academy-nav button{min-height:49px;line-height:1.18;text-wrap:pretty}.academy-nav button small{display:block;margin-top:3px}.academy-card{margin:0;padding:12px;min-width:0}.academy-hero{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel)}.academy-avatar{width:92px;height:92px;object-fit:contain;border-radius:16px;background:#111923}.academy-kicker{color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.04em}.academy-name{font-size:19px;line-height:1.18;margin:3px 0 8px}.academy-level{font-size:12px;font-weight:800;display:inline-block;border:1px solid var(--line);border-radius:7px;padding:2px 6px;margin-inline-end:5px}.academy-state{display:grid;gap:3px;padding-block:9px 7px}.academy-state h3,.academy-quest h3{font-size:15px;margin:0 0 3px}.academy-state p,.academy-quest p{margin:0}.academy-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.academy-meter{padding:8px;border:1px solid var(--line);border-radius:9px;min-width:0}.academy-meter small{display:block;font-size:12px}.academy-meter strong{display:block;font-variant-numeric:tabular-nums;margin:3px 0;font-size:15px}.academy-meter progress{appearance:none;width:100%;height:7px;border:0;border-radius:10px;display:block;margin:4px 0 6px;overflow:hidden;background:var(--chip);color:var(--unit);accent-color:var(--unit)}.academy-meter progress::-webkit-progress-bar{background:var(--chip);border-radius:10px}.academy-meter progress::-webkit-progress-value{background:var(--unit);border-radius:10px}.academy-meter progress::-moz-progress-bar{background:var(--unit)}.academy-quest .note{margin-top:8px}.academy-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.academy-chip{font-size:12px;padding:3px 7px;border:1px solid var(--line);border-radius:6px}.academy-detail{padding:0 10px;margin:0;border:1px solid var(--line);border-radius:9px;background:var(--panel)}.academy-detail summary{min-height:44px;padding:11px 1px;font-weight:740;font-size:13px}.academy-detail ul{padding-inline-start:19px;margin:4px 0 12px}.academy-detail li{margin-block:5px;font-size:13px}.academy-detail p{font-size:13px}.academy-message{margin:0;font-size:12px}.academy-retry{justify-self:start;margin:-4px 0 2px}
+@media(max-width:375px){.academy-avatar{width:76px;height:76px}.academy-hero{grid-template-columns:76px minmax(0,1fr);gap:8px}.academy-card{padding:9px}.academy-name{font-size:17px}}
+@media(min-width:680px){.academy-card{padding:14px 17px}.academy-avatar{width:112px;height:112px}.academy-hero{grid-template-columns:112px minmax(0,1fr);gap:18px}}
 </style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
 
 <section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label><button type="button" id="race-participation" aria-pressed="false" aria-label="G参加のみ">G参加のみ</button></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
 <details id="race-advanced" class="filters"><summary>絞り込み</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface" aria-label="コース"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark" aria-label="予想の印"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
 <section id="returns-panel" hidden><div class="group tight"><div id="rival"></div><div id="family"></div><div id="period"></div><form id="range" hidden><input id="from" type="date" required aria-label="開始日"><input id="to" type="date" required aria-label="終了日"><button>適用</button></form><div id="return-scope"></div><details id="return-advanced" class="filters"><summary>集計の範囲を選ぶ</summary><div id="basis"></div></details></div><p id="return-note" class="note" role="status"></p><div id="return-cards" class="cards"></div></section>
 
-<section id="training-panel" hidden aria-labelledby="title"><p class="training-intro">予想AIの学習・検証状況。収支とは別の記録です。</p><div id="training-models" class="training-grid"></div><div id="training-kairi"></div><details class="training-guidance"><summary>表示の読み方</summary><ul class="training-note"><li>学習データ、候補の採点、採用判定は別の段階です。</li><li>採用記録があっても、本番の予想への反映は別途確認が必要です。</li><li>K.A.I.R.I.は人気と実力の差を研究します。未確認の情報は評価に使いません。</li></ul></details></section>
+<section id="training-panel" hidden aria-labelledby="title"><div id="training-game" class="academy"><div class="academy-nav" id="academy-select" role="group" aria-label="育成するAI"></div><p class="academy-message note" id="academy-message" role="status"></p><button type="button" id="academy-retry" class="academy-retry" hidden>育成記録を更新</button><div id="academy-hero"></div><div id="academy-quest"></div><div id="academy-learning"></div><div id="academy-guide"></div></div></section>
 <footer><nav id="main-tabs" aria-label="メイン画面"></nav></footer></main>
 <script type="application/json" id="friday-data">{"schema":2,"races":[],"summary":[],"training":{"schema":1,"sourceAsOf":"2026-12-07T12:35:56.896456+00:00","models":[{"domain":"jra","training":"training_ready","eligible":48,"paired":25,"days":1,"decision":"held","reason":"insufficient_paired_races","promotionRecordedAt":null},{"domain":"nar","training":"training_ready","eligible":75,"paired":56,"days":3,"decision":"held","reason":"insufficient_paired_races","promotionRecordedAt":null}],"kairi":{"domain":"jra","paired":23,"days":1,"status":"insufficient_paired_results","researchOnly":true}}}</script><script>
 (()=>{"use strict";
@@ -383,33 +388,95 @@ function returns(){
  }
 }
 
-function researchCard(title, state) {
- const card=n("article"), head=n("div",null,"training-heading");head.append(n("h3",title),n("span",state,"pill"));card.append(head);return card;
+const academyArt={friday:"data:image/webp;base64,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",kairi:"data:image/webp;base64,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"};
+const academyUnits={jra:["FRIDAY","中央"],nar:["FRIDAY","地方"],kairi:["K.A.I.R.I.","人気と実力"]};
+const academyModel={race_relative_calibrated_v4:"勝率モデル v4",regularized_blend_challenger_v3:"勝率モデル v3",strong_logistic_c010_v2:"線形モデル v2"};
+const academyStatus={
+ insufficient_paired_races:["データ収集中","発走前の予想と確定結果がそろったレースで、候補の勝率を採点中。"],
+ insufficient_race_days:["開催日待ち","比較できるレースは集まった。異なる開催日で再現するか確認中。"],
+ paired_improvement_not_established:["改善を未確認","件数は足りているが、現行モデルより安定して良いとは確認できていない。"],
+ promotion_disabled:["自動採用オフ","採用判断が出ても、本番へは自動反映しない設定。"],
+ no_new_registered_challenger:["候補なし","次に比較する候補が未登録。新たな候補の登録が必要。"],
+ sealed_cohort_needs_review:["比較の再点検","固定した検証対象に差分があり、採用を止めている。"],
+ promotion_gate_passed:["採用条件を通過","次の候補が比較条件を通過。採用記録は本番世代と別に確認。"]
+};
+const academySubjects={distance_course:"距離・コース適性",temperature:"勝率の出しすぎを補正",draw_surface_distance:"枠順と馬場・距離",conditional_choice:"同じレース内での相対比較",rest_interval:"休み明けの間隔",stronger_shrinkage:"少ない戦績での過信を抑える"};
+const academyKaiSubjects={kairi_jra_fan_vote_v1:"ファン投票",kairi_jra_farewell_v1:"発走前に公表された引退予告",kairi_jra_rider_reputation_v1:"騎手の実績と知名度"};
+const academy={unit:"jra",data:null,loading:false,failed:false,open:new Set(),seenAt:0};
+const academyNum=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+const academyCount=(x,u)=>academyNum(x)===null?"未確認":x.toLocaleString("ja-JP")+u;
+function loadAcademy(force=false){
+ if(academy.loading||(!force&&(academy.failed||academy.data&&Date.now()-academy.seenAt<180000)))return;
+ academy.loading=true;academy.failed=false;
+ window.fridayAcademy(force).then(d=>{academy.data=d;academy.seenAt=Date.now();},()=>{academy.failed=true;}).finally(()=>{academy.loading=false;if(R.tab==="training")draw();});
 }
-function training() {
- const models=id("training-models"), kairi=id("training-kairi"), snapshot=data?.training;
- models.replaceChildren();kairi.replaceChildren();
- const names={jra:"中央",nar:"地方"}, verdicts={held:"採用保留",promoted:"採用判定あり"};
- const val=(x,unit)=>Number.isSafeInteger(x)&&x>=0?x.toLocaleString("ja-JP")+unit:"未確認";
- for(const domain of ["jra","nar"]){
-  const m=arr(snapshot?.models).find(row=>row.domain===domain);
-  const status=!m?"記録なし":m.promotionRecordedAt?"採用記録あり":verdicts[m.decision]||(m.training==="training_ready"?"検証中":m.training==="insufficient_training"?"学習データ収集中":"状況未確認");
-  const card=researchCard("FRIDAY｜"+names[domain],status);models.append(card);
-  if(!m){card.append(n("p","公開できる育成状況はまだありません。","training-note"));continue;}
-  const stats=n("p",null,"training-stat");stats.append(n("small","予想を採点 "),n("b",val(m.paired,"R")),n("small"," ／ "+val(m.days,"開催日")));card.append(stats);
-  const stage=m.training==="training_ready"?"学習の準備条件を満たした":m.training==="insufficient_training"?"学習データ収集中":"学習状況未確認";
-  card.append(n("p","学習データ "+val(m.eligible,"R")+" · "+stage,"training-note"));
-  if(m.reason==="insufficient_paired_races")card.append(n("p","保留理由：採点したレースが不足。","training-note"));
-  if(m.reason==="insufficient_jst_days")card.append(n("p","保留理由：採点した開催日が不足。","training-note"));
-  if(m.reason==="promotion_disabled")card.append(n("p","自動採用は無効。","training-note"));
-  if(m.promotionRecordedAt)card.append(n("p","採用の記録 "+when(m.promotionRecordedAt)+"。本番反映はこの画面では未確認。","training-note"));
-  else if(m.decision==="promoted")card.append(n("p","評価上の採用判定です。本番反映は未確認。","training-note"));
+id("academy-retry").addEventListener("click",()=>{loadAcademy(true);training();});
+function academyMeter(label,value,goal,units){
+ const d=n("div",null,"academy-meter");d.append(n("small",label),n("strong",academyCount(value,units)+(goal!==null?" / "+goal+units:"")));
+ if(value!==null&&goal!==null&&goal>0){const meter=n("progress");meter.max=goal;meter.value=Math.min(goal,value);meter.setAttribute("aria-label",label);d.append(meter,n("small",value<goal?"あと "+(goal-value).toLocaleString("ja-JP")+units:"条件クリア"));}
+ return d;
+}
+function academyDetails(host,key,title,contents){
+ const d=n("details",null,"academy-detail");d.open=academy.open.has(key);d.append(n("summary",title),contents);
+ d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open)academy.open.add(key);else academy.open.delete(key);});
+ host.replaceChildren(d);
+}
+function academyList(lines){
+ const l=n("ul");for(const line of lines)l.append(n("li",line));return l;
+}
+function training(){
+ const unit=academy.unit, kai=unit==="kairi", source=academy.data, root=id("training-game"), snapshot=data?.training;
+ const trainingTime=source?.time??snapshot?.sourceAsOf;
+ const m=kai?null:source?.models?.[unit]??arr(snapshot?.models).find(x=>x.domain===unit);
+ const k=kai?(source?.kairi??snapshot?.kairi):null;
+ root.dataset.unit=unit;
+ buttons("academy-select","育成するAI",academyUnits,unit,x=>{academy.unit=x;training();});
+ const nav=id("academy-select");nav.classList.remove("buttons");
+ const msg=id("academy-message");
+ msg.textContent=academy.loading?"最新の育成記録を確認中…":academy.failed?(m||k?"詳細の取得に失敗。確認済みの要約を表示中。":"育成記録を取得できませんでした。"):
+  trainingTime?"公開データ更新 "+when(trainingTime)+"　※ 実行中の処理ではなく、最新の作業記録":"育成記録は未確認";
+ id("academy-retry").hidden=academy.loading;
+ const hero=n("article",null,"academy-card academy-hero"), image=n("img",null,"academy-avatar"), identity=n("div");
+ image.src=kai?academyArt.kairi:academyArt.friday;image.alt="";image.decoding="async";
+ const level=kai?(k?.base==="kairi_jra_form_control_v1"?"研究モデル v1":"研究世代 未確認"):m?.generation?"第"+m.generation+"世代":"世代 未確認";
+ const reason=kai?(k?.status==="insufficient_paired_results"?["データ収集中","人気だけが先行していないか、オッズと確定結果を照合。"]:["研究の検証中","市場の人気と過去の実力を比較する研究。本番予想とは分けている。"]):
+  academyStatus[m?.reason]??(m?.training==="insufficient_training"?["学習準備","学習に使える確定結果を収集中。"]:m?.decision==="promoted"?["採用判定あり","比較の採用判定あり。本番世代は採用履歴で確認。"]:["作業状況 未確認","詳細な作業記録がありません。"]);
+ identity.append(n("small",kai?"研究AI · 中央競馬":"予想AI · "+academyUnits[unit][1],"academy-kicker"),n("h2",academyUnits[unit][0],"academy-name"),n("b",level,"academy-level"),n("span",reason[0],"pill"));
+ if(kai)identity.append(n("p","本番配信なし（研究枠）","note"));
+ else if(m?.generation)identity.append(n("p",m.active?"採用済み："+(academyModel[m.active]??"記録あり"):m.activeKnown?"昇格履歴上は初期の基準モデル":"採用モデル 未確認","note"));
+ hero.append(image,identity);
+ const state=n("div",null,"academy-state");state.append(n("h3","いまの作業"),n("p",kai&&!k?"研究記録がまだありません。":reason[1]));
+ if(m?.candidate)state.append(n("p","比較中の候補："+(academyModel[m.candidate]??"登録済みモデル")+"（世代とは別）","note"));
+ id("academy-hero").replaceChildren(hero,state);
+ const quest=n("article",null,"academy-card academy-quest"), grid=n("div",null,"academy-grid");
+ const gates=source?.gates??{races:300,days:10}; // Autonomous evaluator: MIN_SCORED and 2×BLOCK_DAYS.
+ const paired=academyNum((kai?k:m)?.paired),days=academyNum((kai?k:m)?.days);
+ const goals=kai?k?.diagnostic??{races:null,days:null}:gates;
+ quest.append(n("h3",kai?"次は研究診断":"次の世代まで"));
+ grid.append(academyMeter("照合済みレース",paired,goals.races,"R"),academyMeter("検証した開催日",days,goals.days,"日"));
+ quest.append(grid);
+ if(kai){
+  quest.append(n("p",k?.researchGate?"研究採用の目安は "+k.researchGate.races+"R・"+k.researchGate.days+"開催日。到達しても本番には反映しない。":"研究採用の数値条件は未確認。","note"));
+ }else{
+  quest.append(n("p",m?.reason==="no_new_registered_challenger"?"次の候補が登録されてから、必要件数を測る。":"件数と日数を満たしても、勝率の予測誤差が現行より安定して小さいことが必要。","note"));
  }
- const k=snapshot?.kairi, card=researchCard("K.A.I.R.I.｜人気と実力",!k?"記録なし":k.researchOnly?"研究中":"研究状況");
- if(k){const stat=n("p",null,"training-stat");stat.append(n("small","中央 "),n("b",val(k.paired,"R")),n("small"," ／ "+val(k.days,"開催日")));card.append(stat);}
- card.append(n("p",k?.researchOnly?"研究データのみ。本番の予想には配信していません。":"本番配信の有無は、この公開記録では確認できません。","training-note"));
- if(k?.status==="insufficient_paired_results")card.append(n("p","検証用に照合できた結果が不足しています。","training-note"));
- kairi.append(card);
+ id("academy-quest").replaceChildren(quest);
+ const detail=n("div");
+ if(kai){
+  detail.append(n("p","検証材料：公式の発走前オッズと確定結果。照合済み "+academyCount(paired,"R")+"。"));
+  const subjects=arr(k?.subjects).map(x=>academyKaiSubjects[x]).filter(Boolean);
+  if(subjects.length)detail.append(n("p","これから検証する候補（効果は未確認）："),academyList(subjects));
+ }else{
+  detail.append(n("p","学習に使える確定結果："+academyCount(m?.eligible,"R")+"。採点済み "+academyCount(paired,"R")+" とは別。"));
+  if(m?.candidate&&academyModel[m.candidate])detail.append(n("p","候補が使う材料：過去走、馬体重と斤量、枠、距離・馬場、騎手・調教師の履歴。"));
+  const subjects=arr(m?.subjects).map(x=>academySubjects[x]).filter(Boolean);
+  if(subjects.length)detail.append(n("p","研究に登録済みのテーマ（本番採用は別）："),academyList(subjects));
+ }
+ academyDetails(id("academy-learning"),unit+"-learn","学習の内容・研究ログ",detail);
+ const expl=kai?["研究版の番号はFRIDAYの本番世代と別。","研究診断は人気と実力の差を調べる段階。現時点で予想エンジンには反映しない。"]:
+  ["世代は採用履歴の回数。候補モデルの v4 は4世代目という意味ではない。","必要なレースは、同じレースで発走前に固定した候補と基準を比較できたものだけ。","足りるのは件数・日数まで。LogLossとBrierの両方で改善し、統計上も改善を確認できることが条件。"];
+ academyDetails(id("academy-guide"),unit+"-guide","世代と判定の読み方",academyList(expl));
+ if(!academy.loading&&!academy.failed){loadAcademy();if(academy.loading){msg.textContent="最新の育成記録を確認中…";id("academy-retry").hidden=true;}}
 }
 function draw(){
  buttons("main-tabs","メイン画面",labels,R.tab,x=>{R.tab=x;draw();document.documentElement.scrollTop=0;});id("title").textContent=labels[R.tab];
@@ -598,11 +665,46 @@ function allowTicketRows(rows, slot, nested=false){
  return out;
 }
 const ticketRaceKey=(day,domain,venue,number,start)=>[day,domain,venue,number,start].join("|");
-let publicPlans=null,publicPlansJob=null,extraPaperPlans=new Map();
+let publicPlans=null,publicPlansJob=null,extraPaperPlans=new Map(), dashboardRead=null,dashboardRaw=null;
+function readPublicDashboard(force=false){
+ if(dashboardRead)return dashboardRead;
+ if(!force&&dashboardRaw&&Date.now()-dashboardRaw.at<180000)return Promise.resolve(dashboardRaw.value);
+ dashboardRead=read("dashboard_data.json").then(value=>{dashboardRaw={at:Date.now(),value};return value;}).finally(()=>{dashboardRead=null;});return dashboardRead;
+}
+const academySafeInt=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max?x:null;
+const knownModel=x=>typeof x==='string'&&/^[a-z0-9_]{1,70}$/.test(x)?x:null;
+const knownReason=x=>typeof x==='string'&&/^[a-z_]{1,55}$/.test(x)?x:null;
+const safeGoals=x=>{
+ const races=academySafeInt(x?.races,1,100000),days=academySafeInt(x?.days,1,1000);
+ return races!==null&&days!==null?{races,days}:null;
+};
+function projectAcademy(x){
+ if(safeEpoch(x?.generated_at)===null||!x.models||typeof x.models!=='object')throw Error('academy source');
+ const result={time:x.generated_at,models:{},gates:{races:academySafeInt(x.operations?.evaluation_min,1,100000)??300,days:10}};
+ for(const domain of ['jra','nar']){
+  const m=x.models[domain];if(!m||typeof m!=='object')continue;
+  const h=x.study?.domains?.[domain.toUpperCase()]?.hypotheses;
+  result.models[domain]={
+    generation:academySafeInt(m.generation,1,1000),active:knownModel(m.active_model),activeKnown:Object.hasOwn(m,'active_model')&&m.active_model===null,
+    candidate:knownModel(m.candidate_model),eligible:safeCount(m.eligible_settled),paired:safeCount(m.evaluation?.paired_races),days:safeCount(m.evaluation?.jst_days),
+    training:oneOf(m.training_ready,['training_ready','insufficient_training']),decision:oneOf(m.evaluation?.decision,['held','promoted']),
+    reason:knownReason(m.evaluation?.reason),
+    subjects:[...new Set(Array.isArray(h)?h.slice(0,30).filter(z=>knownModel(z?.id)).map(z=>z.id):[])]
+  };
+ }
+ const k=x.kairi_research;
+ if(k?.domain==='jra'&&k.production_promotion===false&&k.live_predictions===false)result.kairi={
+  base:knownModel(k.base),paired:safeCount(k.paired_races),days:safeCount(k.jst_days),status:knownReason(k.status),
+  diagnostic:safeGoals(k.diagnostic_gate),researchGate:safeGoals(k.research_promotion_gate),
+  subjects:[...new Set(Array.isArray(k.candidate_templates)?k.candidate_templates.slice(0,12).filter(z=>knownModel(z?.id)).map(z=>z.id):[])]
+ };
+ return result;
+}
+window.fridayAcademy=async (force=false)=>projectAcademy(await readPublicDashboard(force));
 async function getPublicPlans(){
  if(publicPlans&&Date.now()-publicPlans.at<180000)return publicPlans.data;
  if(publicPlansJob)return publicPlansJob;
- publicPlansJob=read("dashboard_data.json").then(x=>{
+ publicPlansJob=readPublicDashboard().then(x=>{
   if(!Array.isArray(x?.races)||x.races.length>1500)throw Error("public plan feed");
   const data=new Map();
   for(const r of x.races){
