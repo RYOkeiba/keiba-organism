@@ -53,7 +53,7 @@ footer button[aria-pressed=true]{box-shadow:none}
 </style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
 
 <section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
-<details id="race-advanced" class="filters"><summary>絞り込み</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
+<details id="race-advanced" class="filters"><summary>絞り込み</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface" aria-label="コース"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark" aria-label="予想の印"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
 <section id="returns-panel" hidden><div class="group tight"><div id="rival"></div><div id="family"></div><div id="period"></div><form id="range" hidden><input id="from" type="date" required aria-label="開始日"><input id="to" type="date" required aria-label="終了日"><button>適用</button></form><div id="return-scope"></div><details id="return-advanced" class="filters"><summary>集計の範囲を選ぶ</summary><div id="basis"></div></details></div><p id="return-note" class="note" role="status"></p><div id="return-cards" class="cards"></div></section>
 <footer><nav id="main-tabs" aria-label="メイン画面"></nav></footer></main>
 <script type="application/json" id="friday-data">{"schema":2,"races":[],"summary":[]}</script><script>
@@ -141,7 +141,7 @@ function renderRaceDetail(r) {
  field("レース名",r.name);
  field("条件",[raceCourse[r.surface],r.distance?r.distance+"m":"",r.grade,r.fieldSize?r.fieldSize+"頭":""].filter(Boolean).join(" · "));
  field("発走前の印",Number.isFinite(stamp(r.predictionRecorded))?when(r.predictionRecorded):null);
- d.append(n("summary","開催・予想の詳細"),info);
+ const header=n("summary","開催・予想の詳細");header.setAttribute("aria-label",raceName(r)+"の開催・予想の詳細");d.append(header,info);
  if(arr(r.marks).length){
   const list=n("ol");
   for(const x of arr(r.marks).slice(0,5)){
@@ -156,7 +156,7 @@ function renderRaceDetail(r) {
   }
   d.append(n("h4","確定着順（上位）"),list);
  }
- d.open=racePrefs.open.has(key);d.addEventListener("toggle",()=>{if(d.open){ if(racePrefs.open.size>=144)racePrefs.open.delete(racePrefs.open.values().next().value);racePrefs.open.add(key); }else racePrefs.open.delete(key);});return d;
+ d.open=racePrefs.open.has(key);d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){ if(!racePrefs.open.has(key)&&racePrefs.open.size>=144)racePrefs.open.delete(racePrefs.open.values().next().value);racePrefs.open.add(key); }else racePrefs.open.delete(key);});return d;
 }
 function races(){
  buttons("race-mode","進行状態",{all:"すべて",...modes},R.mode,x=>{R.mode=x;R.limit=12;draw();});
