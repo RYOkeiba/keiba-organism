@@ -59,6 +59,8 @@ footer button[aria-pressed=true]{box-shadow:none}
 .training-state{font-size:13px;margin-top:8px}.training-note{font-size:13px;color:var(--muted)}.training-guidance{margin:0;border-top:1px solid var(--line)}
 .training-guidance>summary{padding-block:12px;min-height:44px;font-weight:750;font-size:13px}.training-guidance li{margin-block:4px}
 @media(max-width:379px){.training-grid{grid-template-columns:1fr}}
+.race-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
+.g-badge{display:inline-flex;align-items:center;border:1px solid var(--accent);background:var(--active);color:var(--accent);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:800;white-space:nowrap}
 </style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
 
 <section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
@@ -170,6 +172,7 @@ function renderRaceDetail(r) {
  d.open=racePrefs.open.has(key);d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){ if(!racePrefs.open.has(key)&&racePrefs.open.size>=144)racePrefs.open.delete(racePrefs.open.values().next().value);racePrefs.open.add(key); }else racePrefs.open.delete(key);});return d;
 }
 function races(){
+ const approvedG=new Set(data?.gSelected?.races?.map(x=>x.id+'|'+Date.parse(x.start))??[]);
  buttons("race-mode","進行状態",{all:"すべて",...modes},R.mode,x=>{R.mode=x;R.limit=12;draw();});
  buttons("race-scope","開催区分",domains,R.raceScope,x=>{R.raceScope=x;R.venue="";R.limit=12;id("race-venue").value="";races();});
  const host=id("race-list"), all=arr(data?.races).filter(Boolean), source=all.filter(r=>R.raceScope==="all"||r.domain===R.raceScope);
@@ -193,7 +196,9 @@ function races(){
  for(const r of rows.slice(0,R.limit)){
   const c=n("article",null,"race-list-item"), h=n("div",null,"racehead"), sub=n("div",null,"markline"), m=modeOf(r);
   if(racePrefs.quickKey===raceKey(r)){c.dataset.raceFocus="1";c.tabIndex=-1;}
-  h.append(n("h3",raceName(r)),n("span",showtime(r.start),"statusline"));c.append(h);
+  const title=n("div",null,"race-title");title.append(n("h3",raceName(r)));
+  if(r.status!=="cancelled"&&r.day===data?.gSelected?.date&&approvedG.has(r.publicId+'|'+stamp(r.start)))title.append(n("span","G参加","g-badge"));
+  h.append(title,n("span",showtime(r.start),"statusline"));c.append(h);
   const facts=n("div",null,"facts");
   const spec=[r.name,raceCourse[r.surface],r.distance?r.distance+"m":"",r.grade,r.fieldSize?r.fieldSize+"頭":""].filter(Boolean).join(" · ");
   if(spec)facts.append(n("small",spec));
@@ -343,7 +348,9 @@ function shareRaces_(d){
  const fieldSize=Number.isSafeInteger(r.field_size)&&r.field_size>=1&&r.field_size<=30?r.field_size:null;
  const t=r.prediction?.recorded;
  const predictionRecorded=marks.length&&shareTime_(t)&&Date.parse(t)<Date.parse(r.start)?t:null;
- return [{day:d.date,domain:r.domain,start:r.start,venue:r.venue,number:r.number,label:r.venue+' '+r.number+'R',name,surface,distance,grade,fieldSize,predictionRecorded,marks,finish,status:r.cancelled?'cancelled':finish.length?'settled':'scheduled'}];
+ const identity=typeof r.id==='string'?r.id.match(/^(jra|nar):((?:jra|nar)-[a-z0-9-]{8,45}):/):null;
+ const publicId=identity&&identity[1]===r.domain&&identity[2].startsWith(r.domain+'-')?identity[2]:null;
+ return [{day:d.date,domain:r.domain,publicId,start:r.start,venue:r.venue,number:r.number,label:r.venue+' '+r.number+'R',name,surface,distance,grade,fieldSize,predictionRecorded,marks,finish,status:r.cancelled?'cancelled':finish.length?'settled':'scheduled'}];
  });
 }
 
@@ -370,6 +377,16 @@ function safeTraining(x){
  return {schema:1,sourceAsOf:x.sourceAsOf,models,kairi:k?{domain:'jra',paired:safeCount(k.paired),days:safeCount(k.days),
   status:oneOf(k.status,['insufficient_paired_results']),researchOnly:k.researchOnly===true}:null};
 }
+function safeGSelection(value){
+ if(!value||!shareJpDate_(value.date)||!Array.isArray(value.races)||value.races.length>200)return null;
+ const races=[], seen=new Set();
+ for(const r of value.races){
+  const start=safeEpoch(r?.start), k=r?.id+'|'+start;
+  if(!r||!/^(?:jra|nar)-[a-z0-9-]{8,45}$/.test(r.id)||start===null||new Date(start+32400000).toISOString().slice(0,10)!==value.date||seen.has(k))return null;
+  seen.add(k);races.push({id:r.id,start:new Date(start).toISOString()});
+ }
+ return {date:value.date,races};
+}
 const staleData={race:null,summary:null,market:null,training:null};
 const resumeKey='friday:public-snapshots:v5';
 function normalizedRows(rows) {
@@ -389,7 +406,7 @@ function returnCandidate(x, what) {
  const source=what==='summary'?'sourceAsOf':'marketSourceAsOf', field=what==='summary'?'summary':'marketSummary';
  const time=safeEpoch(x?.[source]), published=safeEpoch(x?.asOf);
  if(x?.schema!==2||time===null||published===null||time>published)return null;
- const clean=normalizedRows(x[field]);return clean===null?null:{at:x[source],published:x.asOf,items:clean};
+ const clean=normalizedRows(x[field]);return clean===null?null:{at:x[source],published:x.asOf,items:clean,...(what==='summary'?{gSelected:safeGSelection(x.gSelected)}:{})};
 }
 try{staleData.training=safeTraining(JSON.parse(document.getElementById('friday-data').textContent).training);}catch{}
 try{
@@ -407,7 +424,8 @@ function adopt(name,candidate,raw){
  const previous=staleData[name];
  const date=name==='race'?'at':name==='training'?'sourceAsOf':'at';
  if(!previous||safeEpoch(candidate[date])>safeEpoch(previous[date])||
-    (name!=='race'&&name!=='training'&&safeEpoch(candidate[date])===safeEpoch(previous[date])&&safeEpoch(candidate.published)>safeEpoch(previous.published))){
+    (name!=='race'&&name!=='training'&&safeEpoch(candidate[date])===safeEpoch(previous[date])&&
+      (safeEpoch(candidate.published)>safeEpoch(previous.published)||(name==='summary'&&safeEpoch(candidate.published)===safeEpoch(previous.published)&&!previous.gSelected&&candidate.gSelected)))){
   if(name==='race'&&previous&&candidate.day<previous.day)return false;
   staleData[name]=candidate;
   // Persist only the validated public allowlist, never a raw upstream record.
@@ -420,15 +438,15 @@ function adopt(name,candidate,raw){
  return true;
 }
 const persistedRace=x=>({date:x.day,updated:x.at,races:x.items.map(r=>({
- domain:r.domain,start:r.start,venue:r.venue,number:r.number,name:r.name,surface:r.surface,distance:r.distance,grade:r.grade,field_size:r.fieldSize,
+ domain:r.domain,id:r.publicId?r.domain+':'+r.publicId+':'+r.start:null,start:r.start,venue:r.venue,number:r.number,name:r.name,surface:r.surface,distance:r.distance,grade:r.grade,field_size:r.fieldSize,
  prediction:{recorded:r.predictionRecorded,marks:r.marks},finish:r.finish.map(v=>({place:v.position,number:v.number,name:v.name})),cancelled:r.status==='cancelled'
 }))});
-const persistedReturn=which=>x=>({schema:2,asOf:x.published,[which==='summary'?'sourceAsOf':'marketSourceAsOf']:x.at,[which==='summary'?'summary':'marketSummary']:x.items});
+const persistedReturn=which=>x=>({schema:2,asOf:x.published,[which==='summary'?'sourceAsOf':'marketSourceAsOf']:x.at,[which==='summary'?'summary':'marketSummary']:x.items,...(which==='summary'&&x.gSelected?{gSelected:x.gSelected}:{})});
 function showCurrent(fail={}){
  const {race,summary,market,training}=staleData;
  const updateTimes=[race?.at,summary?.published,market?.published].map(safeEpoch).filter(t=>t!==null);
  return window.fridayUpdate({schema:2,asOf:updateTimes.length?new Date(Math.max(...updateTimes)).toISOString():null,
-  sourceAsOf:race?.at??null,summaryAsOf:summary?.at??null,marketSourceAsOf:market?.at??null,training,
+  sourceAsOf:race?.at??null,summaryAsOf:summary?.at??null,marketSourceAsOf:market?.at??null,training,gSelected:summary?.gSelected??null,
   races:race?.items??[],summary:summary?.items??[],marketSummary:market?.items??[],
   raceError:fail.race===true,summaryError:fail.summary===true,marketError:fail.market===true,trainingError:fail.training===true,
   unavailable:!race&&!summary&&fail.race===true&&fail.summary===true});
