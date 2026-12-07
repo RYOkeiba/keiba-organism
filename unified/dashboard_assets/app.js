@@ -417,13 +417,19 @@ function card(out,r,pick,{compact=false,at=now(),resultPicks=null}={}) {
     const primary=shown.find(x=>sid(x)===pick);
     const base=primary || ps.find(x=>sid(x)==="fixed100") || ps[0], col=div(byRole,"");
     col.append(node("h4",(roles[role]||clean(role))+" · "+modelText(base.model_id)));
-    if(primary) strategyLine(col,sid(primary),primary.allocation_version);
-    else if(base) desc(col,sid(base)==="fixed100"?"買い方：固定100円（比較用）。選択中の戦略は未記録。":"選択中の戦略の買い方は未記録");
+    if(primary&&!resultPicks) strategyLine(col,sid(primary),primary.allocation_version);
+    else if(!primary&&base&&!resultPicks) desc(col,sid(base)==="fixed100"?"買い方：固定100円（比較用）。選択中の戦略は未記録。":"選択中の戦略の買い方は未記録");
     if(base.forecast_status==="withheld_uniform") col.append(node("p","予想保留：全頭同率","badge"));
     else marks(col,base.marks);
     if (base.captured_utc) desc(col,"ロック "+when(base.captured_utc));
-    ticket(col,primary,pick);
-    const other=shown.filter(x=>x!==primary);
+    if(resultPicks){
+      for(const id of ordinary){
+        const selected=shown.find(p=>sid(p)===id);
+        strategyLine(col,id,selected?.allocation_version);
+        if(selected)ticket(col,selected,id);else desc(col,"この戦略の発走前記録なし");
+      }
+    }else ticket(col,primary,pick);
+    const other=resultPicks?[]:shown.filter(x=>x!==primary);
     if(other.length){
       const d=node("details");d.append(node("summary","その他の戦略（"+other.length+"）"));
       for(const p of other){strategyLine(d,sid(p),p.allocation_version);ticket(d,p);} col.append(d);
@@ -440,9 +446,12 @@ function live() {
   const f=div(filterBox,"filters");
   const resultControls=node("fieldset",null,"result-filters");
   resultControls.append(node("legend","結果の表示"));
-  const resultToggles=div(resultControls,"result-strategy-toggles");
+  const pickGroup=div(f,"live-strategy-choices");
+  pickGroup.style.gridColumn="1 / -1";
+  pickGroup.append(node("strong","表示戦略（複数選択可）"));
+  const resultToggles=div(pickGroup,"result-strategy-toggles");
   resultToggles.setAttribute("role","group");
-  resultToggles.setAttribute("aria-label","結果で表示する戦略（複数選択可）");
+  resultToggles.setAttribute("aria-label","表示戦略（複数選択可）");
   const cashFilter=div(resultControls,"result-cash-filter");
   cashFilter.setAttribute("role","group");
   cashFilter.setAttribute("aria-label","収支で絞り込む");
@@ -466,7 +475,7 @@ function live() {
       gButtons.push([value,b]);group.append(b);
     }
   }
-  const resultHint=node("p",null,"hint");resultHint.setAttribute("aria-live","polite");resultControls.append(resultHint);
+  const resultHint=node("p",null,"hint");resultHint.setAttribute("aria-live","polite");pickGroup.append(resultHint);
   content.append(resultControls);
   const out=div(content,""), dates=[...new Set(races.map(r=>day(getStart(r))).filter(Boolean))].reverse();
   const today=day(new Date(now())), nextDate=day(getStart(races.find(r=>isUpcoming(r,now()))||{}));
@@ -509,6 +518,7 @@ function live() {
   const sites=[...new Map(races.map(r=>[r.domain+":"+r.venue_code,r])).values()];
   const venue=choices(f,"競馬場",[["","すべて"],...sites.map(r=>[r.domain+":"+r.venue_code,r.venue||r.venue_code])],()=>{activeVenue=venue.value;reset();});
   const strategy=strategyPicker(f,"表示戦略",draw,readDefaultStrategy());
+  f.append(pickGroup);
   const preferred=strategyPicker(f,"既定の表示戦略（この端末）",()=>{
     try{
       localStorage.setItem(sharedDefaultKey,preferred.value);
@@ -598,15 +608,15 @@ function live() {
     const displayed=strategy.value;
     const resultPicks=resultButtons.map(([id])=>id).filter(id=>(resultSelection||new Set([displayed])).has(id));
     resultControls.hidden=mode!=="results";
-    strategy.closest("label").hidden=mode==="results";
+    strategy.closest("label").hidden=true;
+    for(const [id,b] of resultButtons)b.setAttribute("aria-pressed",String(resultPicks.includes(id)));
+    resultHint.textContent="表示中："+resultPicks.map(short).join("・");
     if(mode==="results"){
-      for(const [id,b] of resultButtons)b.setAttribute("aria-pressed",String(resultPicks.includes(id)));
       for(const [value,b] of cashButtons)b.setAttribute("aria-pressed",String(cashMode===value));
       for(const [value,b] of gButtons)b.setAttribute("aria-pressed",String(gMode===value));
       cashHelp.textContent=resultCashChoices.find(([value])=>value===cashMode)[2];
-      resultHint.textContent="表示中："+resultPicks.map(short).join("・");
     }
-    policyHint.textContent=allocationLabel(displayed)+(displayed===canonicalS4||resultOnly(displayed)?ownerStudies.size?"｜公式照合済みのレースのみ":"｜この画面では未集計":"");
+    policyHint.hidden=true;
     const publicResults=races.filter(r=>liveMode(r,at)==="results").sort(newestResultFirst);
     glance(races.find(r=>isUpcoming(r,at)&&r.status!=="unconfirmed"),"次の発走","upcoming");
     glance(publicResults[0],"直近の確定結果","results");
@@ -631,8 +641,8 @@ function live() {
       }
     } else if(mode==="results") desc(out,"開催日と競馬場を選ぶと、レース番号から直接飛べます。");
     const list=div(out,"races");
-    for(const r of shown.slice(0,limit))card(list,r,mode==="results"?resultPicks[0]:displayed,
-      {compact:mode!=="upcoming",at,resultPicks:mode==="results"?resultPicks:null});
+    for(const r of shown.slice(0,limit))card(list,r,resultPicks[0],
+      {compact:mode!=="upcoming",at,resultPicks});
     if(shown.length>limit){
       const more=node("button","さらに12件表示","more");more.type="button";
       more.addEventListener("click",()=>{const first=shown[limit];limit+=12;draw();jumpTo(first);});out.append(more);
