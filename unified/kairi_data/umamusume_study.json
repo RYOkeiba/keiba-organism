@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "scope": "research_only",
+  "as_of_jst": "2026-12-07",
+  "daring_tact": {
+    "jra_horse_id": "2017100720",
+    "announcement_date_jst": "2022-07-27",
+    "announcement_source": "https://www.youtube.com/watch?v=mFdD-Vh7RRA",
+    "race_history_source": "https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud002017100720/9E",
+    "sample": [
+      {"date": "2022-05-15", "race": "ヴィクトリアマイル", "grade": "G1", "venue": "東京", "distance": 1600, "field": 18, "rank": 5, "finish": 6},
+      {"date": "2022-06-26", "race": "宝塚記念", "grade": "G1", "venue": "阪神", "distance": 2200, "field": 17, "rank": 4, "finish": 3},
+      {"date": "2022-09-25", "race": "オールカマー", "grade": "G2", "venue": "中山", "distance": 2200, "field": 13, "rank": 1, "finish": 6},
+      {"date": "2022-11-13", "race": "エリザベス女王杯", "grade": "G1", "venue": "阪神", "distance": 2200, "field": 18, "rank": 1, "finish": 6},
+      {"date": "2022-11-27", "race": "ジャパンカップ", "grade": "G1", "venue": "東京", "distance": 2400, "field": 18, "rank": 5, "finish": 4}
+    ]
+  },
+  "forever_young": {
+    "jbis_horse_id": "0001339834",
+    "character_source": "https://umamusume.jp/character/foreveryoung",
+    "horse_source": "https://www.jbis.or.jp/horse/0001339834/",
+    "candidate_race": {
+      "date": "2026-12-29", "venue": "大井", "race": "東京大賞典",
+      "status": "awaiting_official_entry",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1229_tokyodaishoten/racecard.html",
+      "covariates": ["引退予定", "ゲーム内応援企画", "年末G1"]
+    }
+  }
+}
