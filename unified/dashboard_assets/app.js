@@ -97,9 +97,10 @@ const resultOnlyChoices=[
 const resultOnly=id=>resultOnlyChoices.some(([value])=>value===id);
 const researchStrategy=id=>["S1_equal_5types","S5_adaptive_allocator","S6_equalized_win"].includes(id);
 const visibleChoices=()=>[...mainChoices,...resultOnlyChoices].filter(([id])=>!researchStrategy(id));
-const ownerStudies=new Map(), ownerPaidTickets=new Map();
+const ownerStudies=new Map(), ownerPaidTickets=new Map(), ownerLiveBoxes=new Map();
 const studyKey=(id,start,k)=>id+"|"+Date.parse(start)+"|"+k;
 const studyFor=(r,k)=>ownerStudies.get(studyKey(r.race_id,getStart(r),k));
+const liveBoxFor=(r,k)=>k===canonicalS4?ownerLiveBoxes.get(studyKey(r.race_id,getStart(r),k)):null;
 const sharedDefaultKey="keiba.dashboard.liveDefaultStrategy.v1";
 function normalizeStrategyPreference(id){
   const candidate=id==="S4_trio_leverage"?canonicalS4:id;
@@ -320,6 +321,17 @@ function marketRace(parent,r){
 }
 function studyResult(parent,r,pick) {
   strategyLine(parent,pick);
+  const liveBox=liveBoxFor(r,pick);
+  if(liveBox){
+    const box=div(parent,"settlement"), [,start,locked,picks,paid,payout,refund,hits]=liveBox;
+    box.append(node("strong",paid?(payout>0?"払戻あり":refund>0?"返還あり":"不的中"):hasOfficialResult(r)?"三連単の公式払戻を照合中":Date.parse(start)>now()?"発走前に固定済み":"三連単の判定待ち"));
+    desc(box,"印の馬番 "+picks.join("・")+" · 60点 · 仮想10,000円");
+    if(paid){
+      desc(box,"投資 "+yen(10000)+" · 払戻 "+yen(payout)+" · 返還 "+yen(refund));
+      ticketHits_(box,hits.map(([kind,numbers,stake_jpy,payout_jpy])=>({kind,numbers,stake_jpy,payout_jpy})),payout);
+    }else desc(box,"ロック "+when(locked));
+    return;
+  }
   const t=studyFor(r,pick);
   if(!t) return desc(parent,hasOfficialResult(r)?"この画面では未集計。公式着順のみ表示します。":"この画面では未集計。");
   const block=div(parent,"settlement");
@@ -340,7 +352,7 @@ function resultHasPayout(r,picks,mode="paid") {
   const matches=(stake,payout)=>mode==="profit"
     ? Number.isSafeInteger(stake)&&stake>0&&Number.isSafeInteger(payout)&&payout>stake
     : Number.isSafeInteger(payout)&&payout>0;
-  return picks.some(id=>{const t=studyStrategy(id)&&studyFor(r,id);return t&&matches(t[2],t[3]);})||
+  return picks.some(id=>{const b=liveBoxFor(r,id);if(b)return b[4]===1&&matches(10000,b[5]);const t=studyStrategy(id)&&studyFor(r,id);return t&&matches(t[2],t[3]);})||
     displayedPortfolios(r).some(p=>{const z=wanted.has(sid(p))&&settlement(p);return z&&matches(z.stake,z.payout);});
 }
 function filterResultRaces(rows,picks,cashMode,gMode="all",gSelected=null) {
@@ -534,7 +546,20 @@ function live() {
     if(e.source!==window.parent||window.parent===window||!e.data?.ownerModelView)return;
     const v=e.data.ownerModelView;
     if(!Array.isArray(v.rows)||v.rows.length>260)return;
-    ownerStudies.clear();ownerPaidTickets.clear();
+    ownerStudies.clear();ownerPaidTickets.clear();ownerLiveBoxes.clear();
+    if(Array.isArray(v.liveBoxRows)&&v.liveBoxRows.length<=160)for(const z of v.liveBoxRows){
+      if(!Array.isArray(z)||z.length!==8)continue;
+      const [id,start,locked,nums,state,payout,refund,hits]=z, a=Date.parse(start), b=Date.parse(locked);
+      const money=n=>Number.isSafeInteger(n)&&n>=0;
+      if(typeof id!=="string"||!/^([0-9]{12}|nar-[0-9]{8}-[0-9]{2}-[0-9]{1,2})$/.test(id)||
+         !Number.isFinite(a)||!Number.isFinite(b)||b>=a||!Array.isArray(nums)||nums.length!==5||new Set(nums).size!==5||
+         !nums.every(n=>Number.isSafeInteger(n)&&n>0&&n<=30)||![0,1].includes(state)||!money(payout)||!money(refund)||refund>10000||
+         !Array.isArray(hits)||hits.length>60||(!state&&(payout||refund||hits.length)))continue;
+      if(!hits.every(x=>Array.isArray(x)&&x.length===4&&x[0]==="trifecta"&&Array.isArray(x[1])&&x[1].length===3&&
+         new Set(x[1]).size===3&&x[1].every(n=>nums.includes(n))&&money(x[2])&&x[2]>0&&money(x[3])&&x[3]>0)||
+         hits.reduce((t,x)=>t+x[3],0)!==payout)continue;
+      ownerLiveBoxes.set(studyKey(id,start,canonicalS4),z);
+    }
     for(const pair of v.rows){
       if(!Array.isArray(pair)||pair.length<2||pair.length>3)continue;
       const [k,a,w]=pair;
