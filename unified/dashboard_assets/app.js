@@ -152,6 +152,25 @@ const now = () => Math.max(Date.now(), Number.isFinite(publishedAt)?publishedAt:
 const clockJst = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const hhmm = x=>clockJst.format(new Date(x));
 const forecastRows = r=>array(r.portfolios).filter(x=>x.forecast_status!=="withheld_uniform"&&array(x.marks).length);
+// The fixed100 forecast may be shown separately from a strategy's allocation.
+// A signed matching forecast is not evidence of a trifecta/place stake or payout.
+function verifiedStudyMarks_(r) {
+ const sha=/^[a-f0-9]{64}$/, start=Date.parse(getStart(r)), snapshot=r.snapshot_sha256;
+ const [lo,hi]=array(r.pre_race_snapshot_window).map(Date.parse);
+ if(r.status==="cancelled"||r.pre_race_valid!==true||!sha.test(snapshot||"")||![start,lo,hi].every(Number.isFinite)||lo>hi)return null;
+ const candidates=forecastRows(r).filter(p=>{
+  const at=Date.parse(p.captured_utc), m=array(p.marks);
+  return p.strategy_id==="fixed100"&&p.forecast_status==="published"&&typeof p.model_id==="string"&&
+   !p.model_id.includes("uniform_no_training")&&sha.test(p.sha256||"")&&p.snapshot_sha256===snapshot&&
+   at>=lo&&at<=hi&&at<start&&at<=now()&&m.length===5&&m.every((x,i)=>
+    x.mark==="◎○▲△★"[i]&&Number.isSafeInteger(x.number)&&x.number>0&&x.number<=30&&
+    typeof x.horse_name==="string"&&x.horse_name.trim()&&Number.isFinite(x.probability)&&x.probability>=0&&x.probability<=1)&&
+   new Set(m.map(x=>x.number)).size===5&&Math.max(...m.map(x=>x.probability))-Math.min(...m.map(x=>x.probability))>1e-12;
+ });
+ const baseline=candidates.filter(p=>p.model_role==="baseline");
+ const publishedV4=candidates.filter(p=>p.model_role==="shadow"&&p.model_id==="race_relative_calibrated_v4");
+ return baseline.length?baseline.length===1?baseline[0]:null:publishedV4.length===1?publishedV4[0]:null;
+}
 const hasOfficialResult = r=>!!r.result_captured_utc||array(r.top_finish).length>0||["settled","result_only"].includes(r.status);
 // Prefer when a final result reached us, not when that race was due to start.
 const resultTime = r => {
@@ -332,9 +351,15 @@ function studyResult(parent,r,pick) {
     }else desc(box,"ロック "+when(locked));
     return;
   }
-  const t=studyFor(r,pick);
-  if(!t) return desc(parent,hasOfficialResult(r)?"この画面では未集計。公式着順のみ表示します。":"この画面では未集計。");
+  const source=verifiedStudyMarks_(r);
+  if(source){
+    desc(parent,source.model_role==="shadow"?"発走前の印（候補モデル）":"発走前の印");
+    marks(parent,source.marks);
+  }
+  const t=hasOfficialResult(r)?studyFor(r,pick):null;
+  if(!t) return desc(parent,source?"この戦略の発走前配分は未確認。":"発走前の印・配分は未確認。");
   const block=div(parent,"settlement");
+  desc(block,"遡及試算（発走前の配分記録とは別）");
   block.append(node("strong",t[3]>0?"払戻あり":t[4]>0?"返還あり":"不的中"));
   desc(block,"投資 "+yen(t[2])+" · 払戻 "+yen(t[3])+" · 返還 "+yen(t[4]));
   ticketHits_(block,ownerPaidTickets.get(studyKey(r.race_id,getStart(r),pick)),t[3]);
