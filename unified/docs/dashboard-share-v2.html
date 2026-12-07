@@ -63,6 +63,8 @@ footer button[aria-pressed=true]{box-shadow:none}
 .g-badge{display:inline-flex;align-items:center;border:1px solid var(--accent);background:var(--active);color:var(--accent);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:800;white-space:nowrap}
 
 .history-tools{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:.05rem 0 .6rem}.history-tools label{font-size:.83rem;font-weight:700;display:flex;align-items:center;gap:.5rem}.history-tools select,.history-form input,.history-form button{min-height:44px}.history-tools select{width:auto;max-width:100%}.history-form:not([hidden]){display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.65rem}.history-form label{display:flex;align-items:center;gap:.3rem;flex:1 1 9rem;font-size:.8rem}.history-form input{min-width:0;width:100%}.history-group{grid-column:1/-1;margin:.8rem 0 0;font-size:.94rem}.history-info{margin:.3rem 0 .65rem}.history-info:empty{display:none}
+
+.ticket-detail{margin-top:6px;border-top:1px solid var(--line)}.ticket-detail>summary{min-height:44px;line-height:1.3;font-weight:750;font-size:13px;padding:13px 0;cursor:pointer}.ticket-panel{font-size:13px;margin-bottom:.5rem}.ticket-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:.4rem 0}.ticket-choice>button{font-size:12px;min-width:0}.ticket-lines{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.ticket-lines th,.ticket-lines td{padding:.35rem .28rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.ticket-lines th{font-size:12px;color:var(--muted)}.ticket-lines td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}.ticket-lines td:last-child,.ticket-lines th:last-child{text-align:right;white-space:nowrap}.ticket-total{font-weight:750;margin-top:.45rem}.ticket-next{width:100%;margin-top:.4rem}
 </style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
 
 <section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
@@ -103,7 +105,7 @@ const modeOf=r=>{
 const raceName=r=>r?.label||"—";
 const raceCourse={turf:"芝",dirt:"ダート",jump:"障害"};
 const raceMarks={"◎":"本命","○":"対抗","▲":"単穴","△":"連下","★":"注目"};
-const racePrefs={surface:"",mark:"",open:new Set(),quickKey:""};
+const racePrefs={surface:"",mark:"",open:new Set(),quickKey:"",tickets:new Set(),ticketPrefs:new Map()};
 const raceHistory={period:"today",range:null,days:[],items:[],failed:0,pending:false,indexError:false,token:0};
 const shiftDate=(d,days)=>new Date(Date.parse(d+"T00:00:00Z")+days*86400000).toISOString().slice(0,10);
 const raceDayLabel=d=>d.slice(0,4)+"/"+d.slice(5).replace("-","/");
@@ -212,6 +214,56 @@ function renderRaceDetail(r) {
  }
  d.open=racePrefs.open.has(key);d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){ if(!racePrefs.open.has(key)&&racePrefs.open.size>=144)racePrefs.open.delete(racePrefs.open.values().next().value);racePrefs.open.add(key); }else racePrefs.open.delete(key);});return d;
 }
+const ticketLabels={win:"単勝",place:"複勝",quinella:"馬連",wide:"ワイド",trifecta:"三連単"};
+function renderTicketDetails(r) {
+ const key=raceKey(r), d=n("details",null,"ticket-detail"), panel=n("div",null,"ticket-panel");
+ const head=n("summary","買い目・金額（仮想）");head.setAttribute("aria-label",raceName(r)+"の買い目・金額（仮想）");
+ d.append(head,panel);
+ let started=false;
+ async function build(force=false){
+  if(started&&!force)return;started=true;
+  panel.replaceChildren(n("p","買い目を読み込み中…","note"));
+  let plans;
+  try{plans=await window.fridayTicketPlans(r);}catch{
+   if(!d.isConnected)return;
+   const retry=n("button","再読み込み");retry.type="button";retry.addEventListener("click",()=>build(true));
+   panel.replaceChildren(n("p","買い目の公開記録を取得できませんでした。","note"),retry);return;
+  }
+  if(!d.isConnected)return;
+  let state=racePrefs.ticketPrefs.get(key)??{family:"S",slot:"2",limit:12};
+  const group=(label,options,active,action)=>{
+   const block=n("div",null,"ticket-choice");block.setAttribute("role","group");block.setAttribute("aria-label",label);
+   for(const [v,t] of Object.entries(options)){const b=n("button",t);b.type="button";b.dataset.choice=v;b.setAttribute("aria-pressed",String(v===active));b.addEventListener("click",()=>{action(v);render();blockFocus(label,v);});block.append(b);}return block;
+  };
+  const blockFocus=(label,v)=>[...panel.querySelectorAll(".ticket-choice")].find(x=>x.getAttribute("aria-label")===label)?.querySelector('[data-choice="'+v+'"]')?.focus();
+  const render=()=>{
+   if(racePrefs.ticketPrefs.size>=80&&!racePrefs.ticketPrefs.has(key))racePrefs.ticketPrefs.delete(racePrefs.ticketPrefs.keys().next().value);
+   racePrefs.ticketPrefs.set(key,state);
+   const family=group("予算の系列",Object.hasOwn(plans,"K2")||Object.hasOwn(plans,"K3")||Object.hasOwn(plans,"K4")||Object.hasOwn(plans,"K7")?{S:"標準配分",K:"少額配分"}:{S:"標準配分"},state.family,v=>{state={...state,family:v,limit:12};});
+   const variants=group("買い方",strategies,state.slot,v=>{state={...state,slot:v,limit:12};});
+   panel.replaceChildren(family,variants);
+   const p=plans[state.family+state.slot];if(!p){panel.append(n("p","この買い方の配分は、公開記録で未確認です。","note"));return;}
+   panel.append(n("p","合計 "+yen(p.reduce((a,x)=>a+x.amount,0))+" ・ "+p.length+"点","ticket-total"));
+   const t=n("table",null,"ticket-lines"), h=n("thead"), tr=n("tr");
+   for(const label of ["券種","買い目","配分額"]){const th=n("th",label);th.scope="col";tr.append(th);}h.append(tr);t.append(h);
+   const body=n("tbody");
+   for(const x of p.slice(0,state.limit)){
+    const tr=n("tr");tr.append(n("td",ticketLabels[x.kind]),n("td",x.numbers.join(x.kind==="trifecta"?" → ":" – ")),n("td",yen(x.amount)));body.append(tr);
+   }
+   t.append(body);panel.append(t);
+   if(state.limit<p.length){const b=n("button","さらに表示（残り"+(p.length-state.limit)+"点）","ticket-next");b.type="button";b.addEventListener("click",()=>{const idx=state.limit;state={...state,limit:idx+12};render();const row=panel.querySelectorAll("tbody tr")[idx];if(row){row.tabIndex=-1;row.focus();}});panel.append(b);}
+  };
+  render();
+ }
+ d.open=racePrefs.tickets.has(key);
+ d.addEventListener("toggle",()=>{
+  if(!d.isConnected)return;
+  if(d.open){if(racePrefs.tickets.size>=12&&!racePrefs.tickets.has(key))racePrefs.tickets.delete(racePrefs.tickets.values().next().value);racePrefs.tickets.add(key);void build();}
+  else racePrefs.tickets.delete(key);
+ });
+ if(d.open)queueMicrotask(()=>{if(d.isConnected)void build();});
+ return d;
+}
 function races(){
  const approvedG=new Set(data?.gSelected?.races?.map(x=>x.id+'|'+Date.parse(x.start))??[]);
  buttons("race-mode","進行状態",{all:"すべて",...modes},R.mode,x=>{R.mode=x;R.limit=12;draw();});
@@ -254,7 +306,7 @@ function races(){
   if(arr(r.finish).length)c.append(n("p",r.finish.map(x=>x.position+"着 "+x.number+(x.name?" "+x.name:"")).join(" ・ "),"finishline"));
   for(const x of arr(r.marks).slice(0,5))if(Number.isSafeInteger(x.number)&&/^[◎○▲△★]$/.test(x.mark||""))sub.append(n("span",x.mark+" "+x.number+(x.name?" "+x.name:""),"chip"));
   if(sub.childElementCount)c.append(sub);else if(r.status!=="cancelled")c.append(n("small","発走前の印なし","race-marks-none"));
-  if(r.status!=="cancelled")c.append(renderRaceDetail(r));
+  if(r.status!=="cancelled")c.append(renderRaceDetail(r),renderTicketDetails(r));
   host.append(c);
  }
  if(racePrefs.quickKey){const focus=host.querySelector("[data-race-focus]");racePrefs.quickKey="";if(focus){focus.focus({preventScroll:true});focus.scrollIntoView({block:"nearest"});}}
@@ -503,6 +555,82 @@ async function read(f){
  try{const r=await fetch(root+f,{credentials:'omit',signal:abort.signal});if(!r.ok)throw Error('feed');return await r.json();}finally{clearTimeout(timeout);}
 }
 const historyCache=new Map(), historyJobs=new Map();
+const paperSlots={S2_core_low_variance:"S2",S3_quinella_wide_focus:"S3"};
+const capFor=s=>s[0]==="S"?10000:s.endsWith("4")?6000:1000;
+const paperKinds={win:1,place:1,quinella:2,wide:2,trifecta:3};
+function allowTicketRows(rows, slot, nested=false){
+ if(!Array.isArray(rows)||!rows.length||rows.length>60)return null;
+ const out=[],seen=new Set();let sum=0;
+ for(const t of rows){
+  const kind=t?.kind,numbers=t?.numbers,amount=nested?t?.stake_jpy:t?.amount;
+  if(!Object.hasOwn(paperKinds,kind)||!Array.isArray(numbers)||numbers.length!==paperKinds[kind]||
+     new Set(numbers).size!==numbers.length||!numbers.every(v=>Number.isSafeInteger(v)&&v>=1&&v<=30)||
+     !Number.isSafeInteger(amount)||amount<=0||amount%100)return null;
+  if((slot.endsWith("4")&&kind!=="trifecta")||(slot.endsWith("7")&&kind!=="place"))return null;
+  const key=kind+"|"+(kind==="trifecta"?numbers:[...numbers].sort((a,b)=>a-b)).join(",");
+  if(seen.has(key))return null;seen.add(key);sum+=amount;out.push({kind,numbers:[...numbers],amount});
+ }
+ if(sum>capFor(slot)||(slot.endsWith("4")&&out.length!==60)||(slot.endsWith("7")&&out.length!==5))return null;
+ return out;
+}
+const ticketRaceKey=(day,domain,venue,number,start)=>[day,domain,venue,number,start].join("|");
+let publicPlans=null,publicPlansJob=null,extraPaperPlans=new Map();
+async function getPublicPlans(){
+ if(publicPlans&&Date.now()-publicPlans.at<180000)return publicPlans.data;
+ if(publicPlansJob)return publicPlansJob;
+ publicPlansJob=read("dashboard_data.json").then(x=>{
+  if(!Array.isArray(x?.races)||x.races.length>1500)throw Error("public plan feed");
+  const data=new Map();
+  for(const r of x.races){
+   const start=safeEpoch(r?.scheduled_start_utc);
+   if(start===null||!["jra","nar"].includes(r.domain)||typeof r.venue!=="string"||r.venue.length>24||
+      !Number.isSafeInteger(r.race_number)||r.race_number<1||r.race_number>12||!Array.isArray(r.portfolios)||r.portfolios.length>50)continue;
+   const day=new Date(start+32400000).toISOString().slice(0,10), key=ticketRaceKey(day,r.domain,r.venue,r.race_number,start);
+   if(data.has(key)){data.set(key,null);continue;}
+   const results={}, count={};
+   for(const p of r.portfolios){
+    if(!p||!Object.hasOwn(paperSlots,p.strategy_id)||p.model_id!=="race_relative_calibrated_v4"||p.model_role!=="shadow"||p.forecast_status!=="published")continue;
+    const slot=paperSlots[p.strategy_id], issued=safeEpoch(p.captured_utc);
+    count[slot]=(count[slot]||0)+1;
+    if(issued===null||issued>=start)continue;
+    const items=allowTicketRows(p.tickets,slot,true);
+    if(items)results[slot]=items;
+   }
+   for(const slot of Object.keys(results))if(count[slot]!==1)delete results[slot];
+   if(Object.keys(results).length)data.set(key,results);else data.set(key,null);
+  }
+  publicPlans={at:Date.now(),data};return data;
+ }).finally(()=>{publicPlansJob=null;});return publicPlansJob;
+}
+function setExtraPlans(source){
+ if(!Array.isArray(source)||source.length>350)return;
+ const map=new Map();
+ for(const r of source){
+  const time=safeEpoch(r?.start);
+  if(time===null||typeof r.venue!=="string"||r.venue.length>24||!["jra","nar"].includes(r.domain)||
+     !Number.isSafeInteger(r.number)||r.number<1||r.number>12||!Array.isArray(r.plans)||r.plans.length>8)continue;
+  const day=new Date(time+32400000).toISOString().slice(0,10),key=ticketRaceKey(day,r.domain,r.venue,r.number,time);
+  if(r.day!==day)continue;
+  if(map.has(key)){map.set(key,null);continue;}
+  const a={},used=new Set();
+  for(const p of r.plans){
+   if(!/^[SK][2347]$/.test(p?.slot))continue;
+   if(used.has(p.slot)){delete a[p.slot];continue;}
+   used.add(p.slot);const items=allowTicketRows(Array.isArray(p.rows)?p.rows.map(q=>Array.isArray(q)&&q.length===3?{kind:q[0],numbers:q[1],amount:q[2]}:null):null,p.slot);
+   if(items)a[p.slot]=items;
+  }
+  map.set(key,a);
+ }
+ extraPaperPlans=map;
+}
+window.fridayTicketPlans=async r=>{
+ const start=safeEpoch(r?.start),k=ticketRaceKey(r.day,r.domain,r.venue,r.number,start);
+ if(!r.predictionRecorded||!arrTicketMarks(r.marks))return {};
+ const extra=extraPaperPlans.get(k)??{};
+ try{return {...(await getPublicPlans()).get(k),...extra};}
+ catch(e){if(Object.keys(extra).length)return extra;throw e;}
+};
+const arrTicketMarks=m=>Array.isArray(m)&&m.length>0;
 const validCalendar=s=>typeof s==='string'&&/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(s)&&
  Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 let archiveIndex=null,indexJob=null;
@@ -536,6 +664,7 @@ async function refreshPublic(){
  try{
   const [race,totals]=await Promise.allSettled([read('race-live.json'),read('dashboard-share-v2.json')]);
   const d=race.status==='fulfilled'?race.value:null, m=totals.status==='fulfilled'?totals.value:null;
+  if(m?.schema===2)setExtraPlans(m.paperPlans);
   const goodRace=adopt('race',raceCandidate(d),persistedRace), goodSummary=adopt('summary',returnCandidate(m,'summary'),persistedReturn('summary'));
   const goodMarket=adopt('market',returnCandidate(m,'market'),persistedReturn('market'));
   const goodTraining=adopt('training',safeTraining(m?.training),x=>x);
