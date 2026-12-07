@@ -487,7 +487,7 @@ function safeTraining(x){
   status:oneOf(k.status,['insufficient_paired_results']),researchOnly:k.researchOnly===true}:null};
 }
 function safeGHistory(value){
- if(!Array.isArray(value)||value.length>1500)return null;
+ if(!Array.isArray(value)||value.length>2000)return null;
  const result=[], seen=new Set();
  for(const r of value){
   const time=safeEpoch(r?.start);
@@ -632,7 +632,7 @@ function setExtraPlans(source){
  for(const r of source){
   const time=safeEpoch(r?.start);
   if(time===null||typeof r.venue!=="string"||r.venue.length>24||!["jra","nar"].includes(r.domain)||
-     !Number.isSafeInteger(r.number)||r.number<1||r.number>12||!Array.isArray(r.plans)||r.plans.length>8)continue;
+     !Number.isSafeInteger(r.number)||r.number<1||r.number>12||!Array.isArray(r.plans)||r.plans.length>16)continue;
   const day=new Date(time+32400000).toISOString().slice(0,10),key=ticketRaceKey(day,r.domain,r.venue,r.number,time);
   if(r.day!==day)continue;
   if(map.has(key)){map.set(key,null);continue;}
