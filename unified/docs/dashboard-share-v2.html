@@ -50,16 +50,27 @@ footer button[aria-pressed=true]{box-shadow:none}
 .money .metric{font-variant-numeric:tabular-nums}
 @media(max-width:340px){header h1{font-size:18px}#theme-picker{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#main-tabs>button{flex:1 1 0;min-width:0;text-wrap:pretty}
+#training-panel{display:grid;gap:10px}.training-intro{margin:0;color:var(--muted);font-size:13px}
+.training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.training-grid>article{margin:0;min-width:0}
+.training-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}.training-heading h3{margin:0}
+.training-stat{font-variant-numeric:tabular-nums;margin-top:8px}.training-stat b{font-size:17px;color:var(--accent)}
+.training-state{font-size:13px;margin-top:8px}.training-note{font-size:13px;color:var(--muted)}.training-guidance{margin:0;border-top:1px solid var(--line)}
+.training-guidance>summary{padding-block:12px;min-height:44px;font-weight:750;font-size:13px}.training-guidance li{margin-block:4px}
+@media(max-width:379px){.training-grid{grid-template-columns:1fr}}
 </style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
 
 <section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
 <details id="race-advanced" class="filters"><summary>絞り込み</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface" aria-label="コース"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark" aria-label="予想の印"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
 <section id="returns-panel" hidden><div class="group tight"><div id="rival"></div><div id="family"></div><div id="period"></div><form id="range" hidden><input id="from" type="date" required aria-label="開始日"><input id="to" type="date" required aria-label="終了日"><button>適用</button></form><div id="return-scope"></div><details id="return-advanced" class="filters"><summary>集計の範囲を選ぶ</summary><div id="basis"></div></details></div><p id="return-note" class="note" role="status"></p><div id="return-cards" class="cards"></div></section>
+
+<section id="training-panel" hidden aria-labelledby="title"><p class="training-intro">予想AIの学習・検証状況。収支とは別の記録です。</p><div id="training-models" class="training-grid"></div><div id="training-kairi"></div><details class="training-guidance"><summary>表示の読み方</summary><ul class="training-note"><li>学習データ、候補の採点、採用判定は別の段階です。</li><li>採用記録があっても、本番の予想への反映は別途確認が必要です。</li><li>K.A.I.R.I.は人気と実力の差を研究します。未確認の情報は評価に使いません。</li></ul></details></section>
 <footer><nav id="main-tabs" aria-label="メイン画面"></nav></footer></main>
-<script type="application/json" id="friday-data">{"schema":2,"races":[],"summary":[]}</script><script>
+<script type="application/json" id="friday-data">{"schema":2,"races":[],"summary":[],"training":{"schema":1,"sourceAsOf":"2026-12-07T12:35:56.896456+00:00","models":[{"domain":"jra","training":"training_ready","eligible":48,"paired":25,"days":1,"decision":"held","reason":"insufficient_paired_races","promotionRecordedAt":null},{"domain":"nar","training":"training_ready","eligible":75,"paired":56,"days":3,"decision":"held","reason":"insufficient_paired_races","promotionRecordedAt":null}],"kairi":{"domain":"jra","paired":23,"days":1,"status":"insufficient_paired_results","researchOnly":true}}}</script><script>
 (()=>{"use strict";
 const arr=x=>Array.isArray(x)?x:[], id=x=>document.getElementById(x), n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
-const labels={race:"予想&結果",returns:"収支"},domains={all:"両方",jra:"中央",nar:"地方"};
+const labels={race:"予想&結果",returns:"収支",training:"AI育成"},domains={all:"両方",jra:"中央",nar:"地方"};
 const families={S:["S","標準配分"],G:["G","レース選別"],K:["K","1,000円"],GK:["GK","選別＋1,000円"]};
 const strategies={2:"複勝",3:"馬連・ワイド",4:"三連単ボックス",7:"5頭複勝"};
 const modes={upcoming:"これから",judging:"判定待ち",results:"結果"}, bases={verified:"照合済み合計",native:"本番記録",replay:"遡及試算",final_reference:"発走後オッズ参考"};
@@ -257,19 +268,53 @@ function returns(){
   out.append(c);
  }
 }
+
+function researchCard(title, state) {
+ const card=n("article"), head=n("div",null,"training-heading");head.append(n("h3",title),n("span",state,"pill"));card.append(head);return card;
+}
+function training() {
+ const models=id("training-models"), kairi=id("training-kairi"), snapshot=data?.training;
+ models.replaceChildren();kairi.replaceChildren();
+ const names={jra:"中央",nar:"地方"}, verdicts={held:"採用保留",promoted:"採用判定あり"};
+ const val=(x,unit)=>Number.isSafeInteger(x)&&x>=0?x.toLocaleString("ja-JP")+unit:"未確認";
+ for(const domain of ["jra","nar"]){
+  const m=arr(snapshot?.models).find(row=>row.domain===domain);
+  const status=!m?"記録なし":m.promotionRecordedAt?"採用記録あり":verdicts[m.decision]||(m.training==="training_ready"?"検証中":m.training==="insufficient_training"?"学習データ収集中":"状況未確認");
+  const card=researchCard("FRIDAY｜"+names[domain],status);models.append(card);
+  if(!m){card.append(n("p","公開できる育成状況はまだありません。","training-note"));continue;}
+  const stats=n("p",null,"training-stat");stats.append(n("small","予想を採点 "),n("b",val(m.paired,"R")),n("small"," ／ "+val(m.days,"開催日")));card.append(stats);
+  const stage=m.training==="training_ready"?"学習の準備条件を満たした":m.training==="insufficient_training"?"学習データ収集中":"学習状況未確認";
+  card.append(n("p","学習データ "+val(m.eligible,"R")+" · "+stage,"training-note"));
+  if(m.reason==="insufficient_paired_races")card.append(n("p","保留理由：採点したレースが不足。","training-note"));
+  if(m.reason==="insufficient_jst_days")card.append(n("p","保留理由：採点した開催日が不足。","training-note"));
+  if(m.reason==="promotion_disabled")card.append(n("p","自動採用は無効。","training-note"));
+  if(m.promotionRecordedAt)card.append(n("p","採用の記録 "+when(m.promotionRecordedAt)+"。本番反映はこの画面では未確認。","training-note"));
+  else if(m.decision==="promoted")card.append(n("p","評価上の採用判定です。本番反映は未確認。","training-note"));
+ }
+ const k=snapshot?.kairi, card=researchCard("K.A.I.R.I.｜人気と実力",!k?"記録なし":k.researchOnly?"研究中":"研究状況");
+ if(k){const stat=n("p",null,"training-stat");stat.append(n("small","中央 "),n("b",val(k.paired,"R")),n("small"," ／ "+val(k.days,"開催日")));card.append(stat);}
+ card.append(n("p",k?.researchOnly?"研究データのみ。本番の予想には配信していません。":"本番配信の有無は、この公開記録では確認できません。","training-note"));
+ if(k?.status==="insufficient_paired_results")card.append(n("p","検証用に照合できた結果が不足しています。","training-note"));
+ kairi.append(card);
+}
 function draw(){
- buttons("main-tabs","メイン画面",{race:labels.race,returns:labels.returns},R.tab,x=>{R.tab=x;draw();document.documentElement.scrollTop=0;});id("title").textContent=labels[R.tab];
- const syncTime=R.tab==="race"?data?.sourceAsOf:data?.summaryAsOf;
- id("sync").textContent=data?.unavailable?"同期できません":syncTime?(R.tab==="race"?"予想・結果 ":"収支 ")+when(syncTime)+(clock()-stamp(syncTime)>45*60000?" · 更新待ち":""):"読み込み中";
+ buttons("main-tabs","メイン画面",labels,R.tab,x=>{R.tab=x;draw();document.documentElement.scrollTop=0;});id("title").textContent=labels[R.tab];
+ const isRace=R.tab==="race", isTraining=R.tab==="training";
+ const syncTime=isRace?data?.sourceAsOf:isTraining?data?.training?.sourceAsOf:data?.summaryAsOf;
+ const failed=isRace?data?.raceError:isTraining?data?.trainingError:data?.summaryError;
+ let suffix=failed?" · 一時取得できず、前回の記録":clock()-stamp(syncTime)>(isTraining?36*3600000:45*60000)?" · 更新待ち":"";
+ if(R.tab==="returns"&&R.rival!=="friday"&&data?.marketError) suffix+=" · 市場の更新待ち";
+ id("sync").textContent=syncTime?(isRace?"予想・結果 ":isTraining?"育成の記録 ":"収支 ")+when(syncTime)+suffix:
+  failed?"現在、同期できません":isTraining?"公開済みの育成記録なし":"読み込み中";
  for(const k of Object.keys(labels))id(k+"-panel").hidden=R.tab!==k;
- if(R.tab==="race")races();else returns();
+ if(isRace)races();else if(isTraining)training();else returns();
 }
 id("range").addEventListener("submit",e=>{e.preventDefault();const a=id("from").value,b=id("to").value;if(!a||!b||a>b||b>jst(clock())){id("return-note").textContent="開始日と終了日を確認してください。";return;}R.range=[a,b];draw();});
 window.fridayUpdate=x=>{
  if(x?.schema!==2)return false;
  if(x.unavailable&&data?.asOf){data={...data,stale:true};draw();return false;}
  if(data?.asOf&&x.asOf&&stamp(x.asOf)<asOf())return false;
- data=x;draw();return true;
+ data={...x,training:x.training??data?.training};draw();return true;
 };
 draw();
 })();
@@ -304,20 +349,108 @@ function shareRaces_(d){
 
 
 const root='https://raw.githubusercontent.com/RYOkeiba/keiba-organism/main/unified/docs/';
+const safeEpoch=value=>typeof value==='string'&&value.length<=40&&/^20[0-9]{2}-[0-9]{2}-[0-9]{2}T.+(?:Z|[+-][0-9]{2}:[0-9]{2})$/.test(value)&&Number.isFinite(Date.parse(value))?Date.parse(value):null;
+const safeCount=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000?x:null;
+const oneOf=(x,v)=>v.includes(x)?x:null;
+function safeTraining(x){
+ const tt=safeEpoch(x?.sourceAsOf);
+ if(x?.schema!==1||tt===null||!Array.isArray(x.models)||x.models.length>2)return null;
+ const seen=new Set(), models=[];
+ for(const m of x.models){
+  if(!m||!['jra','nar'].includes(m.domain)||seen.has(m.domain))return null;
+  seen.add(m.domain);
+  const pt=safeEpoch(m.promotionRecordedAt);
+  models.push({domain:m.domain,training:oneOf(m.training,['training_ready','insufficient_training']),eligible:safeCount(m.eligible),
+   paired:safeCount(m.paired),days:safeCount(m.days),decision:oneOf(m.decision,['held','promoted']),
+   reason:oneOf(m.reason,['insufficient_paired_races','insufficient_jst_days','promotion_disabled','no_new_registered_challenger']),
+   promotionRecordedAt:pt!==null&&pt<=tt?m.promotionRecordedAt:null});
+ }
+ const k=x.kairi?.domain==='jra'?x.kairi:null;
+ if(!models.length&&!k)return null;
+ return {schema:1,sourceAsOf:x.sourceAsOf,models,kairi:k?{domain:'jra',paired:safeCount(k.paired),days:safeCount(k.days),
+  status:oneOf(k.status,['insufficient_paired_results']),researchOnly:k.researchOnly===true}:null};
+}
+const staleData={race:null,summary:null,market:null,training:null};
+const resumeKey='friday:public-snapshots:v5';
+function normalizedRows(rows) {
+ if(!Array.isArray(rows)||rows.length>4000)return null;
+ try{const clean=shareRows_(rows);return clean.length===rows.length?clean:null;}catch{return null;}
+}
+function raceCandidate(x) {
+ const time=safeEpoch(x?.updated);
+ if(time===null||!shareJpDate_(x.date)||!Array.isArray(x.races)||x.races.length>200)return null;
+ const clean=shareRaces_(x);
+ if(clean.length!==x.races.length)return null;
+ const keys=new Set(clean.map(r=>[r.domain,r.venue,r.number,r.start].join('|')));
+ if(keys.size!==clean.length)return null;
+ return {at:x.updated,day:x.date,items:clean};
+}
+function returnCandidate(x, what) {
+ const source=what==='summary'?'sourceAsOf':'marketSourceAsOf', field=what==='summary'?'summary':'marketSummary';
+ const time=safeEpoch(x?.[source]), published=safeEpoch(x?.asOf);
+ if(x?.schema!==2||time===null||published===null||time>published)return null;
+ const clean=normalizedRows(x[field]);return clean===null?null:{at:x[source],published:x.asOf,items:clean};
+}
+try{staleData.training=safeTraining(JSON.parse(document.getElementById('friday-data').textContent).training);}catch{}
+try{
+ const restore=JSON.parse(sessionStorage.getItem(resumeKey));
+ // The cached values stay in raw, expected schemas; project them before display.
+ staleData.race=raceCandidate(restore?.race);
+ staleData.summary=returnCandidate(restore?.summary,'summary');
+ staleData.market=returnCandidate(restore?.market,'market');
+ const t=safeTraining(restore?.training);
+ if(t&&(!staleData.training||safeEpoch(t.sourceAsOf)>safeEpoch(staleData.training.sourceAsOf)))staleData.training=t;
+}catch{}
 let busy=false;
+function adopt(name,candidate,raw){
+ if(!candidate)return false;
+ const previous=staleData[name];
+ const date=name==='race'?'at':name==='training'?'sourceAsOf':'at';
+ if(!previous||safeEpoch(candidate[date])>safeEpoch(previous[date])||
+    (name!=='race'&&name!=='training'&&safeEpoch(candidate[date])===safeEpoch(previous[date])&&safeEpoch(candidate.published)>safeEpoch(previous.published))){
+  if(name==='race'&&previous&&candidate.day<previous.day)return false;
+  staleData[name]=candidate;
+  // Persist only the validated public allowlist, never a raw upstream record.
+  try{
+   const saved=JSON.parse(sessionStorage.getItem(resumeKey)||'{}');
+   saved[name]=raw(candidate);
+   sessionStorage.setItem(resumeKey,JSON.stringify(saved));
+  }catch{}
+ }
+ return true;
+}
+const persistedRace=x=>({date:x.day,updated:x.at,races:x.items.map(r=>({
+ domain:r.domain,start:r.start,venue:r.venue,number:r.number,name:r.name,surface:r.surface,distance:r.distance,grade:r.grade,field_size:r.fieldSize,
+ prediction:{recorded:r.predictionRecorded,marks:r.marks},finish:r.finish.map(v=>({place:v.position,number:v.number,name:v.name})),cancelled:r.status==='cancelled'
+}))});
+const persistedReturn=which=>x=>({schema:2,asOf:x.published,[which==='summary'?'sourceAsOf':'marketSourceAsOf']:x.at,[which==='summary'?'summary':'marketSummary']:x.items});
+function showCurrent(fail={}){
+ const {race,summary,market,training}=staleData;
+ const updateTimes=[race?.at,summary?.published,market?.published].map(safeEpoch).filter(t=>t!==null);
+ return window.fridayUpdate({schema:2,asOf:updateTimes.length?new Date(Math.max(...updateTimes)).toISOString():null,
+  sourceAsOf:race?.at??null,summaryAsOf:summary?.at??null,marketSourceAsOf:market?.at??null,training,
+  races:race?.items??[],summary:summary?.items??[],marketSummary:market?.items??[],
+  raceError:fail.race===true,summaryError:fail.summary===true,marketError:fail.market===true,trainingError:fail.training===true,
+  unavailable:!race&&!summary&&fail.race===true&&fail.summary===true});
+}
+if(staleData.race||staleData.summary||staleData.market)showCurrent();
 async function refreshPublic(){
  if(document.hidden||busy)return;busy=true;
  try{
-  const read=async f=>{const r=await fetch(root+f,{credentials:'omit'});if(!r.ok)throw Error('feed');return await r.json();};
+  const read=async f=>{
+   const abort=new AbortController(), timeout=setTimeout(()=>abort.abort(),7000);
+   try{const r=await fetch(root+f,{credentials:'omit',signal:abort.signal});if(!r.ok)throw Error('feed');return await r.json();}finally{clearTimeout(timeout);}
+  };
   const [race,totals]=await Promise.allSettled([read('race-live.json'),read('dashboard-share-v2.json')]);
-  const d=race.status==='fulfilled'?race.value:{}, m=totals.status==='fulfilled'?totals.value:{};
-  if(!shareTime_(d.updated)&&!shareTime_(m.asOf))return window.fridayUpdate({schema:2,unavailable:true});
-  const raceAsOf=shareTime_(d.updated)?d.updated:null, summaryAsOf=shareTime_(m.sourceAsOf)?m.sourceAsOf:null, sourceAsOf=raceAsOf||summaryAsOf;
-  const timestamp=Math.max(Date.parse(raceAsOf)||0,Date.parse(m.asOf)||0);
-  window.fridayUpdate({schema:2,asOf:new Date(timestamp).toISOString(),sourceAsOf,summaryAsOf,marketSourceAsOf:shareTime_(m.marketSourceAsOf)?m.marketSourceAsOf:null,
-   races:shareRaces_(d),summary:m.schema===2?shareRows_(m.summary):[],marketSummary:m.schema===2?shareRows_(m.marketSummary):[],
-   stale:Date.now()-Date.parse(sourceAsOf)>45*60000});
- }catch(e){window.fridayUpdate({schema:2,unavailable:true});}finally{busy=false;}
+  const d=race.status==='fulfilled'?race.value:null, m=totals.status==='fulfilled'?totals.value:null;
+  const goodRace=adopt('race',raceCandidate(d),persistedRace), goodSummary=adopt('summary',returnCandidate(m,'summary'),persistedReturn('summary'));
+  const goodMarket=adopt('market',returnCandidate(m,'market'),persistedReturn('market'));
+  const goodTraining=adopt('training',safeTraining(m?.training),x=>x);
+  showCurrent({race:!goodRace,summary:!goodSummary,
+    market:!goodMarket&&(totals.status!=='fulfilled'||m?.marketSummary!=null||staleData.market!==null),
+    training:!goodTraining&&m?.training!=null});
+ }catch(e){showCurrent({race:true,summary:true,market:true,training:false});}finally{busy=false;}
 }
+
 refreshPublic();setInterval(refreshPublic,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublic();});
 </script></body></html>
