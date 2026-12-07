@@ -31,5 +31,12 @@ class MarginTests(unittest.TestCase):
             with self.subTest(kw=kw):
                 self.assertEqual(p.project_group(group(**kw), self.day), [])
 
+    def test_exact_tenth_against_official_time(self):
+        self.assertTrue(p.check_margin(38, "1:07.4", "1:03.6"))
+        self.assertFalse(p.check_margin(37, "1:07.4", "1:03.6"))
+        self.assertTrue(p.check_margin(0, "1:03.6", "1:03.6"))
+        with self.assertRaises(ValueError):
+            p.check_margin(0, "取消", "1:03.6")
+
     def test_reject_wrong_row_count(self):
         self.assertEqual(p.project_group(group()[:-1], self.day), [])

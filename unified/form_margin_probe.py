@@ -12,6 +12,22 @@ from .form_sources import nar_past
 CLOCK = re.compile(r"\d{1,2}:[0-5]\d\.\d(?: \d(?:\d)?(?:-\d{1,2})*)?(?: \d{2}\.\d)?")
 MARGIN = re.compile(r"(\d{1,2}\.\d) ([^\s].*)")
 PAST_COLUMNS = 5
+FINISH_CLOCK = re.compile(r"(\d{1,2}):([0-5]\d)\.(\d)")
+
+
+def check_margin(card_tenths: int, horse_time: str, winner_time: str) -> bool:
+    """Compare an already identity-matched official result in exact tenths."""
+    def tenths(text):
+        match = FINISH_CLOCK.fullmatch(nar.clean(text))
+        if not match:
+            raise ValueError("Missing or unrecognized official finish time")
+        m, sec, tenth = map(int, match.groups())
+        return 600 * m + 10 * sec + tenth
+
+    diff = tenths(horse_time) - tenths(winner_time)
+    if type(card_tenths) is not int or card_tenths < 0 or diff < 0:
+        raise ValueError("Invalid finish-time gap")
+    return diff == card_tenths
 
 
 def project_group(group, target_day):
