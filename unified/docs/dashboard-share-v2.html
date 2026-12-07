@@ -65,9 +65,11 @@ footer button[aria-pressed=true]{box-shadow:none}
 .history-tools{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:.05rem 0 .6rem}.history-tools label{font-size:.83rem;font-weight:700;display:flex;align-items:center;gap:.5rem}.history-tools select,.history-form input,.history-form button{min-height:44px}.history-tools select{width:auto;max-width:100%}.history-form:not([hidden]){display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.65rem}.history-form label{display:flex;align-items:center;gap:.3rem;flex:1 1 9rem;font-size:.8rem}.history-form input{min-width:0;width:100%}.history-group{grid-column:1/-1;margin:.8rem 0 0;font-size:.94rem}.history-info{margin:.3rem 0 .65rem}.history-info:empty{display:none}
 
 .ticket-detail{margin-top:6px;border-top:1px solid var(--line)}.ticket-detail>summary{min-height:44px;line-height:1.3;font-weight:750;font-size:13px;padding:13px 0;cursor:pointer}.ticket-panel{font-size:13px;margin-bottom:.5rem}.ticket-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:.4rem 0}.ticket-choice>button{font-size:12px;min-width:0}.ticket-lines{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.ticket-lines th,.ticket-lines td{padding:.35rem .28rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.ticket-lines th{font-size:12px;color:var(--muted)}.ticket-lines td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}.ticket-lines td:last-child,.ticket-lines th:last-child{text-align:right;white-space:nowrap}.ticket-total{font-weight:750;margin-top:.45rem}.ticket-next{width:100%;margin-top:.4rem}
+
+#race-participation{min-height:44px;padding-inline:.65rem;font-weight:740}.ticket-series{grid-template-columns:repeat(4,minmax(0,1fr))}.ticket-series>button{font-weight:760}
 </style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
 
-<section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
+<section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label><button type="button" id="race-participation" aria-pressed="false" aria-label="G参加のみ">G参加のみ</button></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
 <details id="race-advanced" class="filters"><summary>絞り込み</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface" aria-label="コース"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark" aria-label="予想の印"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
 <section id="returns-panel" hidden><div class="group tight"><div id="rival"></div><div id="family"></div><div id="period"></div><form id="range" hidden><input id="from" type="date" required aria-label="開始日"><input id="to" type="date" required aria-label="終了日"><button>適用</button></form><div id="return-scope"></div><details id="return-advanced" class="filters"><summary>集計の範囲を選ぶ</summary><div id="basis"></div></details></div><p id="return-note" class="note" role="status"></p><div id="return-cards" class="cards"></div></section>
 
@@ -105,7 +107,7 @@ const modeOf=r=>{
 const raceName=r=>r?.label||"—";
 const raceCourse={turf:"芝",dirt:"ダート",jump:"障害"};
 const raceMarks={"◎":"本命","○":"対抗","▲":"単穴","△":"連下","★":"注目"};
-const racePrefs={surface:"",mark:"",open:new Set(),quickKey:"",tickets:new Set(),ticketPrefs:new Map()};
+const racePrefs={surface:"",mark:"",gOnly:false,open:new Set(),quickKey:"",tickets:new Set(),ticketPrefs:new Map()};
 const raceHistory={period:"today",range:null,days:[],items:[],failed:0,pending:false,indexError:false,token:0};
 const shiftDate=(d,days)=>new Date(Date.parse(d+"T00:00:00Z")+days*86400000).toISOString().slice(0,10);
 const raceDayLabel=d=>d.slice(0,4)+"/"+d.slice(5).replace("-","/");
@@ -125,6 +127,9 @@ function readHistory(){
  },()=>{if(token===raceHistory.token){Object.assign(raceHistory,{pending:false,indexError:true});draw();}});
 }
 id("race-history-retry").addEventListener("click",readHistory);
+id("race-participation").addEventListener("click",()=>{
+ racePrefs.gOnly=!racePrefs.gOnly;R.limit=12;racePrefs.quickKey="";races();
+});
 id("race-period").addEventListener("change",e=>{
  const p=e.target.value,form=id("race-range");
  form.hidden=p!=="custom";
@@ -214,6 +219,9 @@ function renderRaceDetail(r) {
  }
  d.open=racePrefs.open.has(key);d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){ if(!racePrefs.open.has(key)&&racePrefs.open.size>=144)racePrefs.open.delete(racePrefs.open.values().next().value);racePrefs.open.add(key); }else racePrefs.open.delete(key);});return d;
 }
+const gHistoryIdentity=r=>[r.day,r.domain,r.venue,r.number,stamp(r.start)].join("|");
+const selectedG=(data,r,historySet,currentSet)=>r.status!=="cancelled"&&
+ (historySet.has(gHistoryIdentity(r))||(r.day===data?.gSelected?.date&&currentSet.has(r.publicId+"|"+stamp(r.start))));
 const ticketLabels={win:"単勝",place:"複勝",quinella:"馬連",wide:"ワイド",trifecta:"三連単"};
 function renderTicketDetails(r) {
  const key=raceKey(r), d=n("details",null,"ticket-detail"), panel=n("div",null,"ticket-panel");
@@ -232,16 +240,16 @@ function renderTicketDetails(r) {
   if(!d.isConnected)return;
   let state=racePrefs.ticketPrefs.get(key)??{family:"S",slot:"2",limit:12};
   const group=(label,options,active,action)=>{
-   const block=n("div",null,"ticket-choice");block.setAttribute("role","group");block.setAttribute("aria-label",label);
+   const block=n("div",null,label==="予算の系列"?"ticket-choice ticket-series":"ticket-choice");block.setAttribute("role","group");block.setAttribute("aria-label",label);
    for(const [v,t] of Object.entries(options)){const b=n("button",t);b.type="button";b.dataset.choice=v;b.setAttribute("aria-pressed",String(v===active));b.addEventListener("click",()=>{action(v);render();blockFocus(label,v);});block.append(b);}return block;
   };
   const blockFocus=(label,v)=>[...panel.querySelectorAll(".ticket-choice")].find(x=>x.getAttribute("aria-label")===label)?.querySelector('[data-choice="'+v+'"]')?.focus();
   const render=()=>{
    if(racePrefs.ticketPrefs.size>=80&&!racePrefs.ticketPrefs.has(key))racePrefs.ticketPrefs.delete(racePrefs.ticketPrefs.keys().next().value);
    racePrefs.ticketPrefs.set(key,state);
-   const family=group("予算の系列",Object.hasOwn(plans,"K2")||Object.hasOwn(plans,"K3")||Object.hasOwn(plans,"K4")||Object.hasOwn(plans,"K7")?{S:"標準配分",K:"少額配分"}:{S:"標準配分"},state.family,v=>{state={...state,family:v,limit:12};});
+   const family=group("予算の系列",{S:"S",G:"G",K:"K",GK:"GK"},state.family,v=>{state={...state,family:v,limit:12};});
    const variants=group("買い方",strategies,state.slot,v=>{state={...state,slot:v,limit:12};});
-   panel.replaceChildren(family,variants);
+   panel.replaceChildren(family,n("p",families[state.family][1],"note"),variants);
    const p=plans[state.family+state.slot];if(!p){panel.append(n("p","この買い方の配分は、公開記録で未確認です。","note"));return;}
    panel.append(n("p","合計 "+yen(p.reduce((a,x)=>a+x.amount,0))+" ・ "+p.length+"点","ticket-total"));
    const t=n("table",null,"ticket-lines"), h=n("thead"), tr=n("tr");
@@ -265,11 +273,14 @@ function renderTicketDetails(r) {
  return d;
 }
 function races(){
- const approvedG=new Set(data?.gSelected?.races?.map(x=>x.id+'|'+Date.parse(x.start))??[]);
+ const approvedG=new Set(data?.gSelected?.races?.map(x=>x.id+'|'+stamp(x.start))??[]);
+ const historicalG=new Set((data?.gHistory??[]).map(gHistoryIdentity));
+ const isG=r=>selectedG(data,r,historicalG,approvedG);
+ id("race-participation").setAttribute("aria-pressed",String(racePrefs.gOnly));
  buttons("race-mode","進行状態",{all:"すべて",...modes},R.mode,x=>{R.mode=x;R.limit=12;draw();});
  buttons("race-scope","開催区分",domains,R.raceScope,x=>{R.raceScope=x;R.venue="";R.limit=12;id("race-venue").value="";races();});
  const history=isHistory(), host=id("race-list"), all=arr(history?raceHistory.items:data?.races).filter(Boolean), source=all.filter(r=>R.raceScope==="all"||r.domain===R.raceScope);
- raceGlance(history?[]:source);
+ raceGlance(history?[]:racePrefs.gOnly?source.filter(isG):source);
  id("race-mode").querySelector('[data-key="upcoming"]').hidden=history;
  id("race-history-retry").hidden=!history||raceHistory.pending||(!raceHistory.indexError&&!raceHistory.failed);
  id("race-history-info").textContent=history?(raceHistory.pending?"過去の予想を読み込み中…":raceHistory.indexError?"公開履歴を取得できませんでした。":raceHistory.days.length+"開催日分の公開記録"+(raceHistory.failed?"（"+raceHistory.failed+"日分を取得できませんでした）":"")):"";
@@ -280,22 +291,22 @@ function races(){
   select.dataset.venues=JSON.stringify(venues);
  }
  select.value=R.venue;
- id("race-clear").hidden=!(R.query||R.venue||R.mode!=="all"||R.raceScope!=="all"||racePrefs.surface||racePrefs.mark);
+ id("race-clear").hidden=!(R.query||R.venue||R.mode!=="all"||R.raceScope!=="all"||racePrefs.surface||racePrefs.mark||racePrefs.gOnly);
  const order={upcoming:0,judging:1,results:2,unknown:3};
- const rows=source.filter(r=>(R.mode==="all"||modeOf(r)===R.mode)&&(!R.venue||venueOf(r)===R.venue)&&(!racePrefs.surface||r.surface===racePrefs.surface)&&
+ const rows=source.filter(r=>(!racePrefs.gOnly||isG(r))&&(R.mode==="all"||modeOf(r)===R.mode)&&(!R.venue||venueOf(r)===R.venue)&&(!racePrefs.surface||r.surface===racePrefs.surface)&&
  (racePrefs.mark===""||(racePrefs.mark==="any"?arr(r.marks).length>0:r.status!=="cancelled"&&arr(r.marks).length===0))&&matches(r,R.query)).sort((a,b)=>{
   const ma=modeOf(a), mb=modeOf(b);if(history&&a.day!==b.day)return b.day.localeCompare(a.day);return order[ma]-order[mb]||((stamp(a.start)||0)-(stamp(b.start)||0))*(ma==="results"?-1:1);
  });
  id("race-count").textContent=all.length?rows.length+"レース"+(rows.length>R.limit?"（"+R.limit+"件を表示）":""):"";
  host.replaceChildren();
- if(!rows.length){host.append(n("p",all.length?"条件に合うレースがありません。":history?(raceHistory.pending||raceHistory.indexError?"":raceHistory.failed?"取得できた公開記録はありません。":"この期間に公開されている過去の予想はありません。"):data?.asOf?"表示できるレースはありません。":data?.unavailable?"予想・結果を取得できませんでした。":"予想・結果を読み込み中です。","empty"));return;}
+ if(!rows.length){host.append(n("p",all.length?(racePrefs.gOnly?"この条件でG参加が確認できたレースはありません。":"条件に合うレースがありません。"):history?(raceHistory.pending||raceHistory.indexError?"":raceHistory.failed?"取得できた公開記録はありません。":"この期間に公開されている過去の予想はありません。"):data?.asOf?"表示できるレースはありません。":data?.unavailable?"予想・結果を取得できませんでした。":"予想・結果を読み込み中です。","empty"));return;}
  let headingDay="";
  for(const r of rows.slice(0,R.limit)){
   if(history&&r.day!==headingDay){headingDay=r.day;host.append(n("h2",raceDayLabel(r.day),"history-group"));}
   const c=n("article",null,"race-list-item"), h=n("div",null,"racehead"), sub=n("div",null,"markline"), m=modeOf(r);
   if(racePrefs.quickKey===raceKey(r)){c.dataset.raceFocus="1";c.tabIndex=-1;}
   const title=n("div",null,"race-title");title.append(n("h3",raceName(r)));
-  if(r.status!=="cancelled"&&r.day===data?.gSelected?.date&&approvedG.has(r.publicId+'|'+stamp(r.start)))title.append(n("span","G参加","g-badge"));
+  if(isG(r))title.append(n("span","G参加","g-badge"));
   h.append(title,n("span",showtime(r.start),"statusline"));c.append(h);
   const facts=n("div",null,"facts");
   const spec=[r.name,raceCourse[r.surface],r.distance?r.distance+"m":"",r.grade,r.fieldSize?r.fieldSize+"頭":""].filter(Boolean).join(" · ");
@@ -317,7 +328,7 @@ id("race-query").addEventListener("compositionend",e=>{R.query=e.target.value;R.
 id("race-venue").addEventListener("change",e=>{R.venue=e.target.value;R.limit=12;races();});
 id("race-surface").addEventListener("change",e=>{racePrefs.surface=e.target.value;R.limit=12;races();});
 id("race-mark").addEventListener("change",e=>{racePrefs.mark=e.target.value;R.limit=12;races();});
-id("race-clear").addEventListener("click",()=>{R.query="";R.venue="";R.mode="all";R.raceScope="all";R.limit=12;racePrefs.surface="";racePrefs.mark="";id("race-surface").value="";id("race-mark").value="";id("race-query").value="";id("race-venue").value="";races();id("race-query").focus();});
+id("race-clear").addEventListener("click",()=>{R.query="";R.venue="";R.mode="all";R.raceScope="all";R.limit=12;racePrefs.surface="";racePrefs.mark="";racePrefs.gOnly=false;id("race-surface").value="";id("race-mark").value="";id("race-query").value="";id("race-venue").value="";races();id("race-query").focus();});
 function ranges(){
  const end=jst(clock());if(R.period==="custom")return R.range;
  const days={today:0,yesterday:1,week:6,month:29}[R.period]||0;
@@ -475,6 +486,19 @@ function safeTraining(x){
  return {schema:1,sourceAsOf:x.sourceAsOf,models,kairi:k?{domain:'jra',paired:safeCount(k.paired),days:safeCount(k.days),
   status:oneOf(k.status,['insufficient_paired_results']),researchOnly:k.researchOnly===true}:null};
 }
+function safeGHistory(value){
+ if(!Array.isArray(value)||value.length>1500)return null;
+ const result=[], seen=new Set();
+ for(const r of value){
+  const time=safeEpoch(r?.start);
+  if(time===null||!["jra","nar"].includes(r.domain)||!/^[ぁ-んァ-ヶ一-龯々ー]{1,12}$/.test(r.venue??"")||
+     !Number.isSafeInteger(r.number)||r.number<1||r.number>12||new Date(time+32400000).toISOString().slice(0,10)!==r.day)return null;
+  const k=[r.day,r.domain,r.venue,r.number,time].join("|");
+  if(seen.has(k))return null;seen.add(k);
+  result.push({day:r.day,domain:r.domain,venue:r.venue,number:r.number,start:new Date(time).toISOString()});
+ }
+ return result;
+}
 function safeGSelection(value){
  if(!value||!shareJpDate_(value.date)||!Array.isArray(value.races)||value.races.length>200)return null;
  const races=[], seen=new Set();
@@ -504,7 +528,7 @@ function returnCandidate(x, what) {
  const source=what==='summary'?'sourceAsOf':'marketSourceAsOf', field=what==='summary'?'summary':'marketSummary';
  const time=safeEpoch(x?.[source]), published=safeEpoch(x?.asOf);
  if(x?.schema!==2||time===null||published===null||time>published)return null;
- const clean=normalizedRows(x[field]);return clean===null?null:{at:x[source],published:x.asOf,items:clean,...(what==='summary'?{gSelected:safeGSelection(x.gSelected)}:{})};
+ const clean=normalizedRows(x[field]);return clean===null?null:{at:x[source],published:x.asOf,items:clean,...(what==='summary'?{gSelected:safeGSelection(x.gSelected),gHistory:safeGHistory(x.gHistory)}:{})};
 }
 try{staleData.training=safeTraining(JSON.parse(document.getElementById('friday-data').textContent).training);}catch{}
 try{
@@ -523,7 +547,7 @@ function adopt(name,candidate,raw){
  const date=name==='race'?'at':name==='training'?'sourceAsOf':'at';
  if(!previous||safeEpoch(candidate[date])>safeEpoch(previous[date])||
     (name!=='race'&&name!=='training'&&safeEpoch(candidate[date])===safeEpoch(previous[date])&&
-      (safeEpoch(candidate.published)>safeEpoch(previous.published)||(name==='summary'&&safeEpoch(candidate.published)===safeEpoch(previous.published)&&!previous.gSelected&&candidate.gSelected)))){
+      (safeEpoch(candidate.published)>safeEpoch(previous.published)||(name==='summary'&&safeEpoch(candidate.published)===safeEpoch(previous.published)&&(!previous.gSelected&&candidate.gSelected||!previous.gHistory&&candidate.gHistory))))){
   if(name==='race'&&previous&&candidate.day<previous.day)return false;
   staleData[name]=candidate;
   // Persist only the validated public allowlist, never a raw upstream record.
@@ -539,12 +563,12 @@ const persistedRace=x=>({date:x.day,updated:x.at,races:x.items.map(r=>({
  domain:r.domain,id:r.publicId?r.domain+':'+r.publicId+':'+r.start:null,start:r.start,venue:r.venue,number:r.number,name:r.name,surface:r.surface,distance:r.distance,grade:r.grade,field_size:r.fieldSize,
  prediction:{recorded:r.predictionRecorded,marks:r.marks},finish:r.finish.map(v=>({place:v.position,number:v.number,name:v.name})),cancelled:r.status==='cancelled'
 }))});
-const persistedReturn=which=>x=>({schema:2,asOf:x.published,[which==='summary'?'sourceAsOf':'marketSourceAsOf']:x.at,[which==='summary'?'summary':'marketSummary']:x.items,...(which==='summary'&&x.gSelected?{gSelected:x.gSelected}:{})});
+const persistedReturn=which=>x=>({schema:2,asOf:x.published,[which==='summary'?'sourceAsOf':'marketSourceAsOf']:x.at,[which==='summary'?'summary':'marketSummary']:x.items,...(which==='summary'?{gSelected:x.gSelected,gHistory:x.gHistory}:{})});
 function showCurrent(fail={}){
  const {race,summary,market,training}=staleData;
  const updateTimes=[race?.at,summary?.published,market?.published].map(safeEpoch).filter(t=>t!==null);
  return window.fridayUpdate({schema:2,asOf:updateTimes.length?new Date(Math.max(...updateTimes)).toISOString():null,
-  sourceAsOf:race?.at??null,summaryAsOf:summary?.at??null,marketSourceAsOf:market?.at??null,training,gSelected:summary?.gSelected??null,
+  sourceAsOf:race?.at??null,summaryAsOf:summary?.at??null,marketSourceAsOf:market?.at??null,training,gSelected:summary?.gSelected??null,gHistory:summary?.gHistory??null,
   races:race?.items??[],summary:summary?.items??[],marketSummary:market?.items??[],
   raceError:fail.race===true,summaryError:fail.summary===true,marketError:fail.market===true,trainingError:fail.training===true,
   unavailable:!race&&!summary&&fail.race===true&&fail.summary===true});
@@ -556,7 +580,7 @@ async function read(f){
 }
 const historyCache=new Map(), historyJobs=new Map();
 const paperSlots={S2_core_low_variance:"S2",S3_quinella_wide_focus:"S3"};
-const capFor=s=>s[0]==="S"?10000:s.endsWith("4")?6000:1000;
+const capFor=s=>/^(?:G|S)[2347]$/.test(s)?10000:s.endsWith("4")?6000:1000;
 const paperKinds={win:1,place:1,quinella:2,wide:2,trifecta:3};
 function allowTicketRows(rows, slot, nested=false){
  if(!Array.isArray(rows)||!rows.length||rows.length>60)return null;
@@ -614,7 +638,7 @@ function setExtraPlans(source){
   if(map.has(key)){map.set(key,null);continue;}
   const a={},used=new Set();
   for(const p of r.plans){
-   if(!/^[SK][2347]$/.test(p?.slot))continue;
+   if(!/^(?:GK|G|S|K)[2347]$/.test(p?.slot))continue;
    if(used.has(p.slot)){delete a[p.slot];continue;}
    used.add(p.slot);const items=allowTicketRows(Array.isArray(p.rows)?p.rows.map(q=>Array.isArray(q)&&q.length===3?{kind:q[0],numbers:q[1],amount:q[2]}:null):null,p.slot);
    if(items)a[p.slot]=items;
@@ -627,6 +651,7 @@ window.fridayTicketPlans=async r=>{
  const start=safeEpoch(r?.start),k=ticketRaceKey(r.day,r.domain,r.venue,r.number,start);
  if(!r.predictionRecorded||!arrTicketMarks(r.marks))return {};
  const extra=extraPaperPlans.get(k)??{};
+ if(extra.S2&&extra.S3)return extra;
  try{return {...(await getPublicPlans()).get(k),...extra};}
  catch(e){if(Object.keys(extra).length)return extra;throw e;}
 };
