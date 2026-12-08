@@ -97,7 +97,8 @@ header .theme-menu{grid-area:1/2/3/3;align-self:center;position:relative}
 @media(max-width:350px){#race-mode button{padding-inline:2px;font-size:.77rem}.race-jump{padding-inline:6px}}
 
 /* Keep reading and touch order consistent without changing data or other tabs. */
-#race-panel .race-back{justify-self:start;min-height:44px;padding:7px 12px}
+#race-panel .race-back{grid-column:1/-1;justify-self:start;align-self:start;min-height:44px;padding:7px 12px}
+#race-panel [data-race-focus]{grid-column:1/-1}
 #race-panel .race-jump{min-height:44px}
 #race-panel .race-list-item{scroll-margin-block:12px 72px;min-width:0}
 #race-panel .race-list-item:focus-visible,#race-panel button:focus-visible,#race-panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -113,7 +114,7 @@ header .theme-menu{grid-area:1/2/3/3;align-self:center;position:relative}
 #race-panel .race-market-grid small{font-size:.76rem;color:var(--muted)}
 #race-panel .race-market-grid strong{font-size:.86rem}
 #race-panel .race-market-details>summary{min-height:44px;padding-block:12px;font-size:.8rem;color:var(--accent)}
-#race-panel .race-market-details td{overflow-wrap:anywhere}
+#race-panel .race-market-details td{overflow-wrap:anywhere}.race-market-details .ticket-lines td:nth-child(2){white-space:normal}
 #race-panel .race-detail>summary,#race-panel .ticket-detail>summary{min-height:44px}
 @media(min-width:700px){
  #race-panel .race-controls{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:10px;align-items:center}
