@@ -74,7 +74,8 @@ footer button[aria-pressed=true]{box-shadow:none}
 @media(max-width:375px){.academy-avatar{width:76px;height:76px}.academy-hero{grid-template-columns:76px minmax(0,1fr);gap:8px}.academy-card{padding:9px}.academy-name{font-size:17px}}
 @media(min-width:680px){.academy-card{padding:14px 17px}.academy-avatar{width:112px;height:112px}.academy-hero{grid-template-columns:112px minmax(0,1fr);gap:18px}}
 .race-timing{display:grid;gap:3px;margin:6px 0 3px;padding:5px 7px;border-inline-start:2px solid var(--line);background:var(--chip);border-radius:4px;font-size:12px}.race-timing p{margin:0;display:flex;gap:3px 7px;align-items:baseline;flex-wrap:wrap}.race-timing b{font-variant-numeric:tabular-nums}.race-timing small{font-size:11px}
-</style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
+.refresh-controls{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.refresh-controls button{min-height:44px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--chip);font:inherit;font-size:13px;white-space:nowrap}.refresh-controls button[aria-disabled="true"]{opacity:.7;cursor:progress}.refresh-feedback{font-size:12px;margin:0}.refresh-feedback:empty{display:none}
+</style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p><div class="refresh-controls"><button id="refresh-view" type="button" aria-disabled="false">情報更新</button><p id="refresh-feedback" class="note refresh-feedback" role="status"></p></div></header>
 
 <section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label><button type="button" id="race-participation" aria-pressed="false" aria-label="G参加のみ">G参加のみ</button></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
 <details id="race-advanced" class="filters"><summary>絞り込み</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface" aria-label="コース"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark" aria-label="予想の印"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
@@ -119,21 +120,24 @@ const raceHistory={period:"today",range:null,days:[],items:[],failed:0,pending:f
 const shiftDate=(d,days)=>new Date(Date.parse(d+"T00:00:00Z")+days*86400000).toISOString().slice(0,10);
 const raceDayLabel=d=>d.slice(0,4)+"/"+d.slice(5).replace("-","/");
 const isHistory=()=>raceHistory.period!=="today";
-function readHistory(){
+function readHistory(force=false){
  const token=++raceHistory.token,today=jst(clock());
- Object.assign(raceHistory,{days:[],items:[],failed:0,indexError:false,pending:isHistory()});
- R.limit=12;R.venue="";racePrefs.quickKey="";
- if(R.mode==="upcoming"&&isHistory())R.mode="all";
+ if(force){raceHistory.pending=true;}else{
+  Object.assign(raceHistory,{days:[],items:[],failed:0,indexError:false,pending:isHistory()});
+  R.limit=12;R.venue="";racePrefs.quickKey="";
+  if(R.mode==="upcoming"&&isHistory())R.mode="all";
+ }
  draw();
  if(!isHistory())return;
  const period=raceHistory.period;
  const [from,to]=period==="custom"?raceHistory.range:period==="yesterday"?[shiftDate(today,-1),shiftDate(today,-1)]:[shiftDate(today,period==="week"?-7:-30),shiftDate(today,-1)];
- window.fridayRaceArchive(from,to,today).then(x=>{
-  if(token!==raceHistory.token)return;
-  Object.assign(raceHistory,x,{pending:false});draw();
- },()=>{if(token===raceHistory.token){Object.assign(raceHistory,{pending:false,indexError:true});draw();}});
+ return window.fridayRaceArchive(from,to,today,force).then(x=>{
+  if(token!==raceHistory.token)return false;
+  if(force&&x.failed){Object.assign(raceHistory,{pending:false,failed:x.failed});draw();return false;}
+  Object.assign(raceHistory,x,{pending:false});draw();return !x.failed;
+ },()=>{if(token===raceHistory.token){Object.assign(raceHistory,{pending:false,indexError:true});draw();}return false;});
 }
-id("race-history-retry").addEventListener("click",readHistory);
+id("race-history-retry").addEventListener("click",()=>readHistory());
 id("race-participation").addEventListener("click",()=>{
  racePrefs.gOnly=!racePrefs.gOnly;R.limit=12;racePrefs.quickKey="";races();
 });
@@ -458,9 +462,10 @@ const academy={unit:"jra",data:null,loading:false,failed:false,open:new Set(),se
 const academyNum=x=>Number.isSafeInteger(x)&&x>=0?x:null;
 const academyCount=(x,u)=>academyNum(x)===null?"未確認":x.toLocaleString("ja-JP")+u;
 function loadAcademy(force=false){
- if(academy.loading||(!force&&(academy.failed||academy.data&&Date.now()-academy.seenAt<180000)))return;
+ if(academy.loading)return academy.job;
+ if(!force&&(academy.failed||academy.data&&Date.now()-academy.seenAt<180000))return;
  academy.loading=true;academy.failed=false;
- window.fridayAcademy(force).then(d=>{academy.data=d;academy.seenAt=Date.now();},()=>{academy.failed=true;}).finally(()=>{academy.loading=false;if(R.tab==="training")draw();});
+ return academy.job=window.fridayAcademy(force).then(d=>{academy.data=d;academy.seenAt=Date.now();return true;},()=>{academy.failed=true;return false;}).finally(()=>{academy.job=null;academy.loading=false;if(R.tab==="training")draw();});
 }
 id("academy-retry").addEventListener("click",()=>{loadAcademy(true);training();});
 function academyMeter(label,value,goal,units){
@@ -530,6 +535,26 @@ function training(){
  academyDetails(id("academy-guide"),unit+"-guide","世代と判定の読み方",academyList(expl));
  if(!academy.loading&&!academy.failed){loadAcademy();if(academy.loading){msg.textContent="最新の育成記録を確認中…";id("academy-retry").hidden=true;}}
 }
+let manualRefresh=null;
+id("refresh-view").addEventListener("click",()=>{
+ if(manualRefresh)return;
+ const tab=R.tab, rival=R.rival, history=tab==="race"&&isHistory(), button=id("refresh-view"), feedback=id("refresh-feedback");
+ button.setAttribute("aria-disabled","true");button.textContent="更新中…";feedback.textContent="";
+ manualRefresh=(async()=>{
+  if(tab==="training"){
+   if(academy.loading)await academy.job;
+   return loadAcademy(true);
+  }
+  const publicJob=window.fridayRefreshPublic(true);
+  const archived=history?readHistory(true):null;
+  const result=await publicJob;
+  if(history)return (await archived)&&(!racePrefs.gOnly||result.summary);
+  if(tab==="race")return result.race&&result.summary;
+  return (rival==="market"||result.summary)&&(rival==="friday"||result.market);
+ })().then(ok=>{feedback.textContent=ok?"最新の公開情報を確認しました":"更新できませんでした。少し待って再試行できます。";},()=>{feedback.textContent="更新できませんでした。少し待って再試行できます。";}).finally(()=>{
+  manualRefresh=null;button.setAttribute("aria-disabled","false");button.textContent="情報更新";
+ });
+});
 function draw(){
  buttons("main-tabs","メイン画面",labels,R.tab,x=>{R.tab=x;draw();document.documentElement.scrollTop=0;});id("title").textContent=labels[R.tab];
  const isRace=R.tab==="race", isTraining=R.tab==="training";
@@ -659,7 +684,7 @@ try{
  const t=safeTraining(restore?.training);
  if(t&&(!staleData.training||safeEpoch(t.sourceAsOf)>safeEpoch(staleData.training.sourceAsOf)))staleData.training=t;
 }catch{}
-let busy=false;
+let refreshJob=null;
 function adopt(name,candidate,raw){
  if(!candidate)return false;
  const previous=staleData[name];
@@ -693,9 +718,9 @@ function showCurrent(fail={}){
   unavailable:!race&&!summary&&fail.race===true&&fail.summary===true});
 }
 if(staleData.race||staleData.summary||staleData.market)showCurrent();
-async function read(f){
+async function read(f,force=false){
  const abort=new AbortController(), timeout=setTimeout(()=>abort.abort(),7000);
- try{const r=await fetch(root+f,{credentials:'omit',signal:abort.signal});if(!r.ok)throw Error('feed');return await r.json();}finally{clearTimeout(timeout);}
+ try{const r=await fetch(root+f,{credentials:'omit',signal:abort.signal,cache:force?'reload':'default'});if(!r.ok)throw Error('feed');return await r.json();}finally{clearTimeout(timeout);}
 }
 const historyCache=new Map(), historyJobs=new Map();
 const paperSlots={S2_core_low_variance:"S2",S3_quinella_wide_focus:"S3"};
@@ -721,7 +746,7 @@ let publicPlans=null,publicPlansJob=null,extraPaperPlans=new Map(), dashboardRea
 function readPublicDashboard(force=false){
  if(dashboardRead)return dashboardRead;
  if(!force&&dashboardRaw&&Date.now()-dashboardRaw.at<180000)return Promise.resolve(dashboardRaw.value);
- dashboardRead=read("dashboard_data.json").then(value=>{dashboardRaw={at:Date.now(),value};return value;}).finally(()=>{dashboardRead=null;});return dashboardRead;
+ dashboardRead=read("dashboard_data.json",force).then(value=>{dashboardRaw={at:Date.now(),value};return value;}).finally(()=>{dashboardRead=null;});return dashboardRead;
 }
 const academySafeInt=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max?x:null;
 const knownModel=x=>typeof x==='string'&&/^[a-z0-9_]{1,70}$/.test(x)?x:null;
@@ -813,16 +838,16 @@ const arrTicketMarks=m=>Array.isArray(m)&&m.length>0;
 const validCalendar=s=>typeof s==='string'&&/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(s)&&
  Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 let archiveIndex=null,indexJob=null;
-const getArchiveIndex=()=>archiveIndex&&Date.now()-archiveIndex.fetched<180000?Promise.resolve(archiveIndex.days):
- (indexJob??=read('race-archive/index.json').then(x=>{
+const getArchiveIndex=(force=false)=>!force&&archiveIndex&&Date.now()-archiveIndex.fetched<180000?Promise.resolve(archiveIndex.days):
+ (indexJob??=read('race-archive/index.json',force).then(x=>{
   if(!Array.isArray(x?.days)||x.days.length>1000)throw Error('index');
   const days=[...new Set(x.days.filter(validCalendar))].sort().reverse();
   archiveIndex={days,fetched:Date.now()};return days;
  }).finally(()=>{indexJob=null;}));
-function archiveDay(day){
- if(historyCache.has(day)&&Date.now()-historyCache.get(day).fetched<180000)return Promise.resolve(historyCache.get(day).items);
+function archiveDay(day,force=false){
+ if(!force&&historyCache.has(day)&&Date.now()-historyCache.get(day).fetched<180000)return Promise.resolve(historyCache.get(day).items);
  if(historyJobs.has(day))return historyJobs.get(day);
- const p=read('race-archive/'+day+'.json').then(x=>{
+ const p=read('race-archive/'+day+'.json',force).then(x=>{
   const y=raceCandidate(x);
   if(!y||y.day!==day||y.items.some(r=>new Date(Date.parse(r.start)+32400000).toISOString().slice(0,10)!==day))throw Error('wrong archive');
   const items=y.items.map(r=>r.predictionRecorded? r:{...r,marks:[]});
@@ -831,17 +856,18 @@ function archiveDay(day){
  }).finally(()=>{historyJobs.delete(day);});
  historyJobs.set(day,p);return p;
 }
-window.fridayRaceArchive=async (from,to,today)=>{
+window.fridayRaceArchive=async (from,to,today,force=false)=>{
  if(![from,to,today].every(validCalendar)||from>to||to>=today||(Date.parse(to)-Date.parse(from))/86400000>=30)throw Error('range');
- const wanted=(await getArchiveIndex()).filter(x=>x>=from&&x<=to&&x<today), histories=[];
- for(let i=0;i<wanted.length;i+=4)histories.push(...await Promise.allSettled(wanted.slice(i,i+4).map(archiveDay)));
+ const wanted=(await getArchiveIndex(force)).filter(x=>x>=from&&x<=to&&x<today), histories=[];
+ for(let i=0;i<wanted.length;i+=4)histories.push(...await Promise.allSettled(wanted.slice(i,i+4).map(day=>archiveDay(day,force))));
  return {days:wanted.filter((_,i)=>histories[i].status==='fulfilled'),
   items:histories.flatMap(x=>x.status==='fulfilled'?x.value:[]),failed:histories.filter(x=>x.status!=='fulfilled').length,indexError:false};
 };
-async function refreshPublic(){
- if(document.hidden||busy)return;busy=true;
- try{
-  const [race,totals]=await Promise.allSettled([read('race-live.json'),read('dashboard-share-v2.json')]);
+async function refreshPublic(force=false){
+ if(document.hidden&&!force)return;
+ if(refreshJob){if(!force)return refreshJob;await refreshJob;return refreshPublic(true);}
+ refreshJob=(async()=>{try{
+  const [race,totals]=await Promise.allSettled([read('race-live.json',force),read('dashboard-share-v2.json',force)]);
   const d=race.status==='fulfilled'?race.value:null, m=totals.status==='fulfilled'?totals.value:null;
   if(m?.schema===2)setExtraPlans(m.paperPlans);
   const goodRace=adopt('race',raceCandidate(d),persistedRace), goodSummary=adopt('summary',returnCandidate(m,'summary'),persistedReturn('summary'));
@@ -850,8 +876,11 @@ async function refreshPublic(){
   showCurrent({race:!goodRace,summary:!goodSummary,
     market:!goodMarket&&(totals.status!=='fulfilled'||m?.marketSummary!=null||staleData.market!==null),
     training:!goodTraining&&m?.training!=null});
- }catch(e){showCurrent({race:true,summary:true,market:true,training:false});}finally{busy=false;}
+   return {race:goodRace,summary:goodSummary,market:goodMarket};
+ }catch(e){showCurrent({race:true,summary:true,market:true,training:false});return {race:false,summary:false,market:false};}})().finally(()=>{refreshJob=null;});
+ return refreshJob;
 }
+window.fridayRefreshPublic=refreshPublic;
 
 refreshPublic();setInterval(refreshPublic,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublic();});
 </script></body></html>
