@@ -4,8 +4,8 @@
 |区分|予定|発走前取得|結果取得|除外・未確認|取消|累計適格|
 |---|---:|---:|---:|---:|---:|---:|
 |JRA|70|0|0|0|0|48|
-|NAR|155|89|83|0|0|110|
-|TOTAL|225|89|83|0|0|158|
+|NAR|155|89|84|0|0|111|
+|TOTAL|225|89|84|0|0|159|
 
 ## 公式番組の公表範囲
 |日付（JST）|JRA|NAR|
@@ -31,18 +31,18 @@ JRA: 稼働モデル uniform_no_training_v1。適格学習 48件（学習済み�
 active: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 uniform: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 logistic: LogLoss 2.53100 → 3.06774、Brier 0.91948 → 1.01691
-NAR: 稼働モデル uniform_no_training_v1。適格学習 110件（学習済み）、候補 race_relative_calibrated_v4、比較 85件。比較件数不足。
-active: LogLoss 2.36883 → 2.06316、Brier 0.90540 → 0.84642
-uniform: LogLoss 2.36883 → 2.06316、Brier 0.90540 → 0.84642
-logistic: LogLoss 2.31453 → 2.06316、Brier 0.89683 → 0.84642
+NAR: 稼働モデル uniform_no_training_v1。適格学習 111件（学習済み）、候補 race_relative_calibrated_v4、比較 86件。比較件数不足。
+active: LogLoss 2.36917 → 2.07234、Brier 0.90545 → 0.84842
+uniform: LogLoss 2.36917 → 2.07234、Brier 0.90545 → 0.84842
+logistic: LogLoss 2.31357 → 2.07234、Brier 0.89664 → 0.84842
 
 
 ## 事後の定量診断研究（Layer A/B）
 独立した事後診断。事前封印された昇格用レースを除外し、本番判定や配分を書き換えません。
-診断入力コミット: be31b8e4a31d07ecffa0ef56cf85f420d4d1ecf1。候補取得 44 R、封印済み除外 122 R。
-定量診断データSHA: 920df293567f5b4b6ec72024d32d738884814b6481cfe5cda56fa0046a53eb15
+診断入力コミット: 8c2d494bb33303fb9fefac13a2b5aeb4d9a0cec3。候補取得 45 R、封印済み除外 125 R。
+定量診断データSHA: 34637bbe46129b5d93c23dbe113942ee927f847f5428f9c5bcfbf6cf724892c5
 JRA: 適格精算 20 R、採点 0 R / 0 開催日。判定なし（標本不足または未計測）。
-NAR: 適格精算 24 R、採点 0 R / 0 開催日。判定なし（標本不足または未計測）。
+NAR: 適格精算 25 R、採点 0 R / 0 開催日。判定なし（標本不足または未計測）。
 仮説 6 件、PR候補 0 件。
 
 
