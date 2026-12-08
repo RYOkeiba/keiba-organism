@@ -291,11 +291,9 @@ function expectedBeforePost(r) {
  };
  const runner=firstPulse(off-(r.domain==="jra"?50:35)*minute,off-5*minute,15,7);
  const forecast=runner===null?null:runner+3*minute;
- // FRIDAY's standalone G ticks are :18/:48. Other workflow triggers can run earlier.
+ // G starts after a confirmed forecast is detected; old scheduled runs remain a backup.
  // The G engine accepts only opportunities strictly more than 2 min before post.
- const cutoff=off-2*minute;
- const normalG=forecast===null?null:firstPulse(forecast,cutoff-1,30,18);
- return {forecast,normalG,cutoff};
+ return {forecast,cutoff:off-2*minute};
 }
 function forecastTiming(r, isG){
  const t=expectedBeforePost(r);
@@ -312,11 +310,11 @@ function forecastTiming(r, isG){
  else if(t.forecast!==null)
   line("予想完了の目安",whenMs(t.forecast)+"ごろ",now>t.forecast?"反映待ち":"");
  else line("予想完了の目安","未確認","");
- if(isG)line("G判断","参加を確認","完了時刻は非表示");
+ if(isG)line("G判断","参加を確認","");
  else if(now>=t.cutoff)line("G判断","未確認","未表示は見送りとは限りません");
- else if(t.normalG!==null)
-  line("G判断完了の目安",whenMs(t.normalG)+"〜"+whenMs(t.cutoff),"予想の反映次第");
- else line("G判断の締切",whenMs(t.cutoff),"予想の反映次第");
+ else if(Number.isFinite(prediction)&&arr(r.marks).length)
+  line("G判断","反映待ち","判断の締切 "+whenMs(t.cutoff));
+ else line("G判断","予想確定後に自動判定","判断の締切 "+whenMs(t.cutoff));
  return display;
 }
 function races(){
