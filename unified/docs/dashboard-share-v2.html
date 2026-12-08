@@ -75,10 +75,30 @@ footer button[aria-pressed=true]{box-shadow:none}
 @media(min-width:680px){.academy-card{padding:14px 17px}.academy-avatar{width:112px;height:112px}.academy-hero{grid-template-columns:112px minmax(0,1fr);gap:18px}}
 .race-timing{display:grid;gap:3px;margin:6px 0 3px;padding:5px 7px;border-inline-start:2px solid var(--line);background:var(--chip);border-radius:4px;font-size:12px}.race-timing p{margin:0;display:flex;gap:3px 7px;align-items:baseline;flex-wrap:wrap}.race-timing b{font-variant-numeric:tabular-nums}.race-timing small{font-size:11px}
 .refresh-controls{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.refresh-controls button{min-height:44px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--chip);font:inherit;font-size:13px;white-space:nowrap}.refresh-controls button[aria-disabled="true"]{opacity:.7;cursor:progress}.refresh-feedback{font-size:12px;margin:0}.refresh-feedback:empty{display:none}
-</style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p><div class="refresh-controls"><button id="refresh-view" type="button" aria-disabled="false">情報更新</button><p id="refresh-feedback" class="note refresh-feedback" role="status"></p></div></header>
 
-<section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label><button type="button" id="race-participation" aria-pressed="false" aria-label="G参加のみ">G参加のみ</button></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
-<details id="race-advanced" class="filters"><summary>絞り込み</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface" aria-label="コース"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark" aria-label="予想の印"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
+/* Compact race list, with optional controls moved off the reading path. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header .theme-menu{grid-area:1/2/3/3;align-self:center;position:relative}
+.theme-menu>summary{min-height:44px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:.82rem;font-weight:700;white-space:nowrap}
+.theme-menu[open]>.theme-control{position:absolute;inset-inline-end:0;top:calc(100% + 5px);z-index:6;box-shadow:0 8px 24px #0004}
+.race-controls{margin-block:7px;padding:7px}
+.race-controls #race-mode{margin:0 0 6px}
+.race-controls .history-tools{margin-bottom:5px}
+#race-mode button[data-count]::after{content:attr(data-count);margin-inline-start:.35em;opacity:.85;font-size:.73em;font-variant-numeric:tabular-nums}
+.race-timing{padding:4px 8px}
+.race-timing-more>summary{cursor:pointer;min-height:35px;display:list-item;padding-block:8px;color:var(--accent);font-weight:700}
+.race-timing-more p{margin:2px 0}
+.race-title h3{font-size:1rem;margin:0}
+.racehead .statusline,.race-jump-main{font-variant-numeric:tabular-nums}
+.markline .chip{display:inline-flex;align-items:baseline;gap:.32em}
+.mark-id{white-space:nowrap;font-variant-numeric:tabular-nums}
+.markline .mark-primary{background:var(--active);box-shadow:inset 0 0 0 1px var(--line)}
+.mark-horse{min-width:0}
+@media(max-width:350px){#race-mode button{padding-inline:2px;font-size:.77rem}.race-jump{padding-inline:6px}}
+</style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><details class="theme-menu"><summary>表示設定</summary><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label></details><p id="sync" class="note" role="status"></p><div class="refresh-controls"><button id="refresh-view" type="button" aria-label="全タブの情報更新" aria-disabled="false">情報更新</button><p id="refresh-feedback" class="note refresh-feedback" role="status"></p></div></header>
+
+<section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight race-controls"><div id="race-mode"></div><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label><button type="button" id="race-participation" aria-pressed="false" aria-label="G参加のみ">G参加のみ</button></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div>
+<details id="race-advanced" class="filters"><summary>開催区分・コースなどで絞る</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface" aria-label="コース"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark" aria-label="予想の印"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress sr-only" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
 <section id="returns-panel" hidden><div class="group tight"><div id="rival"></div><div id="family"></div><div id="period"></div><form id="range" hidden><input id="from" type="date" required aria-label="開始日"><input id="to" type="date" required aria-label="終了日"><button>適用</button></form><div id="return-scope"></div><details id="return-advanced" class="filters"><summary>集計の範囲を選ぶ</summary><div id="basis"></div></details></div><p id="return-note" class="note" role="status"></p><div id="return-cards" class="cards"></div></section>
 
 <section id="training-panel" hidden aria-labelledby="title"><div id="training-game" class="academy"><div class="academy-nav" id="academy-select" role="group" aria-label="育成するAI"></div><p class="academy-message note" id="academy-message" role="status"></p><button type="button" id="academy-retry" class="academy-retry" hidden>育成記録を更新</button><div id="academy-hero"></div><div id="academy-quest"></div><div id="academy-learning"></div><div id="academy-guide"></div></div></section>
@@ -178,6 +198,9 @@ function raceGlance(source){
  const host=id("race-glance"), counts=id("race-progress");
  const pending=source.filter(r=>modeOf(r)==="judging").length, upcoming=source.filter(r=>modeOf(r)==="upcoming").length;
  const finished=source.filter(r=>arr(r.finish).length).length, cancels=source.filter(r=>r.status==="cancelled").length;
+ for(const [mode,count] of [["upcoming",upcoming],["judging",pending],["results",finished+cancels]]){
+  const button=id("race-mode").querySelector('[data-key="'+mode+'"]');if(button)button.dataset.count=String(count);
+ }
  const chronological=[...source].sort((a,b)=>(stamp(a.start)||0)-(stamp(b.start)||0));
  const next=chronological.find(r=>modeOf(r)==="upcoming");
  const recent=chronological.filter(r=>arr(r.finish).length).pop();
@@ -365,6 +388,7 @@ function forecastTiming(r, isG, isNotSelected){
   const p=n("p");p.append(n("span",label),n("b",status));if(note)p.append(n("small",note));display.append(p);
  };
  const now=clock(), prediction=stamp(r.predictionRecorded);
+ const recorded=Number.isFinite(prediction)&&arr(r.marks).length;
  if(Number.isFinite(prediction)&&arr(r.marks).length)
   line("予想完了",whenMs(prediction),"印の記録時刻");
  else if(t.forecast!==null)
@@ -381,6 +405,14 @@ function forecastTiming(r, isG, isNotSelected){
   if(second!==null)line("G二次判断",whenMs(second)+"ごろ","未判定だけ再確認");
   line("G判断の締切",whenMs(t.cutoff),"");
  }
+ const headline=display.firstElementChild;
+ const rest=[...display.children].slice(1);
+ if(rest.length){
+  const detail=n("details",null,"race-timing-more");
+  const summary=n("summary","G判断の時刻");
+  detail.append(summary,...rest);display.append(detail);
+ }
+ if(headline&&recorded)headline.classList.add("race-timing-confirmed");
  return display;
 }
 function races(){
@@ -432,7 +464,11 @@ function races(){
   if(facts.childElementCount)c.append(facts);
   if(!history&&m==="upcoming"){const times=forecastTiming(r,isG(r),isNotSelected(r));if(times)c.append(times);}
   if(arr(r.finish).length)c.append(n("p",r.finish.map(x=>x.position+"着 "+x.number+(x.name?" "+x.name:"")).join(" ・ "),"finishline"));
-  for(const x of arr(r.marks).slice(0,5))if(Number.isSafeInteger(x.number)&&/^[◎○▲△★]$/.test(x.mark||""))sub.append(n("span",x.mark+" "+x.number+(x.name?" "+x.name:""),"chip"));
+  for(const x of arr(r.marks).slice(0,5))if(Number.isSafeInteger(x.number)&&/^[◎○▲△★]$/.test(x.mark||"")){
+   const chip=n("span",null,"chip");chip.append(n("b",x.mark+" "+x.number,"mark-id"),n("span",x.name||"","mark-horse"));
+   if(x.mark==="◎")chip.classList.add("mark-primary");
+   sub.append(chip);
+  }
   if(sub.childElementCount)c.append(sub);else if(r.status!=="cancelled")c.append(n("small","発走前の印なし","race-marks-none"));
   if(r.status!=="cancelled")c.append(renderRaceDetail(r),renderTicketDetails(r,isNotSelected(r)));
   host.append(c);
@@ -592,24 +628,26 @@ function training(){
  if(!academy.loading&&!academy.failed){loadAcademy();if(academy.loading){msg.textContent="最新の育成記録を確認中…";id("academy-retry").hidden=true;}}
 }
 let manualRefresh=null;
+function refreshAllPanes(){
+ const history=isHistory()?readHistory(true):Promise.resolve(true);
+ const publicJob=window.fridayRefreshPublic(true);
+ const study=(async()=>{if(academy.loading)await academy.job;return loadAcademy(true);})();
+ return Promise.allSettled([publicJob,study,history]).then(([feeds,studyResult,historyResult])=>{
+  const f=feeds.status==="fulfilled"?feeds.value:{};
+  return {race:f.race&&f.summary&&historyResult.status==="fulfilled"&&historyResult.value===true,
+    returns:Boolean(f.summary)&&Boolean(f.market||!data?.marketSourceAsOf),
+    training:studyResult.status==="fulfilled"&&studyResult.value===true};
+ });
+}
+window.fridayRefreshAllPanes=refreshAllPanes;
 id("refresh-view").addEventListener("click",()=>{
  if(manualRefresh)return;
- const tab=R.tab, rival=R.rival, history=tab==="race"&&isHistory(), button=id("refresh-view"), feedback=id("refresh-feedback");
- const fingerprint=()=>tab==="training"?academy.data?.time??null:tab==="returns"?JSON.stringify([rival==="market"?null:data?.summaryAsOf,rival==="market"?null:data?.summary,rival==="friday"?null:data?.marketSourceAsOf,rival==="friday"?null:data?.marketSummary]):history?JSON.stringify([raceHistory.items,data?.gHistory]):JSON.stringify([data?.sourceAsOf,data?.gSelected,data?.gNotSelected]);
- const before=fingerprint();
+ const button=id("refresh-view"), feedback=id("refresh-feedback");
  button.setAttribute("aria-disabled","true");button.textContent="更新中…";feedback.textContent="";
- manualRefresh=(async()=>{
-  if(tab==="training"){
-   if(academy.loading)await academy.job;
-   return loadAcademy(true);
-  }
-  const publicJob=window.fridayRefreshPublic(true);
-  const archived=history?readHistory(true):null;
-  const result=await publicJob;
-  if(history)return (await archived)&&(!racePrefs.gOnly||result.summary);
-  if(tab==="race")return result.race&&result.summary;
-  return (rival==="market"||result.summary)&&(rival==="friday"||result.market);
- })().then(ok=>{feedback.textContent=ok?(before===fingerprint()?"確認済み：公開データに変更なし":"最新の公開情報を反映しました"):"更新できませんでした。少し待って再試行できます。";},()=>{feedback.textContent="更新できませんでした。少し待って再試行できます。";}).finally(()=>{
+ manualRefresh=refreshAllPanes().then(status=>{
+  const missed=Object.keys(labels).filter(x=>!status[x]).map(x=>labels[x]);
+  feedback.textContent=missed.length?"再取得できなかったタブ："+missed.join("、")+"。前回の記録がある場合は引き続き表示します。":"全タブの最新情報を確認しました。";
+ },()=>{feedback.textContent="更新できませんでした。少し待って再試行できます。";}).finally(()=>{
   manualRefresh=null;button.setAttribute("aria-disabled","false");button.textContent="情報更新";
  });
 });
@@ -948,7 +986,7 @@ async function refreshPublic(force=false){
  refreshJob=(async()=>{try{
   const [race,totals]=await Promise.allSettled([read('race-live.json',force),read('dashboard-share-v2.json',force)]);
   const d=race.status==='fulfilled'?race.value:null, m=totals.status==='fulfilled'?totals.value:null;
-  if(m?.schema===2)setExtraPlans(m.paperPlans);
+  if(m?.schema===2){setExtraPlans(m.paperPlans);if(force)publicPlans=null;}
   const goodRace=adopt('race',raceCandidate(d),persistedRace), goodSummary=adopt('summary',returnCandidate(m,'summary'),persistedReturn('summary'));
   const goodMarket=adopt('market',returnCandidate(m,'market'),persistedReturn('market'));
   const goodTraining=adopt('training',safeTraining(m?.training),x=>x);
@@ -961,5 +999,5 @@ async function refreshPublic(force=false){
 }
 window.fridayRefreshPublic=refreshPublic;
 
-refreshPublic();setInterval(refreshPublic,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublic();});
+window.fridayRefreshAllPanes?.();setInterval(refreshPublic,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublic();});
 </script></body></html>
