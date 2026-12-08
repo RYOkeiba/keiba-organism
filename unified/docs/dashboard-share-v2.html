@@ -60,6 +60,7 @@ footer button[aria-pressed=true]{box-shadow:none}
 .training-guidance>summary{padding-block:12px;min-height:44px;font-weight:750;font-size:13px}.training-guidance li{margin-block:4px}
 @media(max-width:379px){.training-grid{grid-template-columns:1fr}}
 .race-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
+.g-badge-muted.g-badge{color:var(--muted);background:transparent;border-color:var(--line)}
 .g-badge{display:inline-flex;align-items:center;border:1px solid var(--accent);background:var(--active);color:var(--accent);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:800;white-space:nowrap}
 
 .history-tools{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:.05rem 0 .6rem}.history-tools label{font-size:.83rem;font-weight:700;display:flex;align-items:center;gap:.5rem}.history-tools select,.history-form input,.history-form button{min-height:44px}.history-tools select{width:auto;max-width:100%}.history-form:not([hidden]){display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.65rem}.history-form label{display:flex;align-items:center;gap:.3rem;flex:1 1 9rem;font-size:.8rem}.history-form input{min-width:0;width:100%}.history-group{grid-column:1/-1;margin:.8rem 0 0;font-size:.94rem}.history-info{margin:.3rem 0 .65rem}.history-info:empty{display:none}
@@ -295,7 +296,7 @@ function expectedBeforePost(r) {
  // The G engine accepts only opportunities strictly more than 2 min before post.
  return {forecast,cutoff:off-2*minute};
 }
-function forecastTiming(r, isG){
+function forecastTiming(r, isG, isNotSelected){
  const t=expectedBeforePost(r);
  if(!t)return null;
  const whenMs=ms=>showtime(new Date(ms).toISOString());
@@ -311,6 +312,7 @@ function forecastTiming(r, isG){
   line("予想完了の目安",whenMs(t.forecast)+"ごろ",now>t.forecast?"反映待ち":"");
  else line("予想完了の目安","未確認","");
  if(isG)line("G判断","参加を確認","");
+ else if(isNotSelected){}
  else if(now>=t.cutoff)line("G判断","未確認","未表示は見送りとは限りません");
  else {
   const first=t.forecast!==null&&t.forecast<t.cutoff?t.forecast:null;
@@ -326,6 +328,9 @@ function races(){
  const approvedG=new Set(data?.gSelected?.races?.map(x=>x.id+'|'+stamp(x.start))??[]);
  const historicalG=new Set((data?.gHistory??[]).map(gHistoryIdentity));
  const isG=r=>selectedG(data,r,historicalG,approvedG);
+ const negativeG=new Set(data?.gNotSelected?.races?.map(x=>x.id+'|'+stamp(x.start))??[]);
+ const isNotSelected=r=>r.status!=="cancelled"&&!isG(r)&&
+   r.day===data?.gNotSelected?.date&&negativeG.has(r.publicId+"|"+stamp(r.start));
  id("race-participation").setAttribute("aria-pressed",String(racePrefs.gOnly));
  buttons("race-mode","進行状態",{all:"すべて",...modes},R.mode,x=>{R.mode=x;R.limit=12;draw();});
  buttons("race-scope","開催区分",domains,R.raceScope,x=>{R.raceScope=x;R.venue="";R.limit=12;id("race-venue").value="";races();});
@@ -357,6 +362,7 @@ function races(){
   if(racePrefs.quickKey===raceKey(r)){c.dataset.raceFocus="1";c.tabIndex=-1;}
   const title=n("div",null,"race-title");title.append(n("h3",raceName(r)));
   if(isG(r))title.append(n("span","G参加","g-badge"));
+  else if(isNotSelected(r))title.append(n("span","G未選択","g-badge g-badge-muted"));
   h.append(title,n("span",showtime(r.start),"statusline"));c.append(h);
   const facts=n("div",null,"facts");
   const spec=[r.name,raceCourse[r.surface],r.distance?r.distance+"m":"",r.grade,r.fieldSize?r.fieldSize+"頭":""].filter(Boolean).join(" · ");
@@ -364,7 +370,7 @@ function races(){
   if(r.status==="cancelled")facts.append(n("span","中止","pill"));
   else if(R.mode==="all"&&m!=="results"&&m!=="unknown")facts.append(n("small",modes[m]));
   if(facts.childElementCount)c.append(facts);
-  if(!history&&m==="upcoming"){const times=forecastTiming(r,isG(r));if(times)c.append(times);}
+  if(!history&&m==="upcoming"){const times=forecastTiming(r,isG(r),isNotSelected(r));if(times)c.append(times);}
   if(arr(r.finish).length)c.append(n("p",r.finish.map(x=>x.position+"着 "+x.number+(x.name?" "+x.name:"")).join(" ・ "),"finishline"));
   for(const x of arr(r.marks).slice(0,5))if(Number.isSafeInteger(x.number)&&/^[◎○▲△★]$/.test(x.mark||""))sub.append(n("span",x.mark+" "+x.number+(x.name?" "+x.name:""),"chip"));
   if(sub.childElementCount)c.append(sub);else if(r.status!=="cancelled")c.append(n("small","発走前の印なし","race-marks-none"));
@@ -641,7 +647,7 @@ function returnCandidate(x, what) {
  const source=what==='summary'?'sourceAsOf':'marketSourceAsOf', field=what==='summary'?'summary':'marketSummary';
  const time=safeEpoch(x?.[source]), published=safeEpoch(x?.asOf);
  if(x?.schema!==2||time===null||published===null||time>published)return null;
- const clean=normalizedRows(x[field]);return clean===null?null:{at:x[source],published:x.asOf,items:clean,...(what==='summary'?{gSelected:safeGSelection(x.gSelected),gHistory:safeGHistory(x.gHistory)}:{})};
+ const clean=normalizedRows(x[field]);return clean===null?null:{at:x[source],published:x.asOf,items:clean,...(what==='summary'?{gSelected:safeGSelection(x.gSelected),gNotSelected:safeGSelection(x.gNotSelected),gHistory:safeGHistory(x.gHistory)}:{})};
 }
 try{staleData.training=safeTraining(JSON.parse(document.getElementById('friday-data').textContent).training);}catch{}
 try{
@@ -660,7 +666,7 @@ function adopt(name,candidate,raw){
  const date=name==='race'?'at':name==='training'?'sourceAsOf':'at';
  if(!previous||safeEpoch(candidate[date])>safeEpoch(previous[date])||
     (name!=='race'&&name!=='training'&&safeEpoch(candidate[date])===safeEpoch(previous[date])&&
-      (safeEpoch(candidate.published)>safeEpoch(previous.published)||(name==='summary'&&safeEpoch(candidate.published)===safeEpoch(previous.published)&&(!previous.gSelected&&candidate.gSelected||!previous.gHistory&&candidate.gHistory))))){
+      (safeEpoch(candidate.published)>safeEpoch(previous.published)||(name==='summary'&&safeEpoch(candidate.published)===safeEpoch(previous.published)&&(!previous.gSelected&&candidate.gSelected||!previous.gHistory&&candidate.gHistory||!previous.gNotSelected&&candidate.gNotSelected))))){
   if(name==='race'&&previous&&candidate.day<previous.day)return false;
   staleData[name]=candidate;
   // Persist only the validated public allowlist, never a raw upstream record.
@@ -676,12 +682,12 @@ const persistedRace=x=>({date:x.day,updated:x.at,races:x.items.map(r=>({
  domain:r.domain,id:r.publicId?r.domain+':'+r.publicId+':'+r.start:null,start:r.start,venue:r.venue,number:r.number,name:r.name,surface:r.surface,distance:r.distance,grade:r.grade,field_size:r.fieldSize,
  prediction:{recorded:r.predictionRecorded,marks:r.marks},finish:r.finish.map(v=>({place:v.position,number:v.number,name:v.name})),cancelled:r.status==='cancelled'
 }))});
-const persistedReturn=which=>x=>({schema:2,asOf:x.published,[which==='summary'?'sourceAsOf':'marketSourceAsOf']:x.at,[which==='summary'?'summary':'marketSummary']:x.items,...(which==='summary'?{gSelected:x.gSelected,gHistory:x.gHistory}:{})});
+const persistedReturn=which=>x=>({schema:2,asOf:x.published,[which==='summary'?'sourceAsOf':'marketSourceAsOf']:x.at,[which==='summary'?'summary':'marketSummary']:x.items,...(which==='summary'?{gSelected:x.gSelected,gNotSelected:x.gNotSelected,gHistory:x.gHistory}:{})});
 function showCurrent(fail={}){
  const {race,summary,market,training}=staleData;
  const updateTimes=[race?.at,summary?.published,market?.published].map(safeEpoch).filter(t=>t!==null);
  return window.fridayUpdate({schema:2,asOf:updateTimes.length?new Date(Math.max(...updateTimes)).toISOString():null,
-  sourceAsOf:race?.at??null,summaryAsOf:summary?.at??null,marketSourceAsOf:market?.at??null,training,gSelected:summary?.gSelected??null,gHistory:summary?.gHistory??null,
+  sourceAsOf:race?.at??null,summaryAsOf:summary?.at??null,marketSourceAsOf:market?.at??null,training,gSelected:summary?.gSelected??null,gNotSelected:summary?.gNotSelected??null,gHistory:summary?.gHistory??null,
   races:race?.items??[],summary:summary?.items??[],marketSummary:market?.items??[],
   raceError:fail.race===true,summaryError:fail.summary===true,marketError:fail.market===true,trainingError:fail.training===true,
   unavailable:!race&&!summary&&fail.race===true&&fail.summary===true});
