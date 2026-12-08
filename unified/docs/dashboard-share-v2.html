@@ -539,6 +539,8 @@ let manualRefresh=null;
 id("refresh-view").addEventListener("click",()=>{
  if(manualRefresh)return;
  const tab=R.tab, rival=R.rival, history=tab==="race"&&isHistory(), button=id("refresh-view"), feedback=id("refresh-feedback");
+ const fingerprint=()=>tab==="training"?academy.data?.time??null:tab==="returns"?JSON.stringify([rival==="market"?null:data?.summaryAsOf,rival==="market"?null:data?.summary,rival==="friday"?null:data?.marketSourceAsOf,rival==="friday"?null:data?.marketSummary]):history?JSON.stringify([raceHistory.items,data?.gHistory]):JSON.stringify([data?.sourceAsOf,data?.gSelected,data?.gNotSelected]);
+ const before=fingerprint();
  button.setAttribute("aria-disabled","true");button.textContent="更新中…";feedback.textContent="";
  manualRefresh=(async()=>{
   if(tab==="training"){
@@ -551,7 +553,7 @@ id("refresh-view").addEventListener("click",()=>{
   if(history)return (await archived)&&(!racePrefs.gOnly||result.summary);
   if(tab==="race")return result.race&&result.summary;
   return (rival==="market"||result.summary)&&(rival==="friday"||result.market);
- })().then(ok=>{feedback.textContent=ok?"最新の公開情報を確認しました":"更新できませんでした。少し待って再試行できます。";},()=>{feedback.textContent="更新できませんでした。少し待って再試行できます。";}).finally(()=>{
+ })().then(ok=>{feedback.textContent=ok?(before===fingerprint()?"確認済み：公開データに変更なし":"最新の公開情報を反映しました"):"更新できませんでした。少し待って再試行できます。";},()=>{feedback.textContent="更新できませんでした。少し待って再試行できます。";}).finally(()=>{
   manualRefresh=null;button.setAttribute("aria-disabled","false");button.textContent="情報更新";
  });
 });
@@ -718,9 +720,11 @@ function showCurrent(fail={}){
   unavailable:!race&&!summary&&fail.race===true&&fail.summary===true});
 }
 if(staleData.race||staleData.summary||staleData.market)showCurrent();
+let manualRequestSeq=0;
 async function read(f,force=false){
+ const address=root+f+(force?'?friday_refresh='+Date.now().toString(36)+'-'+(++manualRequestSeq):'');
  const abort=new AbortController(), timeout=setTimeout(()=>abort.abort(),7000);
- try{const r=await fetch(root+f,{credentials:'omit',signal:abort.signal,cache:force?'reload':'default'});if(!r.ok)throw Error('feed');return await r.json();}finally{clearTimeout(timeout);}
+ try{const r=await fetch(address,{credentials:'omit',signal:abort.signal,cache:force?'no-store':'default'});if(!r.ok)throw Error('feed');return await r.json();}finally{clearTimeout(timeout);}
 }
 const historyCache=new Map(), historyJobs=new Map();
 const paperSlots={S2_core_low_variance:"S2",S3_quinella_wide_focus:"S3"};
