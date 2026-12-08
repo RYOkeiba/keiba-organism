@@ -312,9 +312,14 @@ function forecastTiming(r, isG){
  else line("予想完了の目安","未確認","");
  if(isG)line("G判断","参加を確認","");
  else if(now>=t.cutoff)line("G判断","未確認","未表示は見送りとは限りません");
- else if(Number.isFinite(prediction)&&arr(r.marks).length)
-  line("G判断","反映待ち","判断の締切 "+whenMs(t.cutoff));
- else line("G判断","予想確定後に自動判定","判断の締切 "+whenMs(t.cutoff));
+ else {
+  const first=t.forecast!==null&&t.forecast<t.cutoff?t.forecast:null;
+  const second=first!==null&&first+5*60000<t.cutoff?first+5*60000:null;
+  const waiting=Number.isFinite(prediction)&&arr(r.marks).length;
+  line("G一次判断",first===null?"予想確定後":whenMs(first)+"ごろ",waiting?"反映待ち":"予想確定後に判定");
+  if(second!==null)line("G二次判断",whenMs(second)+"ごろ","未判定だけ再確認");
+  line("G判断の締切",whenMs(t.cutoff),"");
+ }
  return display;
 }
 function races(){
