@@ -1,24 +1,95 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>F.R.I.D.A.Y.｜競馬モニター</title><style>
-:root{color-scheme:dark;--bg:#101824;--panel:#172433;--line:#324553;--ink:#edf5f7;--muted:#abbcc9;--accent:#82e1ca;--active:#183c40;--bad:#ffaab7}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>F.R.I.D.A.Y.｜競馬モニター</title><script>
+(()=>{"use strict";
+ const root=document.documentElement,key="friday:appearance:v1";
+ const valid=x=>["system","light","dark"].includes(x)?x:"system";
+ let value="system";try{value=valid(localStorage.getItem(key));}catch{}
+ const apply=x=>{value=valid(x);if(value==="system")root.removeAttribute("data-theme");else root.dataset.theme=value;};
+ apply(value);
+ addEventListener("DOMContentLoaded",()=>{const picker=document.getElementById("theme-picker");if(!picker)return;
+  picker.value=value;
+  picker.addEventListener("change",()=>{apply(picker.value);try{localStorage.setItem(key,value);}catch{}});
+  addEventListener("storage",e=>{if(e.key===key||e.key===null){apply(e.newValue);picker.value=value;}});
+ });
+})();
+</script><style>
+:root{color-scheme:dark;--bg:#101824;--panel:#172433;--line:#324553;--ink:#edf5f7;--muted:#abbcc9;--accent:#82e1ca;--active:#183c40;--bad:#ffaab7;--chip:#1b2b3b;--focus:#a2f1df;--toolbar:#101824}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 system-ui,sans-serif}main{max-width:870px;margin:auto;padding:16px 13px calc(90px + env(safe-area-inset-bottom,0px))}
 h1{font-size:22px;margin:1px 0}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.14em}h3,p{margin:4px 0}small,.note{color:var(--muted)}.note{font-size:13px;margin:6px 0}
-.buttons{display:flex;gap:5px;margin:7px 0}.buttons button{flex:1}.group{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px;margin:9px 0}button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;min-width:0;padding:5px;font-size:13px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button[aria-pressed=true]{color:var(--accent);background:var(--active);border-color:var(--accent);font-weight:800}.buttons button b,.buttons button small{display:block}.buttons button small{font-size:10px;overflow-wrap:anywhere}
+.buttons{display:flex;gap:5px;margin:7px 0}.buttons button{flex:1}.group{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:7px;margin:9px 0}button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;min-width:0;padding:5px;font-size:13px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}button[aria-pressed=true]{color:var(--accent);background:var(--active);border-color:var(--accent);font-weight:800}.buttons button b,.buttons button small{display:block}.buttons button small{font-size:10px;overflow-wrap:anywhere}
 footer{position:fixed;z-index:4;bottom:0;inset-inline:0;border-top:1px solid var(--line);background:var(--bg);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}footer nav.buttons{max-width:870px;margin:auto}footer button{min-height:53px;border-color:transparent;font-weight:750}footer button[aria-pressed=true]{border-top:2px solid var(--accent)}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}article{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:10px;margin-bottom:7px;overflow-wrap:anywhere}article h3{font-size:16px}.row{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}.pill{border:1px solid var(--line);color:var(--accent);border-radius:15px;padding:3px 8px;font-size:11px}.money{font-variant-numeric:tabular-nums}.metric{font-size:18px;font-weight:800;color:var(--accent)}.negative{color:var(--bad)}.markline{display:flex;gap:6px;flex-wrap:wrap;color:var(--accent);font-weight:700}.chip{background:#1b2b3b;padding:3px 7px;border-radius:6px}.raceList{display:grid;gap:2px}.empty{padding:22px 12px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}summary{color:var(--accent);cursor:pointer}form{display:flex;gap:5px;flex-wrap:wrap}form input{flex:1;min-width:105px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}article{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:10px;margin-bottom:7px;overflow-wrap:anywhere}article h3{font-size:16px}.row{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}.pill{border:1px solid var(--line);color:var(--accent);border-radius:15px;padding:3px 8px;font-size:11px}.money{font-variant-numeric:tabular-nums}.metric{font-size:18px;font-weight:800;color:var(--accent)}.negative{color:var(--bad)}.markline{display:flex;gap:6px;flex-wrap:wrap;color:var(--accent);font-weight:700}.chip{background:var(--chip);padding:3px 7px;border-radius:6px}.raceList{display:grid;gap:2px}.empty{padding:22px 12px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}summary{color:var(--accent);cursor:pointer}form{display:flex;gap:5px;flex-wrap:wrap}form input{flex:1;min-width:105px}
 @media(min-width:670px){.raceList{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-inline:22px}.cards article{padding:13px 16px}}
-</style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y. · 共有用</div><h1 id="title">予想&amp;結果</h1><p id="sync" class="note" role="status"></p></header>
-<section id="race-panel"><div id="race-glance" class="cards"></div><div class="group"><div id="race-mode"></div><details><summary>区分・戦略で絞る</summary><div id="race-scope"></div><div id="race-strategy"></div><div id="race-gate"></div><div id="race-cash"></div></details></div><div id="race-list" class="raceList" aria-live="polite"></div></section>
-<section id="returns-panel" hidden><div class="group"><div id="period"></div><form id="range" hidden><input id="from" type="date" required aria-label="開始日"><input id="to" type="date" required aria-label="終了日"><button>適用</button></form><div id="return-scope"></div><div id="rival"></div><div id="family"></div><div id="basis"></div></div><p id="return-note" class="note" role="status"></p><div id="return-cards" class="cards" aria-live="polite"></div></section>
-<section id="training-panel" hidden><div id="training-list"></div></section>
+#race-strategy,#race-gate,#race-cash{display:none!important}header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}header h1{font-size:20px}header .note{margin:0}#race-mode{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,28%);gap:6px}.toolbar input,.toolbar select{width:100%;font-size:16px;background:var(--bg);padding:6px 9px}.countline{display:flex;justify-content:space-between;align-items:center;min-height:34px;gap:8px}.countline button{padding:4px 10px;min-height:44px}.filters>summary,.money summary{min-height:44px;line-height:42px}.group.tight{margin-block:6px}.raceList article{margin:0}.raceList{gap:7px;margin-top:7px}.statusline{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.racehead{display:flex;justify-content:space-between;align-items:center;gap:8px}.racehead h3{margin:0}.markline{margin-top:6px;gap:4px}.chip{padding:2px 6px;font-size:13px}.finishline{margin-top:6px}.money{min-width:0}.money>p:first-child{margin-top:0}.metric small{font-size:12px;font-weight:500;margin-right:4px}.resultmore{grid-column:1/-1}.resultmore button{width:100%}button:disabled{opacity:.52}.empty{grid-column:1/-1}#return-cards.compare{grid-template-columns:1fr}#return-cards.compare article{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#return-cards.compare h3{grid-column:1/-1}#return-cards.compare .money+ .money{border-left:1px solid var(--line);padding-left:8px}@media(min-width:900px){#return-cards.compare{grid-template-columns:1fr 1fr}}@media(max-width:340px){.cards{gap:5px}article{padding:7px}.money .metric{font-size:16px}.toolbar select{font-size:15px}}
+#race-advanced,#return-advanced{padding-inline:6px}.filter-label{margin-top:5px}.facts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.money .detailgrid{display:grid;grid-template-columns:1fr;gap:0}.money summary{display:list-item}.race-marks-none{font-size:12px}.money .line-kpis{margin-bottom:4px}
+
+#race-glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:7px}
+#race-glance[hidden]{display:none!important}#race-glance>div{min-width:0}
+.race-jump{display:grid;align-content:center;text-align:start;min-width:0;min-height:55px;width:100%;padding:5px 8px;line-height:1.28}
+.race-jump small{font-size:11px;line-height:1.25}.race-jump-main{font-size:13px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px}.race-jump-main strong{font-size:14px}
+.race-jump-off{padding:5px 8px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px}
+.race-progress{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;font-size:12px;color:var(--muted);padding-inline:2px}.race-progress b{color:var(--ink)}
+.race-extras{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-block:6px}.race-extras label{display:grid;gap:3px;min-width:0;color:var(--muted);font-size:12px}.race-extras select{padding:5px 6px}
+.race-detail{margin-top:6px;border-top:1px solid var(--line)}.race-detail>summary{min-height:44px;line-height:1.28;padding-block:13px;font-size:13px;font-weight:700}
+.race-detail dl{font-size:13px;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0 0 6px}.race-detail dt{color:var(--muted)}.race-detail dd{margin:0}
+.race-detail ol{padding:0;list-style:none;margin:3px 0 8px;display:grid;gap:3px}.race-detail li{display:flex;align-items:baseline;gap:8px;font-size:13px;min-width:0}.race-detail li b{color:var(--accent);min-width:2.7em}.race-detail h4{font-size:13px;margin:9px 0 2px}.race-list-item{scroll-margin-block:13px}
+
+:root[data-theme="light"]{color-scheme:light;--bg:#f2f5f7;--panel:#fff;--line:#9ba9b5;--ink:#152531;--muted:#405463;--accent:#075b4e;--active:#e1f0eb;--bad:#a31f38;--chip:#edf3f6;--focus:#045f89;--toolbar:#fff}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#f2f5f7;--panel:#fff;--line:#9ba9b5;--ink:#152531;--muted:#405463;--accent:#075b4e;--active:#e1f0eb;--bad:#a31f38;--chip:#edf3f6;--focus:#045f89;--toolbar:#fff}}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;margin-bottom:7px}
+header .eyebrow{grid-area:1/1;line-height:1.3;margin:0}
+header h1{grid-area:2/1;line-height:1.16;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+header .theme-control{grid-area:1/2/3/3;align-self:center}
+header #sync{grid-area:3/1/4/3;min-height:1.5em;font-variant-numeric:tabular-nums}
+.theme-control{display:inline-flex;align-items:center;gap:5px;min-width:0;padding-left:7px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.theme-control svg{color:var(--accent);flex:none;width:16px;height:16px}
+#theme-picker{border:0;border-radius:8px;background:var(--panel);color:var(--ink);padding:0 4px 0 0;font-size:14px;min-height:44px;max-width:125px}
+.toolbar input,.toolbar select{background:var(--toolbar)}
+button:not(:disabled),select{cursor:pointer}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+footer button[aria-pressed=true]{box-shadow:none}
+.money .metric{font-variant-numeric:tabular-nums}
+@media(max-width:340px){header h1{font-size:18px}#theme-picker{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#main-tabs>button{flex:1 1 0;min-width:0;text-wrap:pretty}
+#training-panel{display:grid;gap:10px}.training-intro{margin:0;color:var(--muted);font-size:13px}
+.training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.training-grid>article{margin:0;min-width:0}
+.training-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}.training-heading h3{margin:0}
+.training-stat{font-variant-numeric:tabular-nums;margin-top:8px}.training-stat b{font-size:17px;color:var(--accent)}
+.training-state{font-size:13px;margin-top:8px}.training-note{font-size:13px;color:var(--muted)}.training-guidance{margin:0;border-top:1px solid var(--line)}
+.training-guidance>summary{padding-block:12px;min-height:44px;font-weight:750;font-size:13px}.training-guidance li{margin-block:4px}
+@media(max-width:379px){.training-grid{grid-template-columns:1fr}}
+.race-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
+.g-badge-muted.g-badge{color:var(--muted);background:transparent;border-color:var(--line)}
+.g-badge{display:inline-flex;align-items:center;border:1px solid var(--accent);background:var(--active);color:var(--accent);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:800;white-space:nowrap}
+
+.history-tools{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:.05rem 0 .6rem}.history-tools label{font-size:.83rem;font-weight:700;display:flex;align-items:center;gap:.5rem}.history-tools select,.history-form input,.history-form button{min-height:44px}.history-tools select{width:auto;max-width:100%}.history-form:not([hidden]){display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.65rem}.history-form label{display:flex;align-items:center;gap:.3rem;flex:1 1 9rem;font-size:.8rem}.history-form input{min-width:0;width:100%}.history-group{grid-column:1/-1;margin:.8rem 0 0;font-size:.94rem}.history-info{margin:.3rem 0 .65rem}.history-info:empty{display:none}
+
+.ticket-detail{margin-top:6px;border-top:1px solid var(--line)}.ticket-detail>summary{min-height:44px;line-height:1.3;font-weight:750;font-size:13px;padding:13px 0;cursor:pointer}.ticket-panel{font-size:13px;margin-bottom:.5rem}.ticket-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:.4rem 0}.ticket-choice>button{font-size:12px;min-width:0}.ticket-lines{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.ticket-lines th,.ticket-lines td{padding:.35rem .28rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.ticket-lines th{font-size:12px;color:var(--muted)}.ticket-lines td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}.ticket-lines td:last-child,.ticket-lines th:last-child{text-align:right;white-space:nowrap}.ticket-total{font-weight:750;margin-top:.45rem}.ticket-next{width:100%;margin-top:.4rem}
+
+#race-participation{min-height:44px;padding-inline:.65rem;font-weight:740}.ticket-series{grid-template-columns:repeat(4,minmax(0,1fr))}.ticket-series>button{font-weight:760}
+
+#training-panel{gap:10px}.academy{--unit:var(--accent);display:grid;gap:10px}.academy[data-unit="kairi"]{--unit:var(--accent)}
+.academy-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.academy-nav button{min-height:49px;line-height:1.18;text-wrap:pretty}.academy-nav button small{display:block;margin-top:3px}.academy-card{margin:0;padding:12px;min-width:0}.academy-hero{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel)}.academy-avatar{width:92px;height:92px;object-fit:contain;border-radius:16px;background:#111923}.academy-kicker{color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.04em}.academy-name{font-size:19px;line-height:1.18;margin:3px 0 8px}.academy-level{font-size:12px;font-weight:800;display:inline-block;border:1px solid var(--line);border-radius:7px;padding:2px 6px;margin-inline-end:5px}.academy-state{display:grid;gap:3px;padding-block:9px 7px}.academy-state h3,.academy-quest h3{font-size:15px;margin:0 0 3px}.academy-state p,.academy-quest p{margin:0}.academy-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.academy-meter{padding:8px;border:1px solid var(--line);border-radius:9px;min-width:0}.academy-meter small{display:block;font-size:12px}.academy-meter strong{display:block;font-variant-numeric:tabular-nums;margin:3px 0;font-size:15px}.academy-meter progress{appearance:none;width:100%;height:7px;border:0;border-radius:10px;display:block;margin:4px 0 6px;overflow:hidden;background:var(--chip);color:var(--unit);accent-color:var(--unit)}.academy-meter progress::-webkit-progress-bar{background:var(--chip);border-radius:10px}.academy-meter progress::-webkit-progress-value{background:var(--unit);border-radius:10px}.academy-meter progress::-moz-progress-bar{background:var(--unit)}.academy-quest .note{margin-top:8px}.academy-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.academy-chip{font-size:12px;padding:3px 7px;border:1px solid var(--line);border-radius:6px}.academy-detail{padding:0 10px;margin:0;border:1px solid var(--line);border-radius:9px;background:var(--panel)}.academy-detail summary{min-height:44px;padding:11px 1px;font-weight:740;font-size:13px}.academy-detail ul{padding-inline-start:19px;margin:4px 0 12px}.academy-detail li{margin-block:5px;font-size:13px}.academy-detail p{font-size:13px}.academy-message{margin:0;font-size:12px}.academy-retry{justify-self:start;margin:-4px 0 2px}
+@media(max-width:375px){.academy-avatar{width:76px;height:76px}.academy-hero{grid-template-columns:76px minmax(0,1fr);gap:8px}.academy-card{padding:9px}.academy-name{font-size:17px}}
+@media(min-width:680px){.academy-card{padding:14px 17px}.academy-avatar{width:112px;height:112px}.academy-hero{grid-template-columns:112px minmax(0,1fr);gap:18px}}
+.race-timing{display:grid;gap:3px;margin:6px 0 3px;padding:5px 7px;border-inline-start:2px solid var(--line);background:var(--chip);border-radius:4px;font-size:12px}.race-timing p{margin:0;display:flex;gap:3px 7px;align-items:baseline;flex-wrap:wrap}.race-timing b{font-variant-numeric:tabular-nums}.race-timing small{font-size:11px}
+</style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
+
+<section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label><button type="button" id="race-participation" aria-pressed="false" aria-label="G参加のみ">G参加のみ</button></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
+<details id="race-advanced" class="filters"><summary>絞り込み</summary><div id="race-scope"></div><div class="race-extras"><label>コース<select id="race-surface" aria-label="コース"><option value="">すべて</option><option value="turf">芝</option><option value="dirt">ダート</option><option value="jump">障害</option></select></label><label>予想の印<select id="race-mark" aria-label="予想の印"><option value="">すべて</option><option value="any">印あり</option><option value="none">印未確認</option></select></label></div></details></div><p id="race-progress" class="race-progress" hidden></p><div class="countline"><small id="race-count" role="status"></small><button id="race-clear" type="button" hidden>条件をクリア</button></div><div id="race-list" class="raceList"></div></section>
+<section id="returns-panel" hidden><div class="group tight"><div id="rival"></div><div id="family"></div><div id="period"></div><form id="range" hidden><input id="from" type="date" required aria-label="開始日"><input id="to" type="date" required aria-label="終了日"><button>適用</button></form><div id="return-scope"></div><details id="return-advanced" class="filters"><summary>集計の範囲を選ぶ</summary><div id="basis"></div></details></div><p id="return-note" class="note" role="status"></p><div id="return-cards" class="cards"></div></section>
+
+<section id="training-panel" hidden aria-labelledby="title"><div id="training-game" class="academy"><div class="academy-nav" id="academy-select" role="group" aria-label="育成するAI"></div><p class="academy-message note" id="academy-message" role="status"></p><button type="button" id="academy-retry" class="academy-retry" hidden>育成記録を更新</button><div id="academy-hero"></div><div id="academy-quest"></div><div id="academy-learning"></div><div id="academy-guide"></div></div></section>
 <footer><nav id="main-tabs" aria-label="メイン画面"></nav></footer></main>
-<script type="application/json" id="friday-data"><?!= initialJson ?></script><script>
+<script type="application/json" id="friday-data">{"schema":2,"races":[],"summary":[],"training":{"schema":1,"sourceAsOf":"2026-12-07T12:35:56.896456+00:00","models":[{"domain":"jra","training":"training_ready","eligible":48,"paired":25,"days":1,"decision":"held","reason":"insufficient_paired_races","promotionRecordedAt":null},{"domain":"nar","training":"training_ready","eligible":75,"paired":56,"days":3,"decision":"held","reason":"insufficient_paired_races","promotionRecordedAt":null}],"kairi":{"domain":"jra","paired":23,"days":1,"status":"insufficient_paired_results","researchOnly":true}}}</script><script>
 (()=>{"use strict";
 const arr=x=>Array.isArray(x)?x:[], id=x=>document.getElementById(x), n=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
-const labels={race:"予想&結果",returns:"収支",training:"育成"},domains={all:"両方",jra:"中央",nar:"地方"};
+const labels={race:"予想&結果",returns:"収支",training:"AI育成"},domains={all:"両方",jra:"中央",nar:"地方"};
 const families={S:["S","標準配分"],G:["G","レース選別"],K:["K","1,000円"],GK:["GK","選別＋1,000円"]};
 const strategies={2:"複勝",3:"馬連・ワイド",4:"三連単ボックス",7:"5頭複勝"};
 const modes={upcoming:"これから",judging:"判定待ち",results:"結果"}, bases={verified:"照合済み合計",native:"本番記録",replay:"遡及試算",final_reference:"発走後オッズ参考"};
-const R={tab:"race",mode:"upcoming",raceScope:"all",scope:"all",period:"today",rival:"friday",family:"S",basis:"verified",range:null,gate:"all",cash:"all",picks:new Set()};
+const R={tab:"race",mode:"all",query:"",venue:"",limit:12,raceScope:"all",scope:"all",period:"today",rival:"friday",family:"S",basis:"verified",range:null,gate:"all",cash:"all",picks:new Set()};
 let data=window.FRIDAY_DATA||null;try{if(!data)data=JSON.parse(id("friday-data").textContent);}catch{}
 const stamp=Date.parse, asOf=()=>stamp(data?.asOf||"");
 const clock=()=>Math.max(Date.now(),asOf()||0);
@@ -41,47 +112,280 @@ const modeOf=r=>{
  const t=stamp(r.start);return r.status==="unconfirmed"||!Number.isFinite(t)?"unknown":t>clock()?"upcoming":"judging";
 };
 const raceName=r=>r?.label||"—";
-const nativeG=r=>r.gQualified===true||arr(r.rows).some(x=>x.family==="G"&&x.mode==="native"&&!x.comparison);
+const raceCourse={turf:"芝",dirt:"ダート",jump:"障害"};
+const raceMarks={"◎":"本命","○":"対抗","▲":"単穴","△":"連下","★":"注目"};
+const racePrefs={surface:"",mark:"",gOnly:false,open:new Set(),quickKey:"",tickets:new Set(),ticketPrefs:new Map()};
+const raceHistory={period:"today",range:null,days:[],items:[],failed:0,pending:false,indexError:false,token:0};
+const shiftDate=(d,days)=>new Date(Date.parse(d+"T00:00:00Z")+days*86400000).toISOString().slice(0,10);
+const raceDayLabel=d=>d.slice(0,4)+"/"+d.slice(5).replace("-","/");
+const isHistory=()=>raceHistory.period!=="today";
+function readHistory(){
+ const token=++raceHistory.token,today=jst(clock());
+ Object.assign(raceHistory,{days:[],items:[],failed:0,indexError:false,pending:isHistory()});
+ R.limit=12;R.venue="";racePrefs.quickKey="";
+ if(R.mode==="upcoming"&&isHistory())R.mode="all";
+ draw();
+ if(!isHistory())return;
+ const period=raceHistory.period;
+ const [from,to]=period==="custom"?raceHistory.range:period==="yesterday"?[shiftDate(today,-1),shiftDate(today,-1)]:[shiftDate(today,period==="week"?-7:-30),shiftDate(today,-1)];
+ window.fridayRaceArchive(from,to,today).then(x=>{
+  if(token!==raceHistory.token)return;
+  Object.assign(raceHistory,x,{pending:false});draw();
+ },()=>{if(token===raceHistory.token){Object.assign(raceHistory,{pending:false,indexError:true});draw();}});
+}
+id("race-history-retry").addEventListener("click",readHistory);
+id("race-participation").addEventListener("click",()=>{
+ racePrefs.gOnly=!racePrefs.gOnly;R.limit=12;racePrefs.quickKey="";races();
+});
+id("race-period").addEventListener("change",e=>{
+ const p=e.target.value,form=id("race-range");
+ form.hidden=p!=="custom";
+ if(p==="custom"){
+  const yesterday=shiftDate(jst(clock()),-1);
+  id("race-from").max=id("race-to").max=yesterday;
+  id("race-from").value=raceHistory.range?.[0]??yesterday;
+  id("race-to").value=raceHistory.range?.[1]??yesterday;
+  id("race-history-info").textContent="開始日と終了日を選んで「適用」を押してください。";
+  id("race-from").focus();return;
+ }
+ raceHistory.period=p;readHistory();
+});
+id("race-range").addEventListener("submit",e=>{
+ e.preventDefault(); const from=id("race-from").value,to=id("race-to").value,today=jst(clock());
+ if(!from||!to||from>to||to>=today||from<shiftDate(to,-29)){
+  id("race-history-info").textContent="本日より前の、30日以内の範囲を選んでください。";return;
+ }
+ raceHistory.period="custom";raceHistory.range=[from,to];readHistory();
+});
+const raceKey=r=>[r.day,r.domain,venueOf(r),r.number||raceName(r),r.start].join("|");
 const numCode=x=>String(x.strategy||"").match(/(2|3|4|7)$/)?.[1];
-const selectedRows=r=>arr(r.rows).filter(x=>!x.comparison&&(R.picks.size===0||R.picks.has(numCode(x))));
-function compact(host,title,r,text) {const c=n("article");c.append(n("small",title),n("h3",raceName(r)),n("small",text||"—"));host.append(c);}
+const venueNames=["札幌","函館","福島","新潟","東京","中山","中京","京都","阪神","小倉","帯広","門別","盛岡","水沢","浦和","船橋","大井","川崎","金沢","笠松","名古屋","園田","姫路","高知","佐賀"];
+const fold=x=>String(x??"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96));
+const venueOf=r=>r.venue||venueNames.find(place=>raceName(r).includes(place))||"";
+const showtime=x=>Number.isFinite(stamp(x))?new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(stamp(x)):"時刻未定";
+function matches(r,query){
+ const label=fold(raceName(r)), race=label.match(/(?:^|[^0-9])([0-9]{1,2})\s*r(?![a-z])/);
+ const terms=fold(query).trim().replace(/([^\s\d])(\d{1,2})\s*r\b/g,"$1 $2r").split(/\s+/).filter(Boolean);
+ const hay=[label,fold(r.title),fold(r.name),fold(raceCourse[r.surface]),fold(r.grade),r.distance?fold(r.distance+"m"):"",...arr(r.marks).map(x=>fold(x.name)),...arr(r.finish).map(x=>fold(x.name))];
+ return terms.every(term=>/^\d{1,2}r$/.test(term)?Number(race?.[1])===Number(term.slice(0,-1)):hay.some(x=>x.includes(term)));
+}
+
+function raceGlance(source){
+ const host=id("race-glance"), counts=id("race-progress");
+ const pending=source.filter(r=>modeOf(r)==="judging").length, upcoming=source.filter(r=>modeOf(r)==="upcoming").length;
+ const finished=source.filter(r=>arr(r.finish).length).length, cancels=source.filter(r=>r.status==="cancelled").length;
+ const chronological=[...source].sort((a,b)=>(stamp(a.start)||0)-(stamp(b.start)||0));
+ const next=chronological.find(r=>modeOf(r)==="upcoming");
+ const recent=chronological.filter(r=>arr(r.finish).length).pop();
+ host.hidden=!source.length; counts.hidden=!source.length;
+ host.replaceChildren();counts.replaceChildren();
+ if(!source.length)return;
+ if(next||recent){
+  for(const [title,r,sub] of [
+   ["次の発走",next,next&&showtime(next.start)],
+   ["直近の結果",recent,recent&&arr(recent.finish).slice(0,3).map(x=>x.number).join(" → ")]
+  ]){
+   const cell=n("div");host.append(cell);
+   if(!r){const z=n("div",null,"race-jump-off");z.append(n("small",title),n("div",title==="次の発走"?"予定なし":"結果待ち"));cell.append(z);continue;}
+   const key=raceKey(r);
+   const link=n("button",null,"race-jump"), top=n("span",null,"race-jump-main");link.type="button";
+   top.append(n("strong",raceName(r)),n("span",sub));
+   link.append(n("small",title),top);
+   link.addEventListener("click",()=>{
+    R.venue=venueOf(r);R.query="";R.mode=modeOf(r);R.limit=12;racePrefs.surface="";racePrefs.mark="";
+    id("race-query").value="";id("race-surface").value="";id("race-mark").value="";racePrefs.quickKey=key;racePrefs.open.add(key);races();
+   });cell.append(link);
+  }
+ }else host.hidden=true;
+ const day=source.find(r=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(r.day||""))?.day;
+ if(day)counts.append(n("b",day.slice(5).replace("-","/")));
+ for(const [label,num] of [["これから",upcoming],["判定待ち",pending],["結果",finished],["中止",cancels]])
+  if(label!=="中止"||num)counts.append(n("span",label+" "+num+"R"));
+}
+function renderRaceDetail(r) {
+ const d=n("details",null,"race-detail"), info=n("dl"), key=raceKey(r);
+ const field=(label,value)=>{if(value==null||value==="")return;info.append(n("dt",label),n("dd",value));};
+ field("開催区分",domains[r.domain]);field("発走",when(r.start));
+ field("レース名",r.name);
+ field("条件",[raceCourse[r.surface],r.distance?r.distance+"m":"",r.grade,r.fieldSize?r.fieldSize+"頭":""].filter(Boolean).join(" · "));
+ field("発走前の印",Number.isFinite(stamp(r.predictionRecorded))?when(r.predictionRecorded):null);
+ const header=n("summary","開催・予想の詳細");header.setAttribute("aria-label",raceName(r)+"の開催・予想の詳細");d.append(header,info);
+ if(arr(r.marks).length){
+  const list=n("ol");
+  for(const x of arr(r.marks).slice(0,5)){
+   const li=n("li");li.append(n("b",x.mark+" "+x.number),n("span",x.name||"馬名未確認"),n("small",raceMarks[x.mark]||""));list.append(li);
+  }
+  d.append(n("h4","予想の印"),list);
+ }
+ if(arr(r.finish).length){
+  const list=n("ol");
+  for(const x of arr(r.finish).slice(0,5)){
+   const li=n("li");li.append(n("b",x.position+"着"),n("span",x.number+" "+(x.name||"")));list.append(li);
+  }
+  d.append(n("h4","確定着順（上位）"),list);
+ }
+ d.open=racePrefs.open.has(key);d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open){ if(!racePrefs.open.has(key)&&racePrefs.open.size>=144)racePrefs.open.delete(racePrefs.open.values().next().value);racePrefs.open.add(key); }else racePrefs.open.delete(key);});return d;
+}
+const gHistoryIdentity=r=>[r.day,r.domain,r.venue,r.number,stamp(r.start)].join("|");
+const selectedG=(data,r,historySet,currentSet)=>r.status!=="cancelled"&&
+ (historySet.has(gHistoryIdentity(r))||(r.day===data?.gSelected?.date&&currentSet.has(r.publicId+"|"+stamp(r.start))));
+const ticketLabels={win:"単勝",place:"複勝",quinella:"馬連",wide:"ワイド",trifecta:"三連単"};
+function renderTicketDetails(r) {
+ const key=raceKey(r), d=n("details",null,"ticket-detail"), panel=n("div",null,"ticket-panel");
+ const head=n("summary","買い目・金額（仮想）");head.setAttribute("aria-label",raceName(r)+"の買い目・金額（仮想）");
+ d.append(head,panel);
+ let started=false;
+ async function build(force=false){
+  if(started&&!force)return;started=true;
+  panel.replaceChildren(n("p","買い目を読み込み中…","note"));
+  let plans;
+  try{plans=await window.fridayTicketPlans(r);}catch{
+   if(!d.isConnected)return;
+   const retry=n("button","再読み込み");retry.type="button";retry.addEventListener("click",()=>build(true));
+   panel.replaceChildren(n("p","買い目の公開記録を取得できませんでした。","note"),retry);return;
+  }
+  if(!d.isConnected)return;
+  let state=racePrefs.ticketPrefs.get(key)??{family:"S",slot:"2",limit:12};
+  const group=(label,options,active,action)=>{
+   const block=n("div",null,label==="予算の系列"?"ticket-choice ticket-series":"ticket-choice");block.setAttribute("role","group");block.setAttribute("aria-label",label);
+   for(const [v,t] of Object.entries(options)){const b=n("button",t);b.type="button";b.dataset.choice=v;b.setAttribute("aria-pressed",String(v===active));b.addEventListener("click",()=>{action(v);render();blockFocus(label,v);});block.append(b);}return block;
+  };
+  const blockFocus=(label,v)=>[...panel.querySelectorAll(".ticket-choice")].find(x=>x.getAttribute("aria-label")===label)?.querySelector('[data-choice="'+v+'"]')?.focus();
+  const render=()=>{
+   if(racePrefs.ticketPrefs.size>=80&&!racePrefs.ticketPrefs.has(key))racePrefs.ticketPrefs.delete(racePrefs.ticketPrefs.keys().next().value);
+   racePrefs.ticketPrefs.set(key,state);
+   const family=group("予算の系列",{S:"S",G:"G",K:"K",GK:"GK"},state.family,v=>{state={...state,family:v,limit:12};});
+   const variants=group("買い方",strategies,state.slot,v=>{state={...state,slot:v,limit:12};});
+   panel.replaceChildren(family,n("p",families[state.family][1],"note"),variants);
+   const p=plans[state.family+state.slot];if(!p){panel.append(n("p","この買い方の配分は、公開記録で未確認です。","note"));return;}
+   panel.append(n("p","合計 "+yen(p.reduce((a,x)=>a+x.amount,0))+" ・ "+p.length+"点","ticket-total"));
+   const t=n("table",null,"ticket-lines"), h=n("thead"), tr=n("tr");
+   for(const label of ["券種","買い目","配分額"]){const th=n("th",label);th.scope="col";tr.append(th);}h.append(tr);t.append(h);
+   const body=n("tbody");
+   for(const x of p.slice(0,state.limit)){
+    const tr=n("tr");tr.append(n("td",ticketLabels[x.kind]),n("td",x.numbers.join(x.kind==="trifecta"?" → ":" – ")),n("td",yen(x.amount)));body.append(tr);
+   }
+   t.append(body);panel.append(t);
+   if(state.limit<p.length){const b=n("button","さらに表示（残り"+(p.length-state.limit)+"点）","ticket-next");b.type="button";b.addEventListener("click",()=>{const idx=state.limit;state={...state,limit:idx+12};render();const row=panel.querySelectorAll("tbody tr")[idx];if(row){row.tabIndex=-1;row.focus();}});panel.append(b);}
+  };
+  render();
+ }
+ d.open=racePrefs.tickets.has(key);
+ d.addEventListener("toggle",()=>{
+  if(!d.isConnected)return;
+  if(d.open){if(racePrefs.tickets.size>=12&&!racePrefs.tickets.has(key))racePrefs.tickets.delete(racePrefs.tickets.values().next().value);racePrefs.tickets.add(key);void build();}
+  else racePrefs.tickets.delete(key);
+ });
+ if(d.open)queueMicrotask(()=>{if(d.isConnected)void build();});
+ return d;
+}
+function expectedBeforePost(r) {
+ const off=stamp(r.start), minute=60000;
+ if(!Number.isFinite(off)||!["jra","nar"].includes(r.domain))return null;
+ // Engine capture window: JRA −50 to −5, NAR −35 to −5.
+ // Public runner's scheduled pulses are :07/:22/:37/:52 and publication takes time.
+ const firstPulse=(at,until,step,residue)=>{
+  for(let t=Math.ceil(at/minute)*minute;t<=until;t+=minute){
+   if(new Date(t).getUTCMinutes()%step===residue)return t;
+  }
+  return null;
+ };
+ const runner=firstPulse(off-(r.domain==="jra"?50:35)*minute,off-5*minute,15,7);
+ const forecast=runner===null?null:runner+3*minute;
+ // G starts after a confirmed forecast is detected; old scheduled runs remain a backup.
+ // The G engine accepts only opportunities strictly more than 2 min before post.
+ return {forecast,cutoff:off-2*minute};
+}
+function forecastTiming(r, isG, isNotSelected){
+ const t=expectedBeforePost(r);
+ if(!t)return null;
+ const whenMs=ms=>showtime(new Date(ms).toISOString());
+ const display=n("div",null,"race-timing");
+ display.setAttribute("aria-label","予想とG判断の時刻（日本時間）");
+ const line=(label,status,note)=>{
+  const p=n("p");p.append(n("span",label),n("b",status));if(note)p.append(n("small",note));display.append(p);
+ };
+ const now=clock(), prediction=stamp(r.predictionRecorded);
+ if(Number.isFinite(prediction)&&arr(r.marks).length)
+  line("予想完了",whenMs(prediction),"印の記録時刻");
+ else if(t.forecast!==null)
+  line("予想完了の目安",whenMs(t.forecast)+"ごろ",now>t.forecast?"反映待ち":"");
+ else line("予想完了の目安","未確認","");
+ if(isG)line("G判断","参加を確認","");
+ else if(isNotSelected){}
+ else if(now>=t.cutoff)line("G判断","未確認","未表示は見送りとは限りません");
+ else {
+  const first=t.forecast!==null&&t.forecast<t.cutoff?t.forecast:null;
+  const second=first!==null&&first+5*60000<t.cutoff?first+5*60000:null;
+  const waiting=Number.isFinite(prediction)&&arr(r.marks).length;
+  line("G一次判断",first===null?"予想確定後":whenMs(first)+"ごろ",waiting?"反映待ち":"予想確定後に判定");
+  if(second!==null)line("G二次判断",whenMs(second)+"ごろ","未判定だけ再確認");
+  line("G判断の締切",whenMs(t.cutoff),"");
+ }
+ return display;
+}
 function races(){
- bind("race-mode","進行状態",modes,"mode");
- bind("race-scope","開催区分",domains,"raceScope");
- buttons("race-strategy","表示する戦略（複数可）",strategies,R.picks,k=>{R.picks.has(k)?R.picks.delete(k):R.picks.add(k);draw();});
- bind("race-gate","G参加",{all:"すべて",g:"G参加のみ",non:"G以外"},"gate");
- bind("race-cash","精算結果",{all:"すべて",paid:"払戻あり",plus:"プラス収支"},"cash");
- id("race-cash").hidden=R.mode!=="results";
- const host=id("race-list");host.replaceChildren();
- const source=arr(data?.races).filter(r=>r&&(R.raceScope==="all"||r.domain===R.raceScope));
- const main=id("race-glance");main.replaceChildren();
- const ordered=[...source].sort((a,b)=>stamp(a.start)-stamp(b.start));
- const next=ordered.find(x=>modeOf(x)==="upcoming"), last=ordered.filter(x=>arr(x.finish).length).at(-1);
- compact(main,"次の発走",next,next&&when(next.start));compact(main,"直近の結果",last,arr(last?.finish).slice(0,3).map(v=>v.number).join(" → "));
- const rows=ordered.filter(r=>modeOf(r)===R.mode&&(R.gate==="all"||nativeG(r)===(R.gate==="g"))&&
-  (R.mode!=="results"||R.cash==="all"||selectedRows(r).some(x=>x.status==="settled"&&x.payout>(R.cash==="plus"?x.stake:0))));
- if(R.mode==="results")rows.reverse();
- if(!rows.length){host.append(n("p",source.length?"この条件に当てはまるレースはありません。":"予想・結果データは同期待ちです。","empty"));return;}
- for(const r of rows.slice(0,60)){
-  const c=n("article"), h=n("div",null,"row"), sub=n("div",null,"markline");
-  h.append(n("h3",raceName(r)),n("span",r.status==="cancelled"?"開催中止":modes[R.mode],"pill"));
-  if(nativeG(r))h.append(n("span",R.mode==="upcoming"?"G参加予定":"G参加","pill"));c.append(h,n("p",when(r.start),"note"));
+ const approvedG=new Set(data?.gSelected?.races?.map(x=>x.id+'|'+stamp(x.start))??[]);
+ const historicalG=new Set((data?.gHistory??[]).map(gHistoryIdentity));
+ const isG=r=>selectedG(data,r,historicalG,approvedG);
+ const negativeG=new Set(data?.gNotSelected?.races?.map(x=>x.id+'|'+stamp(x.start))??[]);
+ const isNotSelected=r=>r.status!=="cancelled"&&!isG(r)&&
+   r.day===data?.gNotSelected?.date&&negativeG.has(r.publicId+"|"+stamp(r.start));
+ id("race-participation").setAttribute("aria-pressed",String(racePrefs.gOnly));
+ buttons("race-mode","進行状態",{all:"すべて",...modes},R.mode,x=>{R.mode=x;R.limit=12;draw();});
+ buttons("race-scope","開催区分",domains,R.raceScope,x=>{R.raceScope=x;R.venue="";R.limit=12;id("race-venue").value="";races();});
+ const history=isHistory(), host=id("race-list"), all=arr(history?raceHistory.items:data?.races).filter(Boolean), source=all.filter(r=>R.raceScope==="all"||r.domain===R.raceScope);
+ raceGlance(history?[]:racePrefs.gOnly?source.filter(isG):source);
+ id("race-mode").querySelector('[data-key="upcoming"]').hidden=history;
+ id("race-history-retry").hidden=!history||raceHistory.pending||(!raceHistory.indexError&&!raceHistory.failed);
+ id("race-history-info").textContent=history?(raceHistory.pending?"過去の予想を読み込み中…":raceHistory.indexError?"公開履歴を取得できませんでした。":raceHistory.days.length+"開催日分の公開記録"+(raceHistory.failed?"（"+raceHistory.failed+"日分を取得できませんでした）":"")):"";
+ const select=id("race-venue"), venues=[...new Set(source.map(venueOf).filter(Boolean))];
+ if(!venues.includes(R.venue)&&R.venue)venues.push(R.venue);
+ if(JSON.stringify(venues)!==select.dataset.venues){
+  select.replaceChildren(new Option("全競馬場",""),...venues.map(v=>new Option(v,v)));
+  select.dataset.venues=JSON.stringify(venues);
+ }
+ select.value=R.venue;
+ id("race-clear").hidden=!(R.query||R.venue||R.mode!=="all"||R.raceScope!=="all"||racePrefs.surface||racePrefs.mark||racePrefs.gOnly);
+ const order={upcoming:0,judging:1,results:2,unknown:3};
+ const rows=source.filter(r=>(!racePrefs.gOnly||isG(r))&&(R.mode==="all"||modeOf(r)===R.mode)&&(!R.venue||venueOf(r)===R.venue)&&(!racePrefs.surface||r.surface===racePrefs.surface)&&
+ (racePrefs.mark===""||(racePrefs.mark==="any"?arr(r.marks).length>0:r.status!=="cancelled"&&arr(r.marks).length===0))&&matches(r,R.query)).sort((a,b)=>{
+  const ma=modeOf(a), mb=modeOf(b);if(history&&a.day!==b.day)return b.day.localeCompare(a.day);return order[ma]-order[mb]||((stamp(a.start)||0)-(stamp(b.start)||0))*(ma==="results"?-1:1);
+ });
+ id("race-count").textContent=all.length?rows.length+"レース"+(rows.length>R.limit?"（"+R.limit+"件を表示）":""):"";
+ host.replaceChildren();
+ if(!rows.length){host.append(n("p",all.length?(racePrefs.gOnly?"この条件でG参加が確認できたレースはありません。":"条件に合うレースがありません。"):history?(raceHistory.pending||raceHistory.indexError?"":raceHistory.failed?"取得できた公開記録はありません。":"この期間に公開されている過去の予想はありません。"):data?.asOf?"表示できるレースはありません。":data?.unavailable?"予想・結果を取得できませんでした。":"予想・結果を読み込み中です。","empty"));return;}
+ let headingDay="";
+ for(const r of rows.slice(0,R.limit)){
+  if(history&&r.day!==headingDay){headingDay=r.day;host.append(n("h2",raceDayLabel(r.day),"history-group"));}
+  const c=n("article",null,"race-list-item"), h=n("div",null,"racehead"), sub=n("div",null,"markline"), m=modeOf(r);
+  if(racePrefs.quickKey===raceKey(r)){c.dataset.raceFocus="1";c.tabIndex=-1;}
+  const title=n("div",null,"race-title");title.append(n("h3",raceName(r)));
+  if(isG(r))title.append(n("span","G参加","g-badge"));
+  else if(isNotSelected(r))title.append(n("span","G未選択","g-badge g-badge-muted"));
+  h.append(title,n("span",showtime(r.start),"statusline"));c.append(h);
+  const facts=n("div",null,"facts");
+  const spec=[r.name,raceCourse[r.surface],r.distance?r.distance+"m":"",r.grade,r.fieldSize?r.fieldSize+"頭":""].filter(Boolean).join(" · ");
+  if(spec)facts.append(n("small",spec));
+  if(r.status==="cancelled")facts.append(n("span","中止","pill"));
+  else if(R.mode==="all"&&m!=="results"&&m!=="unknown")facts.append(n("small",modes[m]));
+  if(facts.childElementCount)c.append(facts);
+  if(!history&&m==="upcoming"){const times=forecastTiming(r,isG(r),isNotSelected(r));if(times)c.append(times);}
+  if(arr(r.finish).length)c.append(n("p",r.finish.map(x=>x.position+"着 "+x.number+(x.name?" "+x.name:"")).join(" ・ "),"finishline"));
   for(const x of arr(r.marks).slice(0,5))if(Number.isSafeInteger(x.number)&&/^[◎○▲△★]$/.test(x.mark||""))sub.append(n("span",x.mark+" "+x.number+(x.name?" "+x.name:""),"chip"));
-  if(sub.childElementCount)c.append(sub);else if(r.status!=="cancelled")c.append(n("p","発走前の印は未確認。","note"));
-  if(arr(r.finish).length)c.append(n("p",r.finish.slice(0,3).map(x=>(x.position||x.place||"—")+"着 "+x.number+(x.name?" "+x.name:"")).join(" ・ ")));
-  const pieces=selectedRows(r);
-  if(pieces.length){
-   const d=n("details");d.append(n("summary","戦略別の記録"));
-   for(const x of pieces.slice(0,32)){
-    const v=n("div",null,"note"), name=strategies[numCode(x)]||"戦略";
-    v.append(n("p",name+"｜"+families[x.family]?.[0]+" · "+bases[x.mode]+" · "+(x.status==="settled"?"払戻 "+yen(x.payout):x.status==="pending"?"精算待ち":"要確認")));
-    for(const t of arr(x.payoutTickets))v.append(n("p",t.kind+" "+arr(t.numbers).join("・")+"　払戻 "+yen(t.payout)));
-    d.append(v);
-   }c.append(d);
-  }else if(r.status!=="cancelled")c.append(n("p","この条件の配分・精算記録は未確認。","note"));
+  if(sub.childElementCount)c.append(sub);else if(r.status!=="cancelled")c.append(n("small","発走前の印なし","race-marks-none"));
+  if(r.status!=="cancelled")c.append(renderRaceDetail(r),renderTicketDetails(r));
   host.append(c);
  }
+ if(racePrefs.quickKey){const focus=host.querySelector("[data-race-focus]");racePrefs.quickKey="";if(focus){focus.focus({preventScroll:true});focus.scrollIntoView({block:"nearest"});}}
+ if(rows.length>R.limit){const wrap=n("div",null,"resultmore"), more=n("button","さらに表示（残り"+(rows.length-R.limit)+"レース）");more.type="button";more.addEventListener("click",()=>{const index=R.limit;R.limit+=12;draw();const heading=host.querySelectorAll("h3")[index];if(heading){heading.tabIndex=-1;heading.focus();}});wrap.append(more);host.append(wrap);}
 }
+id("race-query").addEventListener("input",e=>{if(!e.isComposing){R.query=e.target.value;R.limit=12;races();}});
+id("race-query").addEventListener("compositionend",e=>{R.query=e.target.value;R.limit=12;races();});
+id("race-venue").addEventListener("change",e=>{R.venue=e.target.value;R.limit=12;races();});
+id("race-surface").addEventListener("change",e=>{racePrefs.surface=e.target.value;R.limit=12;races();});
+id("race-mark").addEventListener("change",e=>{racePrefs.mark=e.target.value;R.limit=12;races();});
+id("race-clear").addEventListener("click",()=>{R.query="";R.venue="";R.mode="all";R.raceScope="all";R.limit=12;racePrefs.surface="";racePrefs.mark="";racePrefs.gOnly=false;id("race-surface").value="";id("race-mark").value="";id("race-query").value="";id("race-venue").value="";races();id("race-query").focus();});
 function ranges(){
  const end=jst(clock());if(R.period==="custom")return R.range;
  const days={today:0,yesterday:1,week:6,month:29}[R.period]||0;
@@ -105,13 +409,12 @@ function returns(){
  bind("return-scope","開催区分",domains,"scope");
  bind("rival","比較する収支",{friday:"FRIDAY",market:"市場",compare:"比較"},"rival");
  bind("family","系列",families,"family");
- bind("basis","集計の根拠",bases,"basis");
+ bind("basis","集計の根拠",{verified:"すべて",native:bases.native,replay:bases.replay},"basis");
+
  id("range").hidden=R.period!=="custom";
  const today=jst(clock());for(const v of ["from","to"]){id(v).max=today;if(!id(v).value)id(v).value=today;}
  const range=ranges(), own=collect(data?.summary,range), market=collect(data?.marketSummary,range);
- const expected=R.basis==="verified"&&range&&data?.asOf?arr(data.races).filter(r=>r.day>=range[0]&&r.day<=range[1]&&r.status==="settled"&&
-  (R.scope==="all"||r.domain===R.scope)&&((R.family==="S"||R.family==="K")||nativeG(r))).length:null;
- const out=id("return-cards");out.replaceChildren();
+ const out=id("return-cards");out.classList.toggle("compare",R.rival==="compare");out.replaceChildren();
  const marketTime=stamp(data?.marketSourceAsOf), marketStale=Number.isFinite(marketTime)&&clock()-marketTime>45*60*1000;
  const marketCaption=R.rival!=="friday"&&Number.isFinite(marketTime)?" ｜ 市場 "+when(data.marketSourceAsOf)+(marketStale?"（更新待ち）":""):"";
  id("return-note").textContent=range?range.join(" 〜 ")+" JST · "+domains[R.scope]+" · "+bases[R.basis]+(R.rival==="compare"?" ｜ 同じ範囲。対象レースは各系列の参加規則によります。":"")+marketCaption:"開始日と終了日を指定してください。";
@@ -119,13 +422,14 @@ function returns(){
   const p=n("div",null,"money");
   if(!x){p.append(n("p",name+"：集計未確認","note"));return p;}
   const receipt=x.payout+x.refund, net=receipt-x.stake;
-  p.append(n("p",name+"　投資 "+yen(x.stake)),n("p","総回収額 "+yen(receipt)),
-   n("p",(net>0?"+":"")+yen(net),net<0?"metric negative":"metric"),
-   n("p","回収率 "+pct(receipt,x.stake)),n("p","的中率 "+pct(x.hits,x.hitEligible)+"（"+x.hits+"/"+x.hitEligible+"R）"),
-   n("p","精算 "+x.done+" · 未精算 "+x.wait+" · 集計外 "+x.skip,"note"));
-  if(name==="FRIDAY"&&expected!==null&&expected>x.done)p.append(n("p","結果確定 "+expected+"Rのうち照合待ち "+(expected-x.done)+"R","note"));
-  if(x.refund>0)p.append(n("p","返還 "+yen(x.refund),"note"));
-  if(R.basis==="verified"&&(x.replayDone||x.finalDone))p.append(n("p","うち遡及試算 "+(x.replayDone+x.finalDone)+"R"+(x.finalDone?"（発走後オッズ "+x.finalDone+"R）":""),"note"));
+  if(R.rival==="compare")p.append(n("p",name,"note"));
+  const netLine=n("p",null,net<0?"metric negative":"metric");
+  netLine.append(n("small","収支"),document.createTextNode((net>0?"+":"")+yen(net)));
+  p.append(netLine,n("p","回収率 "+pct(receipt,x.stake)),n("p","的中率 "+pct(x.hits,x.hitEligible)+"（"+x.hits+"/"+x.hitEligible+"R）"));
+  const d=n("details");d.append(n("summary","内訳"),n("p","投資 "+yen(x.stake)),n("p","総回収額 "+yen(receipt)),n("p","精算 "+x.done+" · 未精算 "+x.wait+" · 集計外 "+x.skip,"note"));
+  if(x.refund>0)d.append(n("p","返還 "+yen(x.refund),"note"));
+  if(x.replayDone||x.finalDone)d.append(n("p","うち遡及試算 "+(x.replayDone+x.finalDone)+"R","note"));
+  p.append(d);
   return p;
  }
  for(const [k,title] of Object.entries(strategies)){
@@ -135,35 +439,419 @@ function returns(){
   out.append(c);
  }
 }
+
+const academyArt={friday:"data:image/webp;base64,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",kairi:"data:image/webp;base64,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"};
+const academyUnits={jra:["FRIDAY","中央"],nar:["FRIDAY","地方"],kairi:["K.A.I.R.I.","人気と実力"]};
+const academyModel={race_relative_calibrated_v4:"勝率モデル v4",regularized_blend_challenger_v3:"勝率モデル v3",strong_logistic_c010_v2:"線形モデル v2"};
+const academyStatus={
+ insufficient_paired_races:["データ収集中","発走前の予想と確定結果がそろったレースで、候補の勝率を採点中。"],
+ insufficient_race_days:["開催日待ち","比較できるレースは集まった。異なる開催日で再現するか確認中。"],
+ paired_improvement_not_established:["改善を未確認","件数は足りているが、現行モデルより安定して良いとは確認できていない。"],
+ promotion_disabled:["自動採用オフ","採用判断が出ても、本番へは自動反映しない設定。"],
+ no_new_registered_challenger:["候補なし","次に比較する候補が未登録。新たな候補の登録が必要。"],
+ sealed_cohort_needs_review:["比較の再点検","固定した検証対象に差分があり、採用を止めている。"],
+ promotion_gate_passed:["採用条件を通過","次の候補が比較条件を通過。採用記録は本番世代と別に確認。"]
+};
+const academySubjects={distance_course:"距離・コース適性",temperature:"勝率の出しすぎを補正",draw_surface_distance:"枠順と馬場・距離",conditional_choice:"同じレース内での相対比較",rest_interval:"休み明けの間隔",stronger_shrinkage:"少ない戦績での過信を抑える"};
+const academyKaiSubjects={kairi_jra_fan_vote_v1:"ファン投票",kairi_jra_farewell_v1:"発走前に公表された引退予告",kairi_jra_rider_reputation_v1:"騎手の実績と知名度"};
+const academy={unit:"jra",data:null,loading:false,failed:false,open:new Set(),seenAt:0};
+const academyNum=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+const academyCount=(x,u)=>academyNum(x)===null?"未確認":x.toLocaleString("ja-JP")+u;
+function loadAcademy(force=false){
+ if(academy.loading||(!force&&(academy.failed||academy.data&&Date.now()-academy.seenAt<180000)))return;
+ academy.loading=true;academy.failed=false;
+ window.fridayAcademy(force).then(d=>{academy.data=d;academy.seenAt=Date.now();},()=>{academy.failed=true;}).finally(()=>{academy.loading=false;if(R.tab==="training")draw();});
+}
+id("academy-retry").addEventListener("click",()=>{loadAcademy(true);training();});
+function academyMeter(label,value,goal,units){
+ const d=n("div",null,"academy-meter");d.append(n("small",label),n("strong",academyCount(value,units)+(goal!==null?" / "+goal+units:"")));
+ if(value!==null&&goal!==null&&goal>0){const meter=n("progress");meter.max=goal;meter.value=Math.min(goal,value);meter.setAttribute("aria-label",label);d.append(meter,n("small",value<goal?"あと "+(goal-value).toLocaleString("ja-JP")+units:"条件クリア"));}
+ return d;
+}
+function academyDetails(host,key,title,contents){
+ const d=n("details",null,"academy-detail");d.open=academy.open.has(key);d.append(n("summary",title),contents);
+ d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open)academy.open.add(key);else academy.open.delete(key);});
+ host.replaceChildren(d);
+}
+function academyList(lines){
+ const l=n("ul");for(const line of lines)l.append(n("li",line));return l;
+}
 function training(){
- const host=id("training-list");host.replaceChildren();
- for(const x of arr(data?.training).slice(0,24)){
-  const c=n("article");c.append(n("h3",x.title||"育成記録"),n("p",x.status||""),n("p",x.detail||"","note"));host.append(c);
+ const unit=academy.unit, kai=unit==="kairi", source=academy.data, root=id("training-game"), snapshot=data?.training;
+ const trainingTime=source?.time??snapshot?.sourceAsOf;
+ const m=kai?null:source?.models?.[unit]??arr(snapshot?.models).find(x=>x.domain===unit);
+ const k=kai?(source?.kairi??snapshot?.kairi):null;
+ root.dataset.unit=unit;
+ buttons("academy-select","育成するAI",academyUnits,unit,x=>{academy.unit=x;training();});
+ const nav=id("academy-select");nav.classList.remove("buttons");
+ const msg=id("academy-message");
+ msg.textContent=academy.loading?"最新の育成記録を確認中…":academy.failed?(m||k?"詳細の取得に失敗。確認済みの要約を表示中。":"育成記録を取得できませんでした。"):
+  trainingTime?"公開データ更新 "+when(trainingTime)+"　※ 実行中の処理ではなく、最新の作業記録":"育成記録は未確認";
+ id("academy-retry").hidden=academy.loading;
+ const hero=n("article",null,"academy-card academy-hero"), image=n("img",null,"academy-avatar"), identity=n("div");
+ image.src=kai?academyArt.kairi:academyArt.friday;image.alt="";image.decoding="async";
+ const level=kai?(k?.base==="kairi_jra_form_control_v1"?"研究モデル v1":"研究世代 未確認"):m?.generation?"第"+m.generation+"世代":"世代 未確認";
+ const reason=kai?(k?.status==="insufficient_paired_results"?["データ収集中","人気だけが先行していないか、オッズと確定結果を照合。"]:["研究の検証中","市場の人気と過去の実力を比較する研究。本番予想とは分けている。"]):
+  academyStatus[m?.reason]??(m?.training==="insufficient_training"?["学習準備","学習に使える確定結果を収集中。"]:m?.decision==="promoted"?["採用判定あり","比較の採用判定あり。本番世代は採用履歴で確認。"]:["作業状況 未確認","詳細な作業記録がありません。"]);
+ identity.append(n("small",kai?"研究AI · 中央競馬":"予想AI · "+academyUnits[unit][1],"academy-kicker"),n("h2",academyUnits[unit][0],"academy-name"),n("b",level,"academy-level"),n("span",reason[0],"pill"));
+ if(kai)identity.append(n("p","本番配信なし（研究枠）","note"));
+ else if(m?.generation)identity.append(n("p",m.active?"採用済み："+(academyModel[m.active]??"記録あり"):m.activeKnown?"昇格履歴上は初期の基準モデル":"採用モデル 未確認","note"));
+ hero.append(image,identity);
+ const state=n("div",null,"academy-state");state.append(n("h3","いまの作業"),n("p",kai&&!k?"研究記録がまだありません。":reason[1]));
+ if(m?.candidate)state.append(n("p","比較中の候補："+(academyModel[m.candidate]??"登録済みモデル")+"（世代とは別）","note"));
+ id("academy-hero").replaceChildren(hero,state);
+ const quest=n("article",null,"academy-card academy-quest"), grid=n("div",null,"academy-grid");
+ const gates=source?.gates??{races:300,days:10}; // Autonomous evaluator: MIN_SCORED and 2×BLOCK_DAYS.
+ const paired=academyNum((kai?k:m)?.paired),days=academyNum((kai?k:m)?.days);
+ const goals=kai?k?.diagnostic??{races:null,days:null}:gates;
+ quest.append(n("h3",kai?"次は研究診断":"次の世代まで"));
+ grid.append(academyMeter("照合済みレース",paired,goals.races,"R"),academyMeter("検証した開催日",days,goals.days,"日"));
+ quest.append(grid);
+ if(kai){
+  quest.append(n("p",k?.researchGate?"研究採用の目安は "+k.researchGate.races+"R・"+k.researchGate.days+"開催日。到達しても本番には反映しない。":"研究採用の数値条件は未確認。","note"));
+ }else{
+  quest.append(n("p",m?.reason==="no_new_registered_challenger"?"次の候補が登録されてから、必要件数を測る。":"件数と日数を満たしても、勝率の予測誤差が現行より安定して小さいことが必要。","note"));
  }
- if(!host.childElementCount)host.append(n("p","育成データは同期待ちです。","empty"));
+ id("academy-quest").replaceChildren(quest);
+ const detail=n("div");
+ if(kai){
+  detail.append(n("p","検証材料：公式の発走前オッズと確定結果。照合済み "+academyCount(paired,"R")+"。"));
+  const subjects=arr(k?.subjects).map(x=>academyKaiSubjects[x]).filter(Boolean);
+  if(subjects.length)detail.append(n("p","これから検証する候補（効果は未確認）："),academyList(subjects));
+ }else{
+  detail.append(n("p","学習に使える確定結果："+academyCount(m?.eligible,"R")+"。採点済み "+academyCount(paired,"R")+" とは別。"));
+  if(m?.candidate&&academyModel[m.candidate])detail.append(n("p","候補が使う材料：過去走、馬体重と斤量、枠、距離・馬場、騎手・調教師の履歴。"));
+  const subjects=arr(m?.subjects).map(x=>academySubjects[x]).filter(Boolean);
+  if(subjects.length)detail.append(n("p","研究に登録済みのテーマ（本番採用は別）："),academyList(subjects));
+ }
+ academyDetails(id("academy-learning"),unit+"-learn","学習の内容・研究ログ",detail);
+ const expl=kai?["研究版の番号はFRIDAYの本番世代と別。","研究診断は人気と実力の差を調べる段階。現時点で予想エンジンには反映しない。"]:
+  ["世代は採用履歴の回数。候補モデルの v4 は4世代目という意味ではない。","必要なレースは、同じレースで発走前に固定した候補と基準を比較できたものだけ。","足りるのは件数・日数まで。LogLossとBrierの両方で改善し、統計上も改善を確認できることが条件。"];
+ academyDetails(id("academy-guide"),unit+"-guide","世代と判定の読み方",academyList(expl));
+ if(!academy.loading&&!academy.failed){loadAcademy();if(academy.loading){msg.textContent="最新の育成記録を確認中…";id("academy-retry").hidden=true;}}
 }
 function draw(){
- bind("main-tabs","メイン画面",labels,"tab");id("title").textContent=labels[R.tab];
- id("sync").textContent=data?.unavailable?"同期できません。最新値は未確認です。":data?.asOf?"最終同期 "+when(data.sourceAsOf||data.asOf)+(data.stale?" · 更新遅れ":""):"同期データなし";
+ buttons("main-tabs","メイン画面",labels,R.tab,x=>{R.tab=x;draw();document.documentElement.scrollTop=0;});id("title").textContent=labels[R.tab];
+ const isRace=R.tab==="race", isTraining=R.tab==="training";
+ const syncTime=isRace?data?.sourceAsOf:isTraining?data?.training?.sourceAsOf:data?.summaryAsOf;
+ const failed=isRace?data?.raceError:isTraining?data?.trainingError:data?.summaryError;
+ let suffix=failed?" · 一時取得できず、前回の記録":clock()-stamp(syncTime)>(isTraining?36*3600000:45*60000)?" · 更新待ち":"";
+ if(R.tab==="returns"&&R.rival!=="friday"&&data?.marketError) suffix+=" · 市場の更新待ち";
+ id("sync").textContent=isRace&&isHistory()?"過去の公開記録 · 発走前の印と確定結果":syncTime?(isRace?"予想・結果 ":isTraining?"育成の記録 ":"収支 ")+when(syncTime)+suffix:
+  failed?"現在、同期できません":isTraining?"公開済みの育成記録なし":"読み込み中";
  for(const k of Object.keys(labels))id(k+"-panel").hidden=R.tab!==k;
- if(R.tab==="race")races();else if(R.tab==="returns")returns();else training();
+ if(isRace)races();else if(isTraining)training();else returns();
 }
 id("range").addEventListener("submit",e=>{e.preventDefault();const a=id("from").value,b=id("to").value;if(!a||!b||a>b||b>jst(clock())){id("return-note").textContent="開始日と終了日を確認してください。";return;}R.range=[a,b];draw();});
 window.fridayUpdate=x=>{
  if(x?.schema!==2)return false;
  if(x.unavailable&&data?.asOf){data={...data,stale:true};draw();return false;}
  if(data?.asOf&&x.asOf&&stamp(x.asOf)<asOf())return false;
- data=x;draw();return true;
+ data={...x,training:x.training??data?.training};draw();return true;
 };
-let fetching=false;
-function refresh(){
- if(!window.google?.script?.run||document.hidden||fetching)return;
- fetching=true;google.script.run
-  .withSuccessHandler(x=>{fetching=false;window.fridayUpdate(x);})
-  .withFailureHandler(()=>{fetching=false;if(data?.asOf){data={...data,stale:true};draw();}})
-  .getDashboardSnapshot();
-}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
-setInterval(refresh,90000);draw();
+draw();
 })();
+</script><script>function shareJpDate_(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);}
+function shareTime_(s){return typeof s==='string'&&Number.isFinite(Date.parse(s));}
+function shareRows_(list){
+ const keys=['stake','payout','refund','done','wait','skip','hits','hitEligible'],seen=new Set();
+ if(!Array.isArray(list)||list.length>4000)return [];
+ return list.flatMap(x=>{
+ if(!x||!shareJpDate_(x.day)||!['jra','nar'].includes(x.domain)||!['S','K','G','GK'].includes(x.family)||!new RegExp('^'+x.family+'[2347]$').test(x.strategy)||!['native','replay','final_reference'].includes(x.mode)||!keys.every(k=>Number.isSafeInteger(x[k])&&x[k]>=0)||x.hits>x.hitEligible||x.hitEligible>x.done||x.refund>x.stake)return [];
+ const key=[x.day,x.domain,x.strategy,x.mode].join('|');if(seen.has(key))throw Error('duplicate');seen.add(key);
+ return [{day:x.day,domain:x.domain,family:x.family,strategy:x.strategy,mode:x.mode,...Object.fromEntries(keys.map(k=>[k,x[k]]))}];
+ });
+}
+function shareRaces_(d){
+ if(!shareJpDate_(d.date)||!shareTime_(d.updated)||!Array.isArray(d.races)||d.races.length>200)return [];
+ const horse=x=>x&&Number.isSafeInteger(x.number)&&x.number>=1&&x.number<=30&&typeof x.name==='string'&&x.name.length<=60;
+ return d.races.flatMap(r=>{
+ if(!r||!['jra','nar'].includes(r.domain)||!shareTime_(r.start)||typeof r.venue!=='string'||r.venue.length>24||!Number.isSafeInteger(r.number)||r.number<1||r.number>12)return [];
+ const marks=(Array.isArray(r.prediction?.marks)?r.prediction.marks:[]).filter(x=>horse(x)&&/^[◎○▲△★]$/.test(x.mark)).slice(0,5).map(x=>({mark:x.mark,number:x.number,name:x.name}));
+ const finish=(Array.isArray(r.finish)?r.finish:[]).filter(x=>horse(x)&&Number.isSafeInteger(x.place)&&x.place>=1&&x.place<=3).slice(0,5).map(x=>({position:x.place,number:x.number,name:x.name}));
+ const name=typeof r.name==='string'&&r.name.length<=80?r.name:'';
+ const surface=['turf','dirt','jump'].includes(r.surface)?r.surface:'';
+ const distance=Number.isSafeInteger(r.distance)&&r.distance>=500&&r.distance<=5000?r.distance:null;
+ const grade=typeof r.grade==='string'&&/^(?:[JGg][1-3ⅠⅡⅢ]|Jpn[1-3ⅠⅡⅢ]|OP|L)$/.test(r.grade)?r.grade:'';
+ const fieldSize=Number.isSafeInteger(r.field_size)&&r.field_size>=1&&r.field_size<=30?r.field_size:null;
+ const t=r.prediction?.recorded;
+ const predictionRecorded=marks.length&&shareTime_(t)&&Date.parse(t)<Date.parse(r.start)?t:null;
+ const identity=typeof r.id==='string'?r.id.match(/^(jra|nar):((?:jra|nar)-[a-z0-9-]{8,45}):/):null;
+ const publicId=identity&&identity[1]===r.domain&&identity[2].startsWith(r.domain+'-')?identity[2]:null;
+ return [{day:d.date,domain:r.domain,publicId,start:r.start,venue:r.venue,number:r.number,label:r.venue+' '+r.number+'R',name,surface,distance,grade,fieldSize,predictionRecorded,marks,finish,status:r.cancelled?'cancelled':finish.length?'settled':'scheduled'}];
+ });
+}
+
+
+const root='https://raw.githubusercontent.com/RYOkeiba/keiba-organism/main/unified/docs/';
+const safeEpoch=value=>typeof value==='string'&&value.length<=40&&/^20[0-9]{2}-[0-9]{2}-[0-9]{2}T.+(?:Z|[+-][0-9]{2}:[0-9]{2})$/.test(value)&&Number.isFinite(Date.parse(value))?Date.parse(value):null;
+const safeCount=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000?x:null;
+const oneOf=(x,v)=>v.includes(x)?x:null;
+function safeTraining(x){
+ const tt=safeEpoch(x?.sourceAsOf);
+ if(x?.schema!==1||tt===null||!Array.isArray(x.models)||x.models.length>2)return null;
+ const seen=new Set(), models=[];
+ for(const m of x.models){
+  if(!m||!['jra','nar'].includes(m.domain)||seen.has(m.domain))return null;
+  seen.add(m.domain);
+  const pt=safeEpoch(m.promotionRecordedAt);
+  models.push({domain:m.domain,training:oneOf(m.training,['training_ready','insufficient_training']),eligible:safeCount(m.eligible),
+   paired:safeCount(m.paired),days:safeCount(m.days),decision:oneOf(m.decision,['held','promoted']),
+   reason:oneOf(m.reason,['insufficient_paired_races','insufficient_jst_days','promotion_disabled','no_new_registered_challenger']),
+   promotionRecordedAt:pt!==null&&pt<=tt?m.promotionRecordedAt:null});
+ }
+ const k=x.kairi?.domain==='jra'?x.kairi:null;
+ if(!models.length&&!k)return null;
+ return {schema:1,sourceAsOf:x.sourceAsOf,models,kairi:k?{domain:'jra',paired:safeCount(k.paired),days:safeCount(k.days),
+  status:oneOf(k.status,['insufficient_paired_results']),researchOnly:k.researchOnly===true}:null};
+}
+function safeGHistory(value){
+ if(!Array.isArray(value)||value.length>2000)return null;
+ const result=[], seen=new Set();
+ for(const r of value){
+  const time=safeEpoch(r?.start);
+  if(time===null||!["jra","nar"].includes(r.domain)||!/^[ぁ-んァ-ヶ一-龯々ー]{1,12}$/.test(r.venue??"")||
+     !Number.isSafeInteger(r.number)||r.number<1||r.number>12||new Date(time+32400000).toISOString().slice(0,10)!==r.day)return null;
+  const k=[r.day,r.domain,r.venue,r.number,time].join("|");
+  if(seen.has(k))return null;seen.add(k);
+  result.push({day:r.day,domain:r.domain,venue:r.venue,number:r.number,start:new Date(time).toISOString()});
+ }
+ return result;
+}
+function safeGSelection(value){
+ if(!value||!shareJpDate_(value.date)||!Array.isArray(value.races)||value.races.length>200)return null;
+ const races=[], seen=new Set();
+ for(const r of value.races){
+  const start=safeEpoch(r?.start), k=r?.id+'|'+start;
+  if(!r||!/^(?:jra|nar)-[a-z0-9-]{8,45}$/.test(r.id)||start===null||new Date(start+32400000).toISOString().slice(0,10)!==value.date||seen.has(k))return null;
+  seen.add(k);races.push({id:r.id,start:new Date(start).toISOString()});
+ }
+ return {date:value.date,races};
+}
+const staleData={race:null,summary:null,market:null,training:null};
+const resumeKey='friday:public-snapshots:v5';
+function normalizedRows(rows) {
+ if(!Array.isArray(rows)||rows.length>4000)return null;
+ try{const clean=shareRows_(rows);return clean.length===rows.length?clean:null;}catch{return null;}
+}
+function raceCandidate(x) {
+ const time=safeEpoch(x?.updated);
+ if(time===null||!shareJpDate_(x.date)||!Array.isArray(x.races)||x.races.length>200)return null;
+ const clean=shareRaces_(x);
+ if(clean.length!==x.races.length)return null;
+ const keys=new Set(clean.map(r=>[r.domain,r.venue,r.number,r.start].join('|')));
+ if(keys.size!==clean.length)return null;
+ return {at:x.updated,day:x.date,items:clean};
+}
+function returnCandidate(x, what) {
+ const source=what==='summary'?'sourceAsOf':'marketSourceAsOf', field=what==='summary'?'summary':'marketSummary';
+ const time=safeEpoch(x?.[source]), published=safeEpoch(x?.asOf);
+ if(x?.schema!==2||time===null||published===null||time>published)return null;
+ const clean=normalizedRows(x[field]);return clean===null?null:{at:x[source],published:x.asOf,items:clean,...(what==='summary'?{gSelected:safeGSelection(x.gSelected),gNotSelected:safeGSelection(x.gNotSelected),gHistory:safeGHistory(x.gHistory)}:{})};
+}
+try{staleData.training=safeTraining(JSON.parse(document.getElementById('friday-data').textContent).training);}catch{}
+try{
+ const restore=JSON.parse(sessionStorage.getItem(resumeKey));
+ // The cached values stay in raw, expected schemas; project them before display.
+ staleData.race=raceCandidate(restore?.race);
+ staleData.summary=returnCandidate(restore?.summary,'summary');
+ staleData.market=returnCandidate(restore?.market,'market');
+ const t=safeTraining(restore?.training);
+ if(t&&(!staleData.training||safeEpoch(t.sourceAsOf)>safeEpoch(staleData.training.sourceAsOf)))staleData.training=t;
+}catch{}
+let busy=false;
+function adopt(name,candidate,raw){
+ if(!candidate)return false;
+ const previous=staleData[name];
+ const date=name==='race'?'at':name==='training'?'sourceAsOf':'at';
+ if(!previous||safeEpoch(candidate[date])>safeEpoch(previous[date])||
+    (name!=='race'&&name!=='training'&&safeEpoch(candidate[date])===safeEpoch(previous[date])&&
+      (safeEpoch(candidate.published)>safeEpoch(previous.published)||(name==='summary'&&safeEpoch(candidate.published)===safeEpoch(previous.published)&&(!previous.gSelected&&candidate.gSelected||!previous.gHistory&&candidate.gHistory||!previous.gNotSelected&&candidate.gNotSelected))))){
+  if(name==='race'&&previous&&candidate.day<previous.day)return false;
+  staleData[name]=candidate;
+  // Persist only the validated public allowlist, never a raw upstream record.
+  try{
+   const saved=JSON.parse(sessionStorage.getItem(resumeKey)||'{}');
+   saved[name]=raw(candidate);
+   sessionStorage.setItem(resumeKey,JSON.stringify(saved));
+  }catch{}
+ }
+ return true;
+}
+const persistedRace=x=>({date:x.day,updated:x.at,races:x.items.map(r=>({
+ domain:r.domain,id:r.publicId?r.domain+':'+r.publicId+':'+r.start:null,start:r.start,venue:r.venue,number:r.number,name:r.name,surface:r.surface,distance:r.distance,grade:r.grade,field_size:r.fieldSize,
+ prediction:{recorded:r.predictionRecorded,marks:r.marks},finish:r.finish.map(v=>({place:v.position,number:v.number,name:v.name})),cancelled:r.status==='cancelled'
+}))});
+const persistedReturn=which=>x=>({schema:2,asOf:x.published,[which==='summary'?'sourceAsOf':'marketSourceAsOf']:x.at,[which==='summary'?'summary':'marketSummary']:x.items,...(which==='summary'?{gSelected:x.gSelected,gNotSelected:x.gNotSelected,gHistory:x.gHistory}:{})});
+function showCurrent(fail={}){
+ const {race,summary,market,training}=staleData;
+ const updateTimes=[race?.at,summary?.published,market?.published].map(safeEpoch).filter(t=>t!==null);
+ return window.fridayUpdate({schema:2,asOf:updateTimes.length?new Date(Math.max(...updateTimes)).toISOString():null,
+  sourceAsOf:race?.at??null,summaryAsOf:summary?.at??null,marketSourceAsOf:market?.at??null,training,gSelected:summary?.gSelected??null,gNotSelected:summary?.gNotSelected??null,gHistory:summary?.gHistory??null,
+  races:race?.items??[],summary:summary?.items??[],marketSummary:market?.items??[],
+  raceError:fail.race===true,summaryError:fail.summary===true,marketError:fail.market===true,trainingError:fail.training===true,
+  unavailable:!race&&!summary&&fail.race===true&&fail.summary===true});
+}
+if(staleData.race||staleData.summary||staleData.market)showCurrent();
+async function read(f){
+ const abort=new AbortController(), timeout=setTimeout(()=>abort.abort(),7000);
+ try{const r=await fetch(root+f,{credentials:'omit',signal:abort.signal});if(!r.ok)throw Error('feed');return await r.json();}finally{clearTimeout(timeout);}
+}
+const historyCache=new Map(), historyJobs=new Map();
+const paperSlots={S2_core_low_variance:"S2",S3_quinella_wide_focus:"S3"};
+const capFor=s=>/^(?:G|S)[2347]$/.test(s)?10000:s.endsWith("4")?6000:1000;
+const paperKinds={win:1,place:1,quinella:2,wide:2,trifecta:3};
+function allowTicketRows(rows, slot, nested=false){
+ if(!Array.isArray(rows)||!rows.length||rows.length>60)return null;
+ const out=[],seen=new Set();let sum=0;
+ for(const t of rows){
+  const kind=t?.kind,numbers=t?.numbers,amount=nested?t?.stake_jpy:t?.amount;
+  if(!Object.hasOwn(paperKinds,kind)||!Array.isArray(numbers)||numbers.length!==paperKinds[kind]||
+     new Set(numbers).size!==numbers.length||!numbers.every(v=>Number.isSafeInteger(v)&&v>=1&&v<=30)||
+     !Number.isSafeInteger(amount)||amount<=0||amount%100)return null;
+  if((slot.endsWith("4")&&kind!=="trifecta")||(slot.endsWith("7")&&kind!=="place"))return null;
+  const key=kind+"|"+(kind==="trifecta"?numbers:[...numbers].sort((a,b)=>a-b)).join(",");
+  if(seen.has(key))return null;seen.add(key);sum+=amount;out.push({kind,numbers:[...numbers],amount});
+ }
+ if(sum>capFor(slot)||(slot.endsWith("4")&&out.length!==60)||(slot.endsWith("7")&&out.length!==5))return null;
+ return out;
+}
+const ticketRaceKey=(day,domain,venue,number,start)=>[day,domain,venue,number,start].join("|");
+let publicPlans=null,publicPlansJob=null,extraPaperPlans=new Map(), dashboardRead=null,dashboardRaw=null;
+function readPublicDashboard(force=false){
+ if(dashboardRead)return dashboardRead;
+ if(!force&&dashboardRaw&&Date.now()-dashboardRaw.at<180000)return Promise.resolve(dashboardRaw.value);
+ dashboardRead=read("dashboard_data.json").then(value=>{dashboardRaw={at:Date.now(),value};return value;}).finally(()=>{dashboardRead=null;});return dashboardRead;
+}
+const academySafeInt=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max?x:null;
+const knownModel=x=>typeof x==='string'&&/^[a-z0-9_]{1,70}$/.test(x)?x:null;
+const knownReason=x=>typeof x==='string'&&/^[a-z_]{1,55}$/.test(x)?x:null;
+const safeGoals=x=>{
+ const races=academySafeInt(x?.races,1,100000),days=academySafeInt(x?.days,1,1000);
+ return races!==null&&days!==null?{races,days}:null;
+};
+function projectAcademy(x){
+ if(safeEpoch(x?.generated_at)===null||!x.models||typeof x.models!=='object')throw Error('academy source');
+ const result={time:x.generated_at,models:{},gates:{races:academySafeInt(x.operations?.evaluation_min,1,100000)??300,days:10}};
+ for(const domain of ['jra','nar']){
+  const m=x.models[domain];if(!m||typeof m!=='object')continue;
+  const h=x.study?.domains?.[domain.toUpperCase()]?.hypotheses;
+  result.models[domain]={
+    generation:academySafeInt(m.generation,1,1000),active:knownModel(m.active_model),activeKnown:Object.hasOwn(m,'active_model')&&m.active_model===null,
+    candidate:knownModel(m.candidate_model),eligible:safeCount(m.eligible_settled),paired:safeCount(m.evaluation?.paired_races),days:safeCount(m.evaluation?.jst_days),
+    training:oneOf(m.training_ready,['training_ready','insufficient_training']),decision:oneOf(m.evaluation?.decision,['held','promoted']),
+    reason:knownReason(m.evaluation?.reason),
+    subjects:[...new Set(Array.isArray(h)?h.slice(0,30).filter(z=>knownModel(z?.id)).map(z=>z.id):[])]
+  };
+ }
+ const k=x.kairi_research;
+ if(k?.domain==='jra'&&k.production_promotion===false&&k.live_predictions===false)result.kairi={
+  base:knownModel(k.base),paired:safeCount(k.paired_races),days:safeCount(k.jst_days),status:knownReason(k.status),
+  diagnostic:safeGoals(k.diagnostic_gate),researchGate:safeGoals(k.research_promotion_gate),
+  subjects:[...new Set(Array.isArray(k.candidate_templates)?k.candidate_templates.slice(0,12).filter(z=>knownModel(z?.id)).map(z=>z.id):[])]
+ };
+ return result;
+}
+window.fridayAcademy=async (force=false)=>projectAcademy(await readPublicDashboard(force));
+async function getPublicPlans(){
+ if(publicPlans&&Date.now()-publicPlans.at<180000)return publicPlans.data;
+ if(publicPlansJob)return publicPlansJob;
+ publicPlansJob=readPublicDashboard().then(x=>{
+  if(!Array.isArray(x?.races)||x.races.length>1500)throw Error("public plan feed");
+  const data=new Map();
+  for(const r of x.races){
+   const start=safeEpoch(r?.scheduled_start_utc);
+   if(start===null||!["jra","nar"].includes(r.domain)||typeof r.venue!=="string"||r.venue.length>24||
+      !Number.isSafeInteger(r.race_number)||r.race_number<1||r.race_number>12||!Array.isArray(r.portfolios)||r.portfolios.length>50)continue;
+   const day=new Date(start+32400000).toISOString().slice(0,10), key=ticketRaceKey(day,r.domain,r.venue,r.race_number,start);
+   if(data.has(key)){data.set(key,null);continue;}
+   const results={}, count={};
+   for(const p of r.portfolios){
+    if(!p||!Object.hasOwn(paperSlots,p.strategy_id)||p.model_id!=="race_relative_calibrated_v4"||p.model_role!=="shadow"||p.forecast_status!=="published")continue;
+    const slot=paperSlots[p.strategy_id], issued=safeEpoch(p.captured_utc);
+    count[slot]=(count[slot]||0)+1;
+    if(issued===null||issued>=start)continue;
+    const items=allowTicketRows(p.tickets,slot,true);
+    if(items)results[slot]=items;
+   }
+   for(const slot of Object.keys(results))if(count[slot]!==1)delete results[slot];
+   if(Object.keys(results).length)data.set(key,results);else data.set(key,null);
+  }
+  publicPlans={at:Date.now(),data};return data;
+ }).finally(()=>{publicPlansJob=null;});return publicPlansJob;
+}
+function setExtraPlans(source){
+ if(!Array.isArray(source)||source.length>350)return;
+ const map=new Map();
+ for(const r of source){
+  const time=safeEpoch(r?.start);
+  if(time===null||typeof r.venue!=="string"||r.venue.length>24||!["jra","nar"].includes(r.domain)||
+     !Number.isSafeInteger(r.number)||r.number<1||r.number>12||!Array.isArray(r.plans)||r.plans.length>16)continue;
+  const day=new Date(time+32400000).toISOString().slice(0,10),key=ticketRaceKey(day,r.domain,r.venue,r.number,time);
+  if(r.day!==day)continue;
+  if(map.has(key)){map.set(key,null);continue;}
+  const a={},used=new Set();
+  for(const p of r.plans){
+   if(!/^(?:GK|G|S|K)[2347]$/.test(p?.slot))continue;
+   if(used.has(p.slot)){delete a[p.slot];continue;}
+   used.add(p.slot);const items=allowTicketRows(Array.isArray(p.rows)?p.rows.map(q=>Array.isArray(q)&&q.length===3?{kind:q[0],numbers:q[1],amount:q[2]}:null):null,p.slot);
+   if(items)a[p.slot]=items;
+  }
+  map.set(key,a);
+ }
+ extraPaperPlans=map;
+}
+window.fridayTicketPlans=async r=>{
+ const start=safeEpoch(r?.start),k=ticketRaceKey(r.day,r.domain,r.venue,r.number,start);
+ if(!r.predictionRecorded||!arrTicketMarks(r.marks))return {};
+ const extra=extraPaperPlans.get(k)??{};
+ if(extra.S2&&extra.S3)return extra;
+ try{return {...(await getPublicPlans()).get(k),...extra};}
+ catch(e){if(Object.keys(extra).length)return extra;throw e;}
+};
+const arrTicketMarks=m=>Array.isArray(m)&&m.length>0;
+const validCalendar=s=>typeof s==='string'&&/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(s)&&
+ Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+let archiveIndex=null,indexJob=null;
+const getArchiveIndex=()=>archiveIndex&&Date.now()-archiveIndex.fetched<180000?Promise.resolve(archiveIndex.days):
+ (indexJob??=read('race-archive/index.json').then(x=>{
+  if(!Array.isArray(x?.days)||x.days.length>1000)throw Error('index');
+  const days=[...new Set(x.days.filter(validCalendar))].sort().reverse();
+  archiveIndex={days,fetched:Date.now()};return days;
+ }).finally(()=>{indexJob=null;}));
+function archiveDay(day){
+ if(historyCache.has(day)&&Date.now()-historyCache.get(day).fetched<180000)return Promise.resolve(historyCache.get(day).items);
+ if(historyJobs.has(day))return historyJobs.get(day);
+ const p=read('race-archive/'+day+'.json').then(x=>{
+  const y=raceCandidate(x);
+  if(!y||y.day!==day||y.items.some(r=>new Date(Date.parse(r.start)+32400000).toISOString().slice(0,10)!==day))throw Error('wrong archive');
+  const items=y.items.map(r=>r.predictionRecorded? r:{...r,marks:[]});
+  if(historyCache.size>=45&&!historyCache.has(day))historyCache.delete(historyCache.keys().next().value);
+  historyCache.set(day,{items,fetched:Date.now()});return items;
+ }).finally(()=>{historyJobs.delete(day);});
+ historyJobs.set(day,p);return p;
+}
+window.fridayRaceArchive=async (from,to,today)=>{
+ if(![from,to,today].every(validCalendar)||from>to||to>=today||(Date.parse(to)-Date.parse(from))/86400000>=30)throw Error('range');
+ const wanted=(await getArchiveIndex()).filter(x=>x>=from&&x<=to&&x<today), histories=[];
+ for(let i=0;i<wanted.length;i+=4)histories.push(...await Promise.allSettled(wanted.slice(i,i+4).map(archiveDay)));
+ return {days:wanted.filter((_,i)=>histories[i].status==='fulfilled'),
+  items:histories.flatMap(x=>x.status==='fulfilled'?x.value:[]),failed:histories.filter(x=>x.status!=='fulfilled').length,indexError:false};
+};
+async function refreshPublic(){
+ if(document.hidden||busy)return;busy=true;
+ try{
+  const [race,totals]=await Promise.allSettled([read('race-live.json'),read('dashboard-share-v2.json')]);
+  const d=race.status==='fulfilled'?race.value:null, m=totals.status==='fulfilled'?totals.value:null;
+  if(m?.schema===2)setExtraPlans(m.paperPlans);
+  const goodRace=adopt('race',raceCandidate(d),persistedRace), goodSummary=adopt('summary',returnCandidate(m,'summary'),persistedReturn('summary'));
+  const goodMarket=adopt('market',returnCandidate(m,'market'),persistedReturn('market'));
+  const goodTraining=adopt('training',safeTraining(m?.training),x=>x);
+  showCurrent({race:!goodRace,summary:!goodSummary,
+    market:!goodMarket&&(totals.status!=='fulfilled'||m?.marketSummary!=null||staleData.market!==null),
+    training:!goodTraining&&m?.training!=null});
+ }catch(e){showCurrent({race:true,summary:true,market:true,training:false});}finally{busy=false;}
+}
+
+refreshPublic();setInterval(refreshPublic,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublic();});
 </script></body></html>
