@@ -136,6 +136,13 @@ const arr=x=>Array.isArray(x)?x:[], id=x=>document.getElementById(x), n=(tag,txt
 const labels={race:"予想&結果",returns:"収支",training:"AI育成"},domains={all:"両方",jra:"中央",nar:"地方"};
 const families={S:["S","標準配分"],G:["G","レース選別"],K:["K","1,000円"],GK:["GK","選別＋1,000円"]};
 const strategies={2:"複勝",3:"馬連・ワイド",4:"三連単ボックス",7:"5頭複勝"};
+const isKFamily=family=>family==="K"||family==="GK";
+const kWideFrom=Date.parse("2026-12-08T06:00:00Z");
+const strategyNames=(family, rows, start)=>{
+ if(!isKFamily(family))return strategies;
+ const old=Array.isArray(rows)&&rows.some(row=>row.kind==="quinella");
+ return {...strategies,3:old||(!rows&&Number.isFinite(start)&&start<kWideFrom)?"馬連・ワイド":"ワイド"};
+};
 const modes={upcoming:"これから",judging:"判定待ち",results:"結果"}, bases={verified:"照合済み合計",native:"本番記録",replay:"遡及試算",final_reference:"発走後オッズ参考"};
 const R={tab:"race",mode:"all",query:"",venue:"",limit:12,raceScope:"all",scope:"all",period:"today",rival:"friday",family:"S",basis:"verified",range:null,gate:"all",cash:"all",picks:new Set()};
 let data=window.FRIDAY_DATA||null;try{if(!data)data=JSON.parse(id("friday-data").textContent);}catch{}
@@ -310,7 +317,7 @@ function renderTicketDetails(r, gUnselected=false) {
    racePrefs.ticketPrefs.set(key,state);
    const family=group("予算の系列",{S:"S",K:"K"},state.family,v=>{state={...state,family:v,limit:12};});
    const gFor=slot=>Boolean(plans["G"+slot]||plans["GK"+slot]);
-   const variants=group("買い方",strategies,state.slot,v=>{state={...state,slot:v,limit:12};},gFor);
+   const variants=group("買い方",strategyNames(state.family,plans.K3??plans.GK3,stamp(r.start)),state.slot,v=>{state={...state,slot:v,limit:12};},gFor);
    panel.replaceChildren(family,n("p",families[state.family][1],"note"),variants);
    const p=plans[state.family+state.slot], counterpart=state.family==="K"?"GK":"G", selected=plans[counterpart+state.slot];
    if(modeOf(r)==="results"){
@@ -610,7 +617,8 @@ function returns(){
   return p;
  }
  for(const [k,title] of Object.entries(strategies)){
-  const c=n("article"), a=own.get(R.family+k), b=market.get(R.family+k);c.append(n("h3",title));
+  const c=n("article"), a=own.get(R.family+k), b=market.get(R.family+k);c.append(n("h3",isKFamily(R.family)&&k==="3"?"ワイド":title));
+   if(isKFamily(R.family)&&k==="3"&&range&&range[0]<="2026-12-08")c.append(n("p","切替前の馬連・ワイドも当時の記録のまま集計。","note"));
   if(R.rival!=="market")c.append(line("FRIDAY",a));
   if(R.rival!=="friday")c.append(line("市場",b));
   out.append(c);
