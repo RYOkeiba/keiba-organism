@@ -72,6 +72,7 @@ footer button[aria-pressed=true]{box-shadow:none}
 .academy-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.academy-nav button{min-height:49px;line-height:1.18;text-wrap:pretty}.academy-nav button small{display:block;margin-top:3px}.academy-card{margin:0;padding:12px;min-width:0}.academy-hero{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel)}.academy-avatar{width:92px;height:92px;object-fit:contain;border-radius:16px;background:#111923}.academy-kicker{color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.04em}.academy-name{font-size:19px;line-height:1.18;margin:3px 0 8px}.academy-level{font-size:12px;font-weight:800;display:inline-block;border:1px solid var(--line);border-radius:7px;padding:2px 6px;margin-inline-end:5px}.academy-state{display:grid;gap:3px;padding-block:9px 7px}.academy-state h3,.academy-quest h3{font-size:15px;margin:0 0 3px}.academy-state p,.academy-quest p{margin:0}.academy-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.academy-meter{padding:8px;border:1px solid var(--line);border-radius:9px;min-width:0}.academy-meter small{display:block;font-size:12px}.academy-meter strong{display:block;font-variant-numeric:tabular-nums;margin:3px 0;font-size:15px}.academy-meter progress{appearance:none;width:100%;height:7px;border:0;border-radius:10px;display:block;margin:4px 0 6px;overflow:hidden;background:var(--chip);color:var(--unit);accent-color:var(--unit)}.academy-meter progress::-webkit-progress-bar{background:var(--chip);border-radius:10px}.academy-meter progress::-webkit-progress-value{background:var(--unit);border-radius:10px}.academy-meter progress::-moz-progress-bar{background:var(--unit)}.academy-quest .note{margin-top:8px}.academy-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.academy-chip{font-size:12px;padding:3px 7px;border:1px solid var(--line);border-radius:6px}.academy-detail{padding:0 10px;margin:0;border:1px solid var(--line);border-radius:9px;background:var(--panel)}.academy-detail summary{min-height:44px;padding:11px 1px;font-weight:740;font-size:13px}.academy-detail ul{padding-inline-start:19px;margin:4px 0 12px}.academy-detail li{margin-block:5px;font-size:13px}.academy-detail p{font-size:13px}.academy-message{margin:0;font-size:12px}.academy-retry{justify-self:start;margin:-4px 0 2px}
 @media(max-width:375px){.academy-avatar{width:76px;height:76px}.academy-hero{grid-template-columns:76px minmax(0,1fr);gap:8px}.academy-card{padding:9px}.academy-name{font-size:17px}}
 @media(min-width:680px){.academy-card{padding:14px 17px}.academy-avatar{width:112px;height:112px}.academy-hero{grid-template-columns:112px minmax(0,1fr);gap:18px}}
+.race-timing{display:grid;gap:3px;margin:6px 0 3px;padding:5px 7px;border-inline-start:2px solid var(--line);background:var(--chip);border-radius:4px;font-size:12px}.race-timing p{margin:0;display:flex;gap:3px 7px;align-items:baseline;flex-wrap:wrap}.race-timing b{font-variant-numeric:tabular-nums}.race-timing small{font-size:11px}
 </style></head><body><main><header><div class="eyebrow">F.R.I.D.A.Y.</div><h1 id="title">予想&amp;結果</h1><label class="theme-control"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><select id="theme-picker" aria-label="表示テーマ"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><p id="sync" class="note" role="status"></p></header>
 
 <section id="race-panel"><div id="race-glance" aria-label="レースの早見" hidden></div><div class="group tight"><div class="history-tools"><label for="race-period">期間<select id="race-period"><option value="today">本日</option><option value="yesterday">昨日</option><option value="week">過去7日</option><option value="month">過去30日</option><option value="custom">日付を指定</option></select></label><button type="button" id="race-participation" aria-pressed="false" aria-label="G参加のみ">G参加のみ</button></div><form id="race-range" class="history-form" hidden><label>開始<input id="race-from" type="date" required></label><label>終了<input id="race-to" type="date" required></label><button type="submit">適用</button></form><p id="race-history-info" class="note history-info" role="status"></p><button id="race-history-retry" type="button" hidden>履歴を再読み込み</button><div class="toolbar"><input id="race-query" type="search" enterkeyhint="search" maxlength="80" placeholder="例：船橋 11R、馬名" aria-label="競馬場・レース番号・馬名で検索"><select id="race-venue" aria-label="競馬場"><option value="">全競馬場</option></select></div><div id="race-mode"></div>
@@ -277,6 +278,47 @@ function renderTicketDetails(r) {
  if(d.open)queueMicrotask(()=>{if(d.isConnected)void build();});
  return d;
 }
+function expectedBeforePost(r) {
+ const off=stamp(r.start), minute=60000;
+ if(!Number.isFinite(off)||!["jra","nar"].includes(r.domain))return null;
+ // Engine capture window: JRA −50 to −5, NAR −35 to −5.
+ // Public runner's scheduled pulses are :07/:22/:37/:52 and publication takes time.
+ const firstPulse=(at,until,step,residue)=>{
+  for(let t=Math.ceil(at/minute)*minute;t<=until;t+=minute){
+   if(new Date(t).getUTCMinutes()%step===residue)return t;
+  }
+  return null;
+ };
+ const runner=firstPulse(off-(r.domain==="jra"?50:35)*minute,off-5*minute,15,7);
+ const forecast=runner===null?null:runner+3*minute;
+ // FRIDAY's standalone G ticks are :18/:48. Other workflow triggers can run earlier.
+ // The G engine accepts only opportunities strictly more than 2 min before post.
+ const cutoff=off-2*minute;
+ const normalG=forecast===null?null:firstPulse(forecast,cutoff-1,30,18);
+ return {forecast,normalG,cutoff};
+}
+function forecastTiming(r, isG){
+ const t=expectedBeforePost(r);
+ if(!t)return null;
+ const whenMs=ms=>showtime(new Date(ms).toISOString());
+ const display=n("div",null,"race-timing");
+ display.setAttribute("aria-label","予想とG判断の時刻（日本時間）");
+ const line=(label,status,note)=>{
+  const p=n("p");p.append(n("span",label),n("b",status));if(note)p.append(n("small",note));display.append(p);
+ };
+ const now=clock(), prediction=stamp(r.predictionRecorded);
+ if(Number.isFinite(prediction)&&arr(r.marks).length)
+  line("予想完了",whenMs(prediction),"印の記録時刻");
+ else if(t.forecast!==null)
+  line("予想完了の目安",whenMs(t.forecast)+"ごろ",now>t.forecast?"反映待ち":"");
+ else line("予想完了の目安","未確認","");
+ if(isG)line("G判断","参加を確認","完了時刻は非表示");
+ else if(now>=t.cutoff)line("G判断","未確認","未表示は見送りとは限りません");
+ else if(t.normalG!==null)
+  line("G判断完了の目安",whenMs(t.normalG)+"〜"+whenMs(t.cutoff),"予想の反映次第");
+ else line("G判断の締切",whenMs(t.cutoff),"予想の反映次第");
+ return display;
+}
 function races(){
  const approvedG=new Set(data?.gSelected?.races?.map(x=>x.id+'|'+stamp(x.start))??[]);
  const historicalG=new Set((data?.gHistory??[]).map(gHistoryIdentity));
@@ -319,6 +361,7 @@ function races(){
   if(r.status==="cancelled")facts.append(n("span","中止","pill"));
   else if(R.mode==="all"&&m!=="results"&&m!=="unknown")facts.append(n("small",modes[m]));
   if(facts.childElementCount)c.append(facts);
+  if(!history&&m==="upcoming"){const times=forecastTiming(r,isG(r));if(times)c.append(times);}
   if(arr(r.finish).length)c.append(n("p",r.finish.map(x=>x.position+"着 "+x.number+(x.name?" "+x.name:"")).join(" ・ "),"finishline"));
   for(const x of arr(r.marks).slice(0,5))if(Number.isSafeInteger(x.number)&&/^[◎○▲△★]$/.test(x.mark||""))sub.append(n("span",x.mark+" "+x.number+(x.name?" "+x.name:""),"chip"));
   if(sub.childElementCount)c.append(sub);else if(r.status!=="cancelled")c.append(n("small","発走前の印なし","race-marks-none"));
