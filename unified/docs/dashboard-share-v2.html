@@ -249,6 +249,23 @@ function renderTicketDetails(r, gUnselected=false) {
    panel.replaceChildren(n("p","買い目の公開記録を取得できませんでした。","note"),retry);return;
   }
   if(!d.isConnected)return;
+  const required=["S2","S3","S4","S7","K2","K3","K4","K7"];
+  const missing=required.filter(slot=>!Array.isArray(plans?.[slot])||!plans[slot].length);
+  // Preserve early marks and historical evidence, but do not present partial
+  // live plans as a complete bundle.
+  if(!isHistory()&&modeOf(r)==="upcoming"&&r.predictionRecorded&&missing.length){
+   const label=slot=>slot[0]+" "+strategies[slot.slice(1)];
+   const brief=n("p","S・Kの買い目をまとめて準備中です。","ticket-total");
+   brief.setAttribute("role","status");
+   const details=n("p","未確認："+missing.map(label).join("、"),"note");
+   const refresh=n("button","買い目を再確認");refresh.type="button";
+   refresh.addEventListener("click",async()=>{
+    if(refresh.disabled)return;
+    refresh.disabled=true;
+    try{await window.fridayRefreshPublic(true);}finally{if(d.isConnected)await build(true);}
+   });
+   panel.replaceChildren(brief,details,refresh);return;
+  }
   let state=racePrefs.ticketPrefs.get(key)??{family:"S",slot:"2",limit:12};
   if(state.family==="G"||state.family==="GK")state={...state,family:state.family==="G"?"S":"K"};
   const group=(label,options,active,action,showG=()=>false)=>{
