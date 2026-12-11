@@ -4,8 +4,8 @@
 |区分|予定|発走前取得|結果取得|除外・未確認|取消|累計適格|
 |---|---:|---:|---:|---:|---:|---:|
 |JRA|70|0|0|0|0|48|
-|NAR|114|47|42|0|0|245|
-|TOTAL|184|47|42|0|0|293|
+|NAR|114|47|43|0|0|246|
+|TOTAL|184|47|43|0|0|294|
 
 ## 公式番組の公表範囲
 |日付（JST）|JRA|NAR|
@@ -31,10 +31,10 @@ JRA: 稼働モデル uniform_no_training_v1。適格学習 48件（学習済み�
 active: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 uniform: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 logistic: LogLoss 2.53100 → 3.06774、Brier 0.91948 → 1.01691
-NAR: 稼働モデル uniform_no_training_v1。適格学習 245件（学習済み）、候補 race_relative_calibrated_v4、比較 198件。比較件数不足。
-active: LogLoss 2.37034 → 1.94940、Brier 0.90541 → 0.81024
-uniform: LogLoss 2.37034 → 1.94940、Brier 0.90541 → 0.81024
-logistic: LogLoss 2.23534 → 1.94940、Brier 0.87896 → 0.81024
+NAR: 稼働モデル uniform_no_training_v1。適格学習 246件（学習済み）、候補 race_relative_calibrated_v4、比較 199件。比較件数不足。
+active: LogLoss 2.37169 → 1.94989、Brier 0.90552 → 0.81063
+uniform: LogLoss 2.37169 → 1.94989、Brier 0.90552 → 0.81063
+logistic: LogLoss 2.23512 → 1.94989、Brier 0.87884 → 0.81063
 
 
 ## 事後の定量診断研究（Layer A/B）
