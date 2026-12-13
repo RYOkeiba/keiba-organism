@@ -4,8 +4,8 @@
 |区分|予定|発走前取得|結果取得|除外・未確認|取消|累計適格|
 |---|---:|---:|---:|---:|---:|---:|
 |JRA|70|0|0|35|0|48|
-|NAR|160|32|26|0|0|300|
-|TOTAL|230|32|26|35|0|348|
+|NAR|160|32|28|0|0|302|
+|TOTAL|230|32|28|35|0|350|
 
 ## 公式番組の公表範囲
 |日付（JST）|JRA|NAR|
@@ -31,10 +31,10 @@ JRA: 稼働モデル uniform_no_training_v1。適格学習 48件（学習済み�
 active: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 uniform: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 logistic: LogLoss 2.53100 → 3.06774、Brier 0.91948 → 1.01691
-NAR: 稼働モデル uniform_no_training_v1。適格学習 300件（学習済み）、候補 race_relative_calibrated_v4、比較 244件。比較件数不足。
-active: LogLoss 2.35387 → 1.94551、Brier 0.90372 → 0.80845
-uniform: LogLoss 2.35387 → 1.94551、Brier 0.90372 → 0.80845
-logistic: LogLoss 2.22600 → 1.94551、Brier 0.87889 → 0.80845
+NAR: 稼働モデル uniform_no_training_v1。適格学習 302件（学習済み）、候補 race_relative_calibrated_v4、比較 246件。比較件数不足。
+active: LogLoss 2.35384 → 1.93908、Brier 0.90372 → 0.80649
+uniform: LogLoss 2.35384 → 1.93908、Brier 0.90372 → 0.80649
+logistic: LogLoss 2.22616 → 1.93908、Brier 0.87908 → 0.80649
 
 
 ## 事後の定量診断研究（Layer A/B）
@@ -47,6 +47,6 @@ NAR: 適格精算 56 R、採点 0 R / 0 開催日。判定なし（標本不足�
 
 
 ## 障害
-直近の記録: 2026-12-13T11:07:30.548990+00:00 settle
+直近の記録: 2026-12-13T11:21:52.788583+00:00 settle
 
 [仮想売買・予想カード](UNIFIED_TIPS_ROI.md)
