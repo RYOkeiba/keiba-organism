@@ -15,10 +15,10 @@ JRA: 稼働モデル 非公開の研究対照。適格学習 48件（学習済�
 active: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 uniform: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 logistic: LogLoss 2.53100 → 3.06774、Brier 0.91948 → 1.01691
-NAR: 稼働モデル 非公開の研究対照。適格学習 332件（学習済み）、候補 race_relative_calibrated_v4、比較 270件。比較件数不足。
-active: LogLoss 2.34963 → 1.94841、Brier 0.90332 → 0.81043
-uniform: LogLoss 2.34963 → 1.94841、Brier 0.90332 → 0.81043
-logistic: LogLoss 2.22612 → 1.94841、Brier 0.88022 → 0.81043
+NAR: 稼働モデル 非公開の研究対照。適格学習 331件（学習済み）、候補 race_relative_calibrated_v4、比較 269件。比較件数不足。
+active: LogLoss 2.34913 → 1.94601、Brier 0.90327 → 0.80972
+uniform: LogLoss 2.34913 → 1.94601、Brier 0.90327 → 0.80972
+logistic: LogLoss 2.22502 → 1.94601、Brier 0.88005 → 0.80972
 
 ## 当日・今後の予想（JST）
 | 発走 | 場コード・レース | 状態 | モデル | 印・馬名・勝率 | S5の仮想配分・理由／S1の対照 |
