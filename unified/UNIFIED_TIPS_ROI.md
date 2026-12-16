@@ -15,9 +15,9 @@ JRA: 稼働モデル 非公開の研究対照。適格学習 48件（学習済�
 active: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 uniform: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691
 logistic: LogLoss 2.53100 → 3.06774、Brier 0.91948 → 1.01691
-NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習済み）、候補 なし、比較 0件。新候補なし。
+NAR: 稼働モデル race_relative_calibrated_v4。適格学習 399件（学習済み）、候補 なし、比較 0件。新候補なし。
 前の試験: race_relative_calibrated_v4 対 非公開の研究対照、300件。
-昇格後監視: 標本不足（20件）。自動切戻しなし。前版の保存済み証跡と再現結果の照合が必要。
+昇格後監視: 標本不足（21件）。自動切戻しなし。前版の保存済み証跡と再現結果の照合が必要。
 
 ## 当日・今後の予想（JST）
 | 発走 | 場コード・レース | 状態 | モデル | 印・馬名・勝率 | S5の仮想配分・理由／S1の対照 |
@@ -79,10 +79,10 @@ NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習�
 | 12-16 12:50 | NAR 11 / 5R | 精算済 | strong_logistic_c010_v2 / S1_equal_5types | ◎1 ジュレヴァー 22.4% / ○8 オウケンアマゾネス 17.0% / ▲11 コスモエスメラルダ 12.6% / △4 フオメンタ 9.8% / ★10 シャンペトルブーケ 8.7% | 単勝 1 ¥2,000 / 複勝 1 ¥3,000 / 馬連 1-8 ¥700 / 馬連 1-11 ¥700 / 馬連 1-4 ¥600 / ワイド 1-8 ¥1,500 / ワイド 1-11 ¥1,500。未投資 ¥0。三連複を外し、単勝2,000円・複勝3,000円・馬連2,000円・ワイド3,000円。 |
 | 12-16 12:50 | NAR 11 / 5R | 精算済 | strong_logistic_c010_v2 / S5_adaptive_allocator | ◎1 ジュレヴァー 22.4% / ○8 オウケンアマゾネス 17.0% / ▲11 コスモエスメラルダ 12.6% / △4 フオメンタ 9.8% / ★10 シャンペトルブーケ 8.7% | ワイド 1-8 ¥4,500 / ワイド 1-11 ¥3,500 / 馬連 1-8 ¥900 / 馬連 1-11 ¥600 / 馬連 1-4 ¥500。未投資 ¥0。予測が分散しているため、ワイド8,000円・馬連2,000円を仮想配分。 p1=0.224、上位差=0.054、エントロピー=0.907。 |
 | 12-16 13:00 | NAR 23 / 5R | 窓を逃した | ― | ― | ― |
-| 12-16 13:10 | NAR 27 / 6R | 発走前ロック | race_relative_calibrated_v4 / S1_equal_5types | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | 単勝 1 ¥2,000 / 複勝 1 ¥3,000 / 馬連 1-9 ¥700 / 馬連 1-6 ¥700 / 馬連 1-10 ¥600 / ワイド 1-9 ¥1,500 / ワイド 1-6 ¥1,500。未投資 ¥0。三連複を外し、単勝2,000円・複勝3,000円・馬連2,000円・ワイド3,000円。 |
-| 12-16 13:10 | NAR 27 / 6R | 発走前ロック | race_relative_calibrated_v4 / S5_adaptive_allocator | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | ワイド 1-9 ¥2,600 / ワイド 1-6 ¥2,100 / ワイド 1-10 ¥1,300 / 馬連 1-9 ¥1,900 / 馬連 1-6 ¥1,400 / 馬連 1-10 ¥700。未投資 ¥0。上位が競るためワイド・馬連へ配分。 p1=0.240、上位差=0.006、エントロピー=0.829。 |
-| 12-16 13:10 | NAR 27 / 6R | 発走前ロック | strong_logistic_c010_v2 / S1_equal_5types | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | 単勝 1 ¥2,000 / 複勝 1 ¥3,000 / 馬連 1-7 ¥700 / 馬連 1-9 ¥700 / 馬連 1-6 ¥600 / ワイド 1-7 ¥1,500 / ワイド 1-9 ¥1,500。未投資 ¥0。三連複を外し、単勝2,000円・複勝3,000円・馬連2,000円・ワイド3,000円。 |
-| 12-16 13:10 | NAR 27 / 6R | 発走前ロック | strong_logistic_c010_v2 / S5_adaptive_allocator | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | ワイド 1-7 ¥4,400 / ワイド 1-9 ¥3,600 / 馬連 1-7 ¥800 / 馬連 1-9 ¥600 / 馬連 1-6 ¥600。未投資 ¥0。予測が分散しているため、ワイド8,000円・馬連2,000円を仮想配分。 p1=0.212、上位差=0.084、エントロピー=0.949。 |
+| 12-16 13:10 | NAR 27 / 6R | 精算済 | race_relative_calibrated_v4 / S1_equal_5types | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | 単勝 1 ¥2,000 / 複勝 1 ¥3,000 / 馬連 1-9 ¥700 / 馬連 1-6 ¥700 / 馬連 1-10 ¥600 / ワイド 1-9 ¥1,500 / ワイド 1-6 ¥1,500。未投資 ¥0。三連複を外し、単勝2,000円・複勝3,000円・馬連2,000円・ワイド3,000円。 |
+| 12-16 13:10 | NAR 27 / 6R | 精算済 | race_relative_calibrated_v4 / S5_adaptive_allocator | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | ワイド 1-9 ¥2,600 / ワイド 1-6 ¥2,100 / ワイド 1-10 ¥1,300 / 馬連 1-9 ¥1,900 / 馬連 1-6 ¥1,400 / 馬連 1-10 ¥700。未投資 ¥0。上位が競るためワイド・馬連へ配分。 p1=0.240、上位差=0.006、エントロピー=0.829。 |
+| 12-16 13:10 | NAR 27 / 6R | 精算済 | strong_logistic_c010_v2 / S1_equal_5types | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | 単勝 1 ¥2,000 / 複勝 1 ¥3,000 / 馬連 1-7 ¥700 / 馬連 1-9 ¥700 / 馬連 1-6 ¥600 / ワイド 1-7 ¥1,500 / ワイド 1-9 ¥1,500。未投資 ¥0。三連複を外し、単勝2,000円・複勝3,000円・馬連2,000円・ワイド3,000円。 |
+| 12-16 13:10 | NAR 27 / 6R | 精算済 | strong_logistic_c010_v2 / S5_adaptive_allocator | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | ワイド 1-7 ¥4,400 / ワイド 1-9 ¥3,600 / 馬連 1-7 ¥800 / 馬連 1-9 ¥600 / 馬連 1-6 ¥600。未投資 ¥0。予測が分散しているため、ワイド8,000円・馬連2,000円を仮想配分。 p1=0.212、上位差=0.084、エントロピー=0.949。 |
 | 12-16 13:25 | NAR 11 / 6R | 発走前ロック | race_relative_calibrated_v4 / S1_equal_5types | ◎7 サージェントペパー 31.8% / ○2 スキップストーン 19.6% / ▲6 ポップストリート 11.3% / △3 マカコ 9.7% / ★8 タイセイアルーア 8.3% | 単勝 7 ¥2,000 / 複勝 7 ¥3,000 / 馬連 2-7 ¥700 / 馬連 6-7 ¥700 / 馬連 3-7 ¥600 / ワイド 2-7 ¥1,500 / ワイド 6-7 ¥1,500。未投資 ¥0。三連複を外し、単勝2,000円・複勝3,000円・馬連2,000円・ワイド3,000円。 |
 | 12-16 13:25 | NAR 11 / 6R | 発走前ロック | race_relative_calibrated_v4 / S5_adaptive_allocator | ◎7 サージェントペパー 31.8% / ○2 スキップストーン 19.6% / ▲6 ポップストリート 11.3% / △3 マカコ 9.7% / ★8 タイセイアルーア 8.3% | ワイド 2-7 ¥2,800 / ワイド 6-7 ¥1,700 / ワイド 3-7 ¥1,500 / 馬連 2-7 ¥2,000 / 馬連 6-7 ¥1,100 / 馬連 3-7 ¥900。未投資 ¥0。上位が競るためワイド・馬連へ配分。 p1=0.318、上位差=0.122、エントロピー=0.858。 |
 | 12-16 13:25 | NAR 11 / 6R | 発走前ロック | strong_logistic_c010_v2 / S1_equal_5types | ◎8 タイセイアルーア 20.2% / ○4 カンパネルラ 16.5% / ▲7 サージェントペパー 16.4% / △2 スキップストーン 13.8% / ★1 トモノミラグレ 6.2% | 単勝 8 ¥2,000 / 複勝 8 ¥3,000 / 馬連 4-8 ¥700 / 馬連 7-8 ¥700 / 馬連 2-8 ¥600 / ワイド 4-8 ¥1,500 / ワイド 7-8 ¥1,500。未投資 ¥0。三連複を外し、単勝2,000円・複勝3,000円・馬連2,000円・ワイド3,000円。 |
@@ -283,31 +283,31 @@ NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習�
 | JRA | shadow | S3_quinella_wide_focus | 36 | 0.0% | 33.3% | 5.6% | 360000 | 0 | 514660 | 154660 | 43.0%（版混在・区間なし） | 123600 | 414.59 | 0.104 |
 | JRA | shadow | S4_trio_leverage | 36 | 0.0% | 16.7% | 8.3% | 360000 | 0 | 56200 | -303800 | -84.4%（版混在・区間なし） | 303800 | 38.11 | -2.215 |
 | JRA | shadow | S5_adaptive_allocator | 36 | 0.0% | 33.3% | 5.6% | 360000 | 0 | 396740 | 36740 | 10.2%（版混在・区間なし） | 120760 | 274.14 | 0.037 |
-| NAR | baseline | S1_equal_5types | 25 | 0.0% | 64.0% | 44.0% | 250000 | 0 | 160710 | -89290 | -35.7%（版混在・区間なし） | 103270 | 65.34 | -0.547 |
-| NAR | baseline | S2_core_low_variance | 25 | 0.0% | 64.0% | 44.0% | 250000 | 0 | 167500 | -82500 | -33.0%（版混在・区間なし） | 96600 | 63.41 | -0.520 |
-| NAR | baseline | S3_quinella_wide_focus | 25 | 0.0% | 56.0% | 32.0% | 250000 | 0 | 184280 | -65720 | -26.3%（版混在・区間なし） | 87300 | 96.25 | -0.273 |
-| NAR | baseline | S4_trio_leverage | 25 | 0.0% | 64.0% | 40.0% | 250000 | 0 | 182600 | -67400 | -27.0%（版混在・区間なし） | 91000 | 78.13 | -0.345 |
-| NAR | baseline | S5_adaptive_allocator | 25 | 0.0% | 56.0% | 44.0% | 250000 | 0 | 153560 | -96440 | -38.6%（版混在・区間なし） | 115240 | 79.50 | -0.485 |
-| NAR | shadow | S1_equal_5types | 394 | 0.0% | 59.0% | 35.0% | 3940000 | 112800 | 2569530 | -1257670 | -32.9%（版混在・区間なし） | 1275330 | 89.84 | -0.366 |
-| NAR | shadow | S2_core_low_variance | 394 | 0.0% | 59.0% | 29.8% | 3940000 | 111500 | 2788250 | -1040250 | -27.2%（版混在・区間なし） | 1097050 | 92.62 | -0.294 |
-| NAR | shadow | S3_quinella_wide_focus | 394 | 0.0% | 49.9% | 27.4% | 3940000 | 116200 | 2499350 | -1324450 | -34.6%（版混在・区間なし） | 1397280 | 110.34 | -0.315 |
-| NAR | shadow | S4_trio_leverage | 394 | 0.0% | 59.0% | 28.7% | 3940000 | 111000 | 2916540 | -912460 | -23.8%（版混在・区間なし） | 1119100 | 131.90 | -0.181 |
-| NAR | shadow | S5_adaptive_allocator | 394 | 0.0% | 49.6% | 24.5% | 3940000 | 114900 | 2500190 | -1324910 | -34.6%（版混在・区間なし） | 1375240 | 112.40 | -0.309 |
-| TOTAL | baseline | S1_equal_5types | 25 | 0.0% | 64.0% | 44.0% | 250000 | 0 | 160710 | -89290 | -35.7%（版混在・区間なし） | 103270 | 65.34 | -0.547 |
-| TOTAL | baseline | S2_core_low_variance | 25 | 0.0% | 64.0% | 44.0% | 250000 | 0 | 167500 | -82500 | -33.0%（版混在・区間なし） | 96600 | 63.41 | -0.520 |
-| TOTAL | baseline | S3_quinella_wide_focus | 25 | 0.0% | 56.0% | 32.0% | 250000 | 0 | 184280 | -65720 | -26.3%（版混在・区間なし） | 87300 | 96.25 | -0.273 |
-| TOTAL | baseline | S4_trio_leverage | 25 | 0.0% | 64.0% | 40.0% | 250000 | 0 | 182600 | -67400 | -27.0%（版混在・区間なし） | 91000 | 78.13 | -0.345 |
-| TOTAL | baseline | S5_adaptive_allocator | 25 | 0.0% | 56.0% | 44.0% | 250000 | 0 | 153560 | -96440 | -38.6%（版混在・区間なし） | 115240 | 79.50 | -0.485 |
-| TOTAL | shadow | S1_equal_5types | 430 | 0.0% | 57.5% | 32.9% | 4300000 | 112800 | 2893260 | -1293940 | -30.9%（版混在・区間なし） | 1332430 | 103.09 | -0.300 |
-| TOTAL | shadow | S2_core_low_variance | 430 | 0.0% | 57.5% | 27.9% | 4300000 | 111500 | 3132050 | -1056450 | -25.2%（版混在・区間なし） | 1097050 | 98.64 | -0.256 |
-| TOTAL | shadow | S3_quinella_wide_focus | 430 | 0.0% | 48.4% | 25.5% | 4300000 | 116200 | 3014010 | -1169790 | -28.0%（版混在・区間なし） | 1407040 | 161.23 | -0.174 |
-| TOTAL | shadow | S4_trio_leverage | 430 | 0.0% | 55.4% | 27.0% | 4300000 | 111000 | 2972740 | -1216260 | -29.0%（版混在・区間なし） | 1223260 | 127.71 | -0.227 |
-| TOTAL | shadow | S5_adaptive_allocator | 430 | 0.0% | 48.2% | 22.9% | 4300000 | 114900 | 2896930 | -1288170 | -30.8%（版混在・区間なし） | 1395310 | 134.15 | -0.230 |
+| NAR | baseline | S1_equal_5types | 26 | 0.0% | 65.4% | 46.2% | 260000 | 0 | 166860 | -93140 | -35.8%（版混在・区間なし） | 107120 | 64.02 | -0.560 |
+| NAR | baseline | S2_core_low_variance | 26 | 0.0% | 65.4% | 46.2% | 260000 | 0 | 175650 | -84350 | -32.4%（版混在・区間なし） | 98450 | 62.20 | -0.522 |
+| NAR | baseline | S3_quinella_wide_focus | 26 | 0.0% | 57.7% | 30.8% | 260000 | 0 | 194420 | -65580 | -25.2%（版混在・区間なし） | 87300 | 94.46 | -0.267 |
+| NAR | baseline | S4_trio_leverage | 26 | 0.0% | 65.4% | 38.5% | 260000 | 0 | 192900 | -67100 | -25.8%（版混在・区間なし） | 91000 | 76.78 | -0.336 |
+| NAR | baseline | S5_adaptive_allocator | 26 | 0.0% | 57.7% | 42.3% | 260000 | 0 | 163700 | -96300 | -37.0%（版混在・区間なし） | 115240 | 78.29 | -0.473 |
+| NAR | shadow | S1_equal_5types | 395 | 0.0% | 59.1% | 35.2% | 3950000 | 112800 | 2575680 | -1261520 | -32.9%（版混在・区間なし） | 1279180 | 89.72 | -0.367 |
+| NAR | shadow | S2_core_low_variance | 395 | 0.0% | 59.1% | 29.9% | 3950000 | 111500 | 2796400 | -1042100 | -27.1%（版混在・区間なし） | 1098900 | 92.50 | -0.294 |
+| NAR | shadow | S3_quinella_wide_focus | 395 | 0.0% | 50.0% | 27.6% | 3950000 | 116200 | 2503340 | -1330460 | -34.7%（版混在・区間なし） | 1403290 | 110.21 | -0.316 |
+| NAR | shadow | S4_trio_leverage | 395 | 0.0% | 59.1% | 28.9% | 3950000 | 111000 | 2922640 | -916360 | -23.9%（版混在・区間なし） | 1119100 | 131.73 | -0.181 |
+| NAR | shadow | S5_adaptive_allocator | 395 | 0.0% | 49.7% | 24.7% | 3950000 | 114900 | 2507750 | -1327350 | -34.6%（版混在・区間なし） | 1375240 | 112.25 | -0.309 |
+| TOTAL | baseline | S1_equal_5types | 26 | 0.0% | 65.4% | 46.2% | 260000 | 0 | 166860 | -93140 | -35.8%（版混在・区間なし） | 107120 | 64.02 | -0.560 |
+| TOTAL | baseline | S2_core_low_variance | 26 | 0.0% | 65.4% | 46.2% | 260000 | 0 | 175650 | -84350 | -32.4%（版混在・区間なし） | 98450 | 62.20 | -0.522 |
+| TOTAL | baseline | S3_quinella_wide_focus | 26 | 0.0% | 57.7% | 30.8% | 260000 | 0 | 194420 | -65580 | -25.2%（版混在・区間なし） | 87300 | 94.46 | -0.267 |
+| TOTAL | baseline | S4_trio_leverage | 26 | 0.0% | 65.4% | 38.5% | 260000 | 0 | 192900 | -67100 | -25.8%（版混在・区間なし） | 91000 | 76.78 | -0.336 |
+| TOTAL | baseline | S5_adaptive_allocator | 26 | 0.0% | 57.7% | 42.3% | 260000 | 0 | 163700 | -96300 | -37.0%（版混在・区間なし） | 115240 | 78.29 | -0.473 |
+| TOTAL | shadow | S1_equal_5types | 431 | 0.0% | 57.6% | 33.1% | 4310000 | 112800 | 2899410 | -1297790 | -30.9%（版混在・区間なし） | 1336280 | 102.96 | -0.301 |
+| TOTAL | shadow | S2_core_low_variance | 431 | 0.0% | 57.6% | 28.1% | 4310000 | 111500 | 3140200 | -1058300 | -25.2%（版混在・区間なし） | 1098900 | 98.53 | -0.256 |
+| TOTAL | shadow | S3_quinella_wide_focus | 431 | 0.0% | 48.6% | 25.7% | 4310000 | 116200 | 3018000 | -1175800 | -28.0%（版混在・区間なし） | 1413050 | 161.04 | -0.175 |
+| TOTAL | shadow | S4_trio_leverage | 431 | 0.0% | 55.5% | 27.1% | 4310000 | 111000 | 2978840 | -1220160 | -29.1%（版混在・区間なし） | 1223260 | 127.56 | -0.228 |
+| TOTAL | shadow | S5_adaptive_allocator | 431 | 0.0% | 48.3% | 23.1% | 4310000 | 114900 | 2904490 | -1290610 | -30.8%（版混在・区間なし） | 1395310 | 133.99 | -0.230 |
 | JRA | shadow | S6_equalized_win | 23 | 0.0% | 52.2% | 17.4% | 230000 | 0 | 238650 | 8650 | 3.8%（標本不足） | 70240 | 176.74 | 0.021 |
-| NAR | baseline | S6_equalized_win | 24 | 0.0% | 91.7% | 54.2% | 240000 | 0 | 206490 | -33510 | -14.0%（標本不足） | 37790 | 58.42 | -0.239 |
-| NAR | shadow | S6_equalized_win | 340 | 0.0% | 81.2% | 56.7% | 3400000 | 55200 | 2664810 | -679990 | -20.3%（版混在・区間なし） | 756670 | 84.02 | -0.243 |
-| TOTAL | baseline | S6_equalized_win | 24 | 0.0% | 91.7% | 54.2% | 240000 | 0 | 206490 | -33510 | -14.0%（標本不足） | 37790 | 58.42 | -0.239 |
-| TOTAL | shadow | S6_equalized_win | 363 | 0.0% | 79.3% | 54.2% | 3630000 | 55200 | 2903460 | -671340 | -18.8%（版混在・区間なし） | 756670 | 92.55 | -0.204 |
+| NAR | baseline | S6_equalized_win | 25 | 0.0% | 92.0% | 56.0% | 250000 | 0 | 210450 | -39550 | -15.8%（標本不足） | 43830 | 57.94 | -0.273 |
+| NAR | shadow | S6_equalized_win | 341 | 0.0% | 81.2% | 56.8% | 3410000 | 55200 | 2669100 | -685700 | -20.4%（版混在・区間なし） | 762380 | 83.92 | -0.245 |
+| TOTAL | baseline | S6_equalized_win | 25 | 0.0% | 92.0% | 56.0% | 250000 | 0 | 210450 | -39550 | -15.8%（標本不足） | 43830 | 57.94 | -0.273 |
+| TOTAL | shadow | S6_equalized_win | 364 | 0.0% | 79.4% | 54.3% | 3640000 | 55200 | 2907750 | -677050 | -18.9%（版混在・区間なし） | 762380 | 92.44 | -0.206 |
 
 モデルID・配分版別の精算。legacyは配分版の記載がない旧記録です。
 
@@ -324,15 +324,15 @@ NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習�
 | JRA | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S4_trio_leverage | 2 | 0.0% | 0.0% | 0.0% | 20000 | 0 | 0 | -20000 | -100.0%（標本不足） | 20000 | 0.00 | 未計測 |
 | JRA | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S5_adaptive_allocator | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
 | NAR | baseline | race_relative_calibrated_v4 | full_budget_v2 | S1_equal_5types | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| NAR | baseline | race_relative_calibrated_v4 | full_budget_v2 | S2_core_low_variance | 25 | 0.0% | 64.0% | 44.0% | 250000 | 0 | 167500 | -82500 | -33.0%（標本不足） | 96600 | 63.41 | -0.520 |
-| NAR | baseline | race_relative_calibrated_v4 | full_budget_v2 | S3_quinella_wide_focus | 25 | 0.0% | 56.0% | 32.0% | 250000 | 0 | 184280 | -65720 | -26.3%（標本不足） | 87300 | 96.25 | -0.273 |
+| NAR | baseline | race_relative_calibrated_v4 | full_budget_v2 | S2_core_low_variance | 26 | 0.0% | 65.4% | 46.2% | 260000 | 0 | 175650 | -84350 | -32.4%（標本不足） | 98450 | 62.20 | -0.522 |
+| NAR | baseline | race_relative_calibrated_v4 | full_budget_v2 | S3_quinella_wide_focus | 26 | 0.0% | 57.7% | 30.8% | 260000 | 0 | 194420 | -65580 | -25.2%（標本不足） | 87300 | 94.46 | -0.267 |
 | NAR | baseline | race_relative_calibrated_v4 | full_budget_v2 | S4_trio_leverage | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | NAR | baseline | race_relative_calibrated_v4 | full_budget_v2 | S5_adaptive_allocator | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| NAR | baseline | race_relative_calibrated_v4 | full_budget_v3 | S1_equal_5types | 25 | 0.0% | 64.0% | 44.0% | 250000 | 0 | 160710 | -89290 | -35.7%（標本不足） | 103270 | 65.34 | -0.547 |
+| NAR | baseline | race_relative_calibrated_v4 | full_budget_v3 | S1_equal_5types | 26 | 0.0% | 65.4% | 46.2% | 260000 | 0 | 166860 | -93140 | -35.8%（標本不足） | 107120 | 64.02 | -0.560 |
 | NAR | baseline | race_relative_calibrated_v4 | full_budget_v3 | S2_core_low_variance | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | NAR | baseline | race_relative_calibrated_v4 | full_budget_v3 | S3_quinella_wide_focus | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| NAR | baseline | race_relative_calibrated_v4 | full_budget_v3 | S4_trio_leverage | 25 | 0.0% | 64.0% | 40.0% | 250000 | 0 | 182600 | -67400 | -27.0%（標本不足） | 91000 | 78.13 | -0.345 |
-| NAR | baseline | race_relative_calibrated_v4 | full_budget_v3 | S5_adaptive_allocator | 25 | 0.0% | 56.0% | 44.0% | 250000 | 0 | 153560 | -96440 | -38.6%（標本不足） | 115240 | 79.50 | -0.485 |
+| NAR | baseline | race_relative_calibrated_v4 | full_budget_v3 | S4_trio_leverage | 26 | 0.0% | 65.4% | 38.5% | 260000 | 0 | 192900 | -67100 | -25.8%（標本不足） | 91000 | 76.78 | -0.336 |
+| NAR | baseline | race_relative_calibrated_v4 | full_budget_v3 | S5_adaptive_allocator | 26 | 0.0% | 57.7% | 42.3% | 260000 | 0 | 163700 | -96300 | -37.0%（標本不足） | 115240 | 78.29 | -0.473 |
 | NAR | shadow | race_relative_calibrated_v4 | full_budget_v2 | S1_equal_5types | 22 | 0.0% | 38.5% | 7.7% | 220000 | 90000 | 131150 | 1150 | 0.9%（標本不足） | 53100 | 184.36 | 0.005 |
 | NAR | shadow | race_relative_calibrated_v4 | full_budget_v2 | S2_core_low_variance | 369 | 0.0% | 60.1% | 29.6% | 3690000 | 111500 | 2660100 | -918400 | -25.7%（-35.9%〜-15.2%） | 983850 | 92.85 | -0.277 |
 | NAR | shadow | race_relative_calibrated_v4 | full_budget_v2 | S3_quinella_wide_focus | 369 | 0.0% | 51.1% | 27.7% | 3690000 | 116200 | 2402480 | -1171320 | -32.8%（-44.2%〜-17.8%） | 1254220 | 110.47 | -0.298 |
@@ -344,25 +344,25 @@ NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習�
 | NAR | shadow | race_relative_calibrated_v4 | full_budget_v3 | S4_trio_leverage | 347 | 0.0% | 60.9% | 29.3% | 3470000 | 21000 | 2540800 | -908200 | -26.3%（-38.8%〜-10.1%） | 1023100 | 101.05 | -0.261 |
 | NAR | shadow | race_relative_calibrated_v4 | full_budget_v3 | S5_adaptive_allocator | 347 | 0.0% | 51.6% | 25.2% | 3470000 | 24900 | 2224470 | -1220630 | -35.4%（-46.7%〜-23.2%） | 1273470 | 97.63 | -0.364 |
 | NAR | shadow | strong_logistic_c010_v2 | full_budget_v2 | S1_equal_5types | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| NAR | shadow | strong_logistic_c010_v2 | full_budget_v2 | S2_core_low_variance | 25 | 0.0% | 44.0% | 32.0% | 250000 | 0 | 128150 | -121850 | -48.7%（標本不足） | 121850 | 88.34 | -0.552 |
-| NAR | shadow | strong_logistic_c010_v2 | full_budget_v2 | S3_quinella_wide_focus | 25 | 0.0% | 32.0% | 24.0% | 250000 | 0 | 96870 | -153130 | -61.3%（標本不足） | 153130 | 107.15 | -0.572 |
+| NAR | shadow | strong_logistic_c010_v2 | full_budget_v2 | S2_core_low_variance | 26 | 0.0% | 46.2% | 34.6% | 260000 | 0 | 136300 | -123700 | -47.6%（標本不足） | 123700 | 86.76 | -0.548 |
+| NAR | shadow | strong_logistic_c010_v2 | full_budget_v2 | S3_quinella_wide_focus | 26 | 0.0% | 34.6% | 26.9% | 260000 | 0 | 100860 | -159140 | -61.2%（標本不足） | 159140 | 104.99 | -0.583 |
 | NAR | shadow | strong_logistic_c010_v2 | full_budget_v2 | S4_trio_leverage | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | NAR | shadow | strong_logistic_c010_v2 | full_budget_v2 | S5_adaptive_allocator | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| NAR | shadow | strong_logistic_c010_v2 | full_budget_v3 | S1_equal_5types | 25 | 0.0% | 44.0% | 36.0% | 250000 | 0 | 102990 | -147010 | -58.8%（標本不足） | 147010 | 81.11 | -0.725 |
+| NAR | shadow | strong_logistic_c010_v2 | full_budget_v3 | S1_equal_5types | 26 | 0.0% | 46.2% | 38.5% | 260000 | 0 | 109140 | -150860 | -58.0%（標本不足） | 150860 | 79.57 | -0.729 |
 | NAR | shadow | strong_logistic_c010_v2 | full_budget_v3 | S2_core_low_variance | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | NAR | shadow | strong_logistic_c010_v2 | full_budget_v3 | S3_quinella_wide_focus | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| NAR | shadow | strong_logistic_c010_v2 | full_budget_v3 | S4_trio_leverage | 25 | 0.0% | 44.0% | 28.0% | 250000 | 0 | 155700 | -94300 | -37.7%（標本不足） | 101300 | 151.73 | -0.249 |
-| NAR | shadow | strong_logistic_c010_v2 | full_budget_v3 | S5_adaptive_allocator | 25 | 0.0% | 32.0% | 24.0% | 250000 | 0 | 151870 | -98130 | -39.3%（標本不足） | 113810 | 195.75 | -0.201 |
+| NAR | shadow | strong_logistic_c010_v2 | full_budget_v3 | S4_trio_leverage | 26 | 0.0% | 46.2% | 30.8% | 260000 | 0 | 161800 | -98200 | -37.8%（標本不足） | 101300 | 148.67 | -0.254 |
+| NAR | shadow | strong_logistic_c010_v2 | full_budget_v3 | S5_adaptive_allocator | 26 | 0.0% | 34.6% | 26.9% | 260000 | 0 | 159430 | -100570 | -38.7%（標本不足） | 113810 | 191.81 | -0.202 |
 | TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v2 | S1_equal_5types | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v2 | S2_core_low_variance | 25 | 0.0% | 64.0% | 44.0% | 250000 | 0 | 167500 | -82500 | -33.0%（標本不足） | 96600 | 63.41 | -0.520 |
-| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v2 | S3_quinella_wide_focus | 25 | 0.0% | 56.0% | 32.0% | 250000 | 0 | 184280 | -65720 | -26.3%（標本不足） | 87300 | 96.25 | -0.273 |
+| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v2 | S2_core_low_variance | 26 | 0.0% | 65.4% | 46.2% | 260000 | 0 | 175650 | -84350 | -32.4%（標本不足） | 98450 | 62.20 | -0.522 |
+| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v2 | S3_quinella_wide_focus | 26 | 0.0% | 57.7% | 30.8% | 260000 | 0 | 194420 | -65580 | -25.2%（標本不足） | 87300 | 94.46 | -0.267 |
 | TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v2 | S4_trio_leverage | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v2 | S5_adaptive_allocator | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v3 | S1_equal_5types | 25 | 0.0% | 64.0% | 44.0% | 250000 | 0 | 160710 | -89290 | -35.7%（標本不足） | 103270 | 65.34 | -0.547 |
+| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v3 | S1_equal_5types | 26 | 0.0% | 65.4% | 46.2% | 260000 | 0 | 166860 | -93140 | -35.8%（標本不足） | 107120 | 64.02 | -0.560 |
 | TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v3 | S2_core_low_variance | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v3 | S3_quinella_wide_focus | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v3 | S4_trio_leverage | 25 | 0.0% | 64.0% | 40.0% | 250000 | 0 | 182600 | -67400 | -27.0%（標本不足） | 91000 | 78.13 | -0.345 |
-| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v3 | S5_adaptive_allocator | 25 | 0.0% | 56.0% | 44.0% | 250000 | 0 | 153560 | -96440 | -38.6%（標本不足） | 115240 | 79.50 | -0.485 |
+| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v3 | S4_trio_leverage | 26 | 0.0% | 65.4% | 38.5% | 260000 | 0 | 192900 | -67100 | -25.8%（標本不足） | 91000 | 76.78 | -0.336 |
+| TOTAL | baseline | race_relative_calibrated_v4 | full_budget_v3 | S5_adaptive_allocator | 26 | 0.0% | 57.7% | 42.3% | 260000 | 0 | 163700 | -96300 | -37.0%（標本不足） | 115240 | 78.29 | -0.473 |
 | TOTAL | shadow | race_relative_calibrated_v4 | full_budget_v2 | S1_equal_5types | 56 | 0.0% | 38.3% | 6.4% | 560000 | 90000 | 441280 | -28720 | -6.1%（標本不足） | 118660 | 194.92 | -0.031 |
 | TOTAL | shadow | race_relative_calibrated_v4 | full_budget_v2 | S2_core_low_variance | 403 | 0.0% | 58.2% | 27.6% | 4030000 | 111500 | 2976300 | -942200 | -24.0%（-35.0%〜-14.1%） | 983850 | 99.28 | -0.242 |
 | TOTAL | shadow | race_relative_calibrated_v4 | full_budget_v2 | S3_quinella_wide_focus | 403 | 0.0% | 49.5% | 25.8% | 4030000 | 116200 | 2903060 | -1010740 | -25.8%（-43.6%〜-0.5%） | 1263980 | 164.27 | -0.158 |
@@ -379,22 +379,22 @@ NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習�
 | TOTAL | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S4_trio_leverage | 2 | 0.0% | 0.0% | 0.0% | 20000 | 0 | 0 | -20000 | -100.0%（標本不足） | 20000 | 0.00 | 未計測 |
 | TOTAL | shadow | regularized_blend_challenger_v3 | full_budget_v2 | S5_adaptive_allocator | 2 | 0.0% | 100.0% | 50.0% | 20000 | 0 | 27600 | 7600 | 38.0%（標本不足） | 500 | 60.81 | 0.625 |
 | TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v2 | S1_equal_5types | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v2 | S2_core_low_variance | 25 | 0.0% | 44.0% | 32.0% | 250000 | 0 | 128150 | -121850 | -48.7%（標本不足） | 121850 | 88.34 | -0.552 |
-| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v2 | S3_quinella_wide_focus | 25 | 0.0% | 32.0% | 24.0% | 250000 | 0 | 96870 | -153130 | -61.3%（標本不足） | 153130 | 107.15 | -0.572 |
+| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v2 | S2_core_low_variance | 26 | 0.0% | 46.2% | 34.6% | 260000 | 0 | 136300 | -123700 | -47.6%（標本不足） | 123700 | 86.76 | -0.548 |
+| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v2 | S3_quinella_wide_focus | 26 | 0.0% | 34.6% | 26.9% | 260000 | 0 | 100860 | -159140 | -61.2%（標本不足） | 159140 | 104.99 | -0.583 |
 | TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v2 | S4_trio_leverage | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v2 | S5_adaptive_allocator | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v3 | S1_equal_5types | 25 | 0.0% | 44.0% | 36.0% | 250000 | 0 | 102990 | -147010 | -58.8%（標本不足） | 147010 | 81.11 | -0.725 |
+| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v3 | S1_equal_5types | 26 | 0.0% | 46.2% | 38.5% | 260000 | 0 | 109140 | -150860 | -58.0%（標本不足） | 150860 | 79.57 | -0.729 |
 | TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v3 | S2_core_low_variance | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
 | TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v3 | S3_quinella_wide_focus | 0 | 未計測 | 未計測 | 未計測 | 0 | 0 | 0 | 0 | 未計測（標本不足） | 0 | 未計測 | 未計測 |
-| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v3 | S4_trio_leverage | 25 | 0.0% | 44.0% | 28.0% | 250000 | 0 | 155700 | -94300 | -37.7%（標本不足） | 101300 | 151.73 | -0.249 |
-| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v3 | S5_adaptive_allocator | 25 | 0.0% | 32.0% | 24.0% | 250000 | 0 | 151870 | -98130 | -39.3%（標本不足） | 113810 | 195.75 | -0.201 |
+| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v3 | S4_trio_leverage | 26 | 0.0% | 46.2% | 30.8% | 260000 | 0 | 161800 | -98200 | -37.8%（標本不足） | 101300 | 148.67 | -0.254 |
+| TOTAL | shadow | strong_logistic_c010_v2 | full_budget_v3 | S5_adaptive_allocator | 26 | 0.0% | 34.6% | 26.9% | 260000 | 0 | 159430 | -100570 | -38.7%（標本不足） | 113810 | 191.81 | -0.202 |
 | JRA | shadow | race_relative_calibrated_v4 | win_odds_equalized_v1 | S6_equalized_win | 23 | 0.0% | 52.2% | 17.4% | 230000 | 0 | 238650 | 8650 | 3.8%（標本不足） | 70240 | 176.74 | 0.021 |
-| NAR | baseline | race_relative_calibrated_v4 | win_odds_equalized_v1 | S6_equalized_win | 24 | 0.0% | 91.7% | 54.2% | 240000 | 0 | 206490 | -33510 | -14.0%（標本不足） | 37790 | 58.42 | -0.239 |
+| NAR | baseline | race_relative_calibrated_v4 | win_odds_equalized_v1 | S6_equalized_win | 25 | 0.0% | 92.0% | 56.0% | 250000 | 0 | 210450 | -39550 | -15.8%（標本不足） | 43830 | 57.94 | -0.273 |
 | NAR | shadow | race_relative_calibrated_v4 | win_odds_equalized_v1 | S6_equalized_win | 316 | 0.0% | 82.3% | 59.5% | 3160000 | 55200 | 2478050 | -626750 | -20.2%（-29.4%〜-9.6%） | 722020 | 84.72 | -0.240 |
-| NAR | shadow | strong_logistic_c010_v2 | win_odds_equalized_v1 | S6_equalized_win | 24 | 0.0% | 66.7% | 20.8% | 240000 | 0 | 186760 | -53240 | -22.2%（標本不足） | 59990 | 75.98 | -0.292 |
-| TOTAL | baseline | race_relative_calibrated_v4 | win_odds_equalized_v1 | S6_equalized_win | 24 | 0.0% | 91.7% | 54.2% | 240000 | 0 | 206490 | -33510 | -14.0%（標本不足） | 37790 | 58.42 | -0.239 |
+| NAR | shadow | strong_logistic_c010_v2 | win_odds_equalized_v1 | S6_equalized_win | 25 | 0.0% | 68.0% | 24.0% | 250000 | 0 | 191050 | -58950 | -23.6%（標本不足） | 65700 | 74.71 | -0.316 |
+| TOTAL | baseline | race_relative_calibrated_v4 | win_odds_equalized_v1 | S6_equalized_win | 25 | 0.0% | 92.0% | 56.0% | 250000 | 0 | 210450 | -39550 | -15.8%（標本不足） | 43830 | 57.94 | -0.273 |
 | TOTAL | shadow | race_relative_calibrated_v4 | win_odds_equalized_v1 | S6_equalized_win | 339 | 0.0% | 80.2% | 56.6% | 3390000 | 55200 | 2716700 | -618100 | -18.5%（-28.0%〜-8.0%） | 722020 | 93.72 | -0.199 |
-| TOTAL | shadow | strong_logistic_c010_v2 | win_odds_equalized_v1 | S6_equalized_win | 24 | 0.0% | 66.7% | 20.8% | 240000 | 0 | 186760 | -53240 | -22.2%（標本不足） | 59990 | 75.98 | -0.292 |
+| TOTAL | shadow | strong_logistic_c010_v2 | win_odds_equalized_v1 | S6_equalized_win | 25 | 0.0% | 68.0% | 24.0% | 250000 | 0 | 191050 | -58950 | -23.6%（標本不足） | 65700 | 74.71 | -0.316 |
 
 ## 配分分析（budget_metrics）
 標本不足なら勝者なし。異なるモデル・配分版は混ぜて推奨せず、運用中の配分は自動変更しません。
@@ -513,26 +513,26 @@ NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習�
 | JRA | shadow | regularized_blend_challenger_v3 | 三連複 | 2 | 0 | 0.0% | 600 | 0 | 0 | -600 | -100.0% | 600 |
 | JRA | shadow | regularized_blend_challenger_v3 | ワイド | 2 | 1 | 50.0% | 400 | 0 | 640 | 240 | 60.0% | 200 |
 | JRA | shadow | regularized_blend_challenger_v3 | 単勝 | 2 | 0 | 0.0% | 200 | 0 | 0 | -200 | -100.0% | 200 |
-| NAR | baseline | race_relative_calibrated_v4 | 複勝 | 25 | 16 | 64.0% | 2500 | 0 | 1900 | -600 | -24.0% | 630 |
-| NAR | baseline | race_relative_calibrated_v4 | 馬連 | 25 | 9 | 36.0% | 7500 | 0 | 4850 | -2650 | -35.3% | 3730 |
-| NAR | baseline | race_relative_calibrated_v4 | 三連複 | 25 | 6 | 24.0% | 7500 | 0 | 9660 | 2160 | 28.8% | 2930 |
-| NAR | baseline | race_relative_calibrated_v4 | ワイド | 25 | 11 | 44.0% | 5000 | 0 | 2660 | -2340 | -46.8% | 2860 |
-| NAR | baseline | race_relative_calibrated_v4 | 単勝 | 25 | 7 | 28.0% | 2500 | 0 | 1630 | -870 | -34.8% | 1390 |
+| NAR | baseline | race_relative_calibrated_v4 | 複勝 | 26 | 17 | 65.4% | 2600 | 0 | 2000 | -600 | -23.1% | 630 |
+| NAR | baseline | race_relative_calibrated_v4 | 馬連 | 26 | 9 | 34.6% | 7800 | 0 | 4850 | -2950 | -37.8% | 4030 |
+| NAR | baseline | race_relative_calibrated_v4 | 三連複 | 26 | 7 | 26.9% | 7800 | 0 | 10770 | 2970 | 38.1% | 2930 |
+| NAR | baseline | race_relative_calibrated_v4 | ワイド | 26 | 12 | 46.2% | 5200 | 0 | 2870 | -2330 | -44.8% | 2860 |
+| NAR | baseline | race_relative_calibrated_v4 | 単勝 | 26 | 7 | 26.9% | 2600 | 0 | 1630 | -970 | -37.3% | 1440 |
 | NAR | shadow | race_relative_calibrated_v4 | 複勝 | 369 | 213 | 59.5% | 36900 | 1100 | 29180 | -6620 | -18.5% | 7560 |
 | NAR | shadow | race_relative_calibrated_v4 | 馬連 | 369 | 101 | 28.2% | 110700 | 3500 | 59990 | -47210 | -44.0% | 50860 |
 | NAR | shadow | race_relative_calibrated_v4 | 三連複 | 369 | 65 | 18.2% | 110700 | 3800 | 61390 | -45510 | -42.6% | 45510 |
 | NAR | shadow | race_relative_calibrated_v4 | ワイド | 369 | 146 | 40.8% | 73800 | 2300 | 52300 | -19200 | -26.9% | 22510 |
 | NAR | shadow | race_relative_calibrated_v4 | 単勝 | 369 | 108 | 30.2% | 36900 | 1100 | 20830 | -14970 | -41.8% | 15140 |
-| NAR | shadow | strong_logistic_c010_v2 | 複勝 | 25 | 11 | 44.0% | 2500 | 0 | 1530 | -970 | -38.8% | 1090 |
-| NAR | shadow | strong_logistic_c010_v2 | 馬連 | 25 | 2 | 8.0% | 7500 | 0 | 810 | -6690 | -89.2% | 6690 |
-| NAR | shadow | strong_logistic_c010_v2 | 三連複 | 25 | 1 | 4.0% | 7500 | 0 | 1260 | -6240 | -83.2% | 6240 |
-| NAR | shadow | strong_logistic_c010_v2 | ワイド | 25 | 6 | 24.0% | 5000 | 0 | 3270 | -1730 | -34.6% | 2270 |
-| NAR | shadow | strong_logistic_c010_v2 | 単勝 | 25 | 1 | 4.0% | 2500 | 0 | 130 | -2370 | -94.8% | 2370 |
-| TOTAL | baseline | race_relative_calibrated_v4 | 複勝 | 25 | 16 | 64.0% | 2500 | 0 | 1900 | -600 | -24.0% | 630 |
-| TOTAL | baseline | race_relative_calibrated_v4 | 馬連 | 25 | 9 | 36.0% | 7500 | 0 | 4850 | -2650 | -35.3% | 3730 |
-| TOTAL | baseline | race_relative_calibrated_v4 | 三連複 | 25 | 6 | 24.0% | 7500 | 0 | 9660 | 2160 | 28.8% | 2930 |
-| TOTAL | baseline | race_relative_calibrated_v4 | ワイド | 25 | 11 | 44.0% | 5000 | 0 | 2660 | -2340 | -46.8% | 2860 |
-| TOTAL | baseline | race_relative_calibrated_v4 | 単勝 | 25 | 7 | 28.0% | 2500 | 0 | 1630 | -870 | -34.8% | 1390 |
+| NAR | shadow | strong_logistic_c010_v2 | 複勝 | 26 | 12 | 46.2% | 2600 | 0 | 1630 | -970 | -37.3% | 1090 |
+| NAR | shadow | strong_logistic_c010_v2 | 馬連 | 26 | 2 | 7.7% | 7800 | 0 | 810 | -6990 | -89.6% | 6990 |
+| NAR | shadow | strong_logistic_c010_v2 | 三連複 | 26 | 1 | 3.8% | 7800 | 0 | 1260 | -6540 | -83.8% | 6540 |
+| NAR | shadow | strong_logistic_c010_v2 | ワイド | 26 | 7 | 26.9% | 5200 | 0 | 3480 | -1720 | -33.1% | 2270 |
+| NAR | shadow | strong_logistic_c010_v2 | 単勝 | 26 | 1 | 3.8% | 2600 | 0 | 130 | -2470 | -95.0% | 2470 |
+| TOTAL | baseline | race_relative_calibrated_v4 | 複勝 | 26 | 17 | 65.4% | 2600 | 0 | 2000 | -600 | -23.1% | 630 |
+| TOTAL | baseline | race_relative_calibrated_v4 | 馬連 | 26 | 9 | 34.6% | 7800 | 0 | 4850 | -2950 | -37.8% | 4030 |
+| TOTAL | baseline | race_relative_calibrated_v4 | 三連複 | 26 | 7 | 26.9% | 7800 | 0 | 10770 | 2970 | 38.1% | 2930 |
+| TOTAL | baseline | race_relative_calibrated_v4 | ワイド | 26 | 12 | 46.2% | 5200 | 0 | 2870 | -2330 | -44.8% | 2860 |
+| TOTAL | baseline | race_relative_calibrated_v4 | 単勝 | 26 | 7 | 26.9% | 2600 | 0 | 1630 | -970 | -37.3% | 1440 |
 | TOTAL | shadow | race_relative_calibrated_v4 | 複勝 | 403 | 226 | 57.7% | 40300 | 1100 | 31890 | -7310 | -18.6% | 7560 |
 | TOTAL | shadow | race_relative_calibrated_v4 | 馬連 | 403 | 106 | 27.0% | 120900 | 3500 | 77090 | -40310 | -34.3% | 51760 |
 | TOTAL | shadow | race_relative_calibrated_v4 | 三連複 | 403 | 65 | 16.6% | 120900 | 3800 | 61390 | -55710 | -47.6% | 55710 |
@@ -543,16 +543,28 @@ NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習�
 | TOTAL | shadow | regularized_blend_challenger_v3 | 三連複 | 2 | 0 | 0.0% | 600 | 0 | 0 | -600 | -100.0% | 600 |
 | TOTAL | shadow | regularized_blend_challenger_v3 | ワイド | 2 | 1 | 50.0% | 400 | 0 | 640 | 240 | 60.0% | 200 |
 | TOTAL | shadow | regularized_blend_challenger_v3 | 単勝 | 2 | 0 | 0.0% | 200 | 0 | 0 | -200 | -100.0% | 200 |
-| TOTAL | shadow | strong_logistic_c010_v2 | 複勝 | 25 | 11 | 44.0% | 2500 | 0 | 1530 | -970 | -38.8% | 1090 |
-| TOTAL | shadow | strong_logistic_c010_v2 | 馬連 | 25 | 2 | 8.0% | 7500 | 0 | 810 | -6690 | -89.2% | 6690 |
-| TOTAL | shadow | strong_logistic_c010_v2 | 三連複 | 25 | 1 | 4.0% | 7500 | 0 | 1260 | -6240 | -83.2% | 6240 |
-| TOTAL | shadow | strong_logistic_c010_v2 | ワイド | 25 | 6 | 24.0% | 5000 | 0 | 3270 | -1730 | -34.6% | 2270 |
-| TOTAL | shadow | strong_logistic_c010_v2 | 単勝 | 25 | 1 | 4.0% | 2500 | 0 | 130 | -2370 | -94.8% | 2370 |
+| TOTAL | shadow | strong_logistic_c010_v2 | 複勝 | 26 | 12 | 46.2% | 2600 | 0 | 1630 | -970 | -37.3% | 1090 |
+| TOTAL | shadow | strong_logistic_c010_v2 | 馬連 | 26 | 2 | 7.7% | 7800 | 0 | 810 | -6990 | -89.6% | 6990 |
+| TOTAL | shadow | strong_logistic_c010_v2 | 三連複 | 26 | 1 | 3.8% | 7800 | 0 | 1260 | -6540 | -83.8% | 6540 |
+| TOTAL | shadow | strong_logistic_c010_v2 | ワイド | 26 | 7 | 26.9% | 5200 | 0 | 3480 | -1720 | -33.1% | 2270 |
+| TOTAL | shadow | strong_logistic_c010_v2 | 単勝 | 26 | 1 | 3.8% | 2600 | 0 | 130 | -2470 | -95.0% | 2470 |
 
 ## 直近の精算（20レースまで）
 
 | 発走 | レース | モデル | 戦略 | 印 | 確定上位 | 的中券種 | 投資 | 返還 | 払戻 | 純損益 |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 12-16 13:10 | NAR nar-20261216-27-06 | race_relative_calibrated_v4 | S1_equal_5types | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | 1着:9番／2着:10番／3着:1番 | 複勝／ワイド | 10000 | 0 | 6150 | -3850 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | race_relative_calibrated_v4 | S2_core_low_variance | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | 1着:9番／2着:10番／3着:1番 | 複勝／ワイド | 10000 | 0 | 8150 | -1850 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | race_relative_calibrated_v4 | S3_quinella_wide_focus | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | 1着:9番／2着:10番／3着:1番 | ワイド | 10000 | 0 | 10140 | 140 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | race_relative_calibrated_v4 | S4_trio_leverage | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | 1着:9番／2着:10番／3着:1番 | 複勝／ワイド | 10000 | 0 | 10300 | 300 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | race_relative_calibrated_v4 | S5_adaptive_allocator | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | 1着:9番／2着:10番／3着:1番 | ワイド | 10000 | 0 | 10140 | 140 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | race_relative_calibrated_v4 | S6_equalized_win | ◎1 シビックタルマイン 24.0% / ○9 トワイスソレイユ 23.4% / ▲6 インドラダヌス 17.4% / △10 ノーモアウォー 10.0% / ★8 メディウィッチ 8.1% | 1着:9番／2着:10番／3着:1番 | 単勝 | 10000 | 0 | 3960 | -6040 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | strong_logistic_c010_v2 | S1_equal_5types | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | 1着:9番／2着:10番／3着:1番 | 複勝／ワイド | 10000 | 0 | 6150 | -3850 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | strong_logistic_c010_v2 | S2_core_low_variance | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | 1着:9番／2着:10番／3着:1番 | 複勝／ワイド | 10000 | 0 | 8150 | -1850 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | strong_logistic_c010_v2 | S3_quinella_wide_focus | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | 1着:9番／2着:10番／3着:1番 | ワイド | 10000 | 0 | 3990 | -6010 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | strong_logistic_c010_v2 | S4_trio_leverage | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | 1着:9番／2着:10番／3着:1番 | 複勝／ワイド | 10000 | 0 | 6100 | -3900 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | strong_logistic_c010_v2 | S5_adaptive_allocator | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | 1着:9番／2着:10番／3着:1番 | ワイド | 10000 | 0 | 7560 | -2440 |
+| 12-16 13:10 | NAR nar-20261216-27-06 | strong_logistic_c010_v2 | S6_equalized_win | ◎1 シビックタルマイン 21.2% / ○7 マソラ 12.8% / ▲9 トワイスソレイユ 10.6% / △6 インドラダヌス 9.8% / ★11 リュコス 9.3% | 1着:9番／2着:10番／3着:1番 | 単勝 | 10000 | 0 | 4290 | -5710 |
 | 12-16 12:50 | NAR nar-20261216-11-05 | race_relative_calibrated_v4 | S1_equal_5types | ◎1 ジュレヴァー 31.5% / ○8 オウケンアマゾネス 18.5% / ▲11 コスモエスメラルダ 10.0% / △4 フオメンタ 6.8% / ★6 エムティトップ 6.5% | 1着:3番／2着:6番／3着:8番 | ― | 10000 | 0 | 0 | -10000 |
 | 12-16 12:50 | NAR nar-20261216-11-05 | race_relative_calibrated_v4 | S2_core_low_variance | ◎1 ジュレヴァー 31.5% / ○8 オウケンアマゾネス 18.5% / ▲11 コスモエスメラルダ 10.0% / △4 フオメンタ 6.8% / ★6 エムティトップ 6.5% | 1着:3番／2着:6番／3着:8番 | ― | 10000 | 0 | 0 | -10000 |
 | 12-16 12:50 | NAR nar-20261216-11-05 | race_relative_calibrated_v4 | S3_quinella_wide_focus | ◎1 ジュレヴァー 31.5% / ○8 オウケンアマゾネス 18.5% / ▲11 コスモエスメラルダ 10.0% / △4 フオメンタ 6.8% / ★6 エムティトップ 6.5% | 1着:3番／2着:6番／3着:8番 | ― | 10000 | 0 | 0 | -10000 |
@@ -779,18 +791,6 @@ NAR: 稼働モデル race_relative_calibrated_v4。適格学習 398件（学習�
 | 12-15 19:40 | NAR nar-20261215-21-10 | strong_logistic_c010_v2 | S3_quinella_wide_focus | ◎7 エンゲルリート 22.4% / ○9 タッカーバリアント 14.0% / ▲8 ヴィトーリアヘーザ 11.4% / △3 ミスフォルテ 9.5% / ★10 サダージ 9.3% | 1着:4番／2着:7番／3着:1番 | ― | 10000 | 0 | 0 | -10000 |
 | 12-15 19:40 | NAR nar-20261215-21-10 | strong_logistic_c010_v2 | S4_trio_leverage | ◎7 エンゲルリート 22.4% / ○9 タッカーバリアント 14.0% / ▲8 ヴィトーリアヘーザ 11.4% / △3 ミスフォルテ 9.5% / ★10 サダージ 9.3% | 1着:4番／2着:7番／3着:1番 | 複勝 | 10000 | 0 | 4400 | -5600 |
 | 12-15 19:40 | NAR nar-20261215-21-10 | strong_logistic_c010_v2 | S5_adaptive_allocator | ◎7 エンゲルリート 22.4% / ○9 タッカーバリアント 14.0% / ▲8 ヴィトーリアヘーザ 11.4% / △3 ミスフォルテ 9.5% / ★10 サダージ 9.3% | 1着:4番／2着:7番／3着:1番 | ― | 10000 | 0 | 0 | -10000 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | race_relative_calibrated_v4 | S1_equal_5types | ◎4 フェリーニ 27.6% / ○8 ジェッディンデデン 10.4% / ▲2 シュガーシャック 8.2% / △5 ダイユウアドバンス 8.1% / ★1 シルバーニース 7.2% | 1着:8番／2着:4番／3着:5番 | 複勝／馬連／ワイド | 10000 | 0 | 7610 | -2390 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | race_relative_calibrated_v4 | S2_core_low_variance | ◎4 フェリーニ 27.6% / ○8 ジェッディンデデン 10.4% / ▲2 シュガーシャック 8.2% / △5 ダイユウアドバンス 8.1% / ★1 シルバーニース 7.2% | 1着:8番／2着:4番／3着:5番 | 複勝／ワイド | 10000 | 0 | 8200 | -1800 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | race_relative_calibrated_v4 | S3_quinella_wide_focus | ◎4 フェリーニ 27.6% / ○8 ジェッディンデデン 10.4% / ▲2 シュガーシャック 8.2% / △5 ダイユウアドバンス 8.1% / ★1 シルバーニース 7.2% | 1着:8番／2着:4番／3着:5番 | 馬連／ワイド | 10000 | 0 | 38240 | 28240 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | race_relative_calibrated_v4 | S4_trio_leverage | ◎4 フェリーニ 27.6% / ○8 ジェッディンデデン 10.4% / ▲2 シュガーシャック 8.2% / △5 ダイユウアドバンス 8.1% / ★1 シルバーニース 7.2% | 1着:8番／2着:4番／3着:5番 | 複勝／ワイド | 10000 | 0 | 9800 | -200 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | race_relative_calibrated_v4 | S5_adaptive_allocator | ◎4 フェリーニ 27.6% / ○8 ジェッディンデデン 10.4% / ▲2 シュガーシャック 8.2% / △5 ダイユウアドバンス 8.1% / ★1 シルバーニース 7.2% | 1着:8番／2着:4番／3着:5番 | ワイド／馬連 | 10000 | 0 | 9940 | -60 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | race_relative_calibrated_v4 | S6_equalized_win | ◎4 フェリーニ 27.6% / ○8 ジェッディンデデン 10.4% / ▲2 シュガーシャック 8.2% / △5 ダイユウアドバンス 8.1% / ★1 シルバーニース 7.2% | 1着:8番／2着:4番／3着:5番 | 単勝 | 10000 | 0 | 4140 | -5860 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | strong_logistic_c010_v2 | S1_equal_5types | ◎4 フェリーニ 18.3% / ○11 ハナイロマヒナ 12.7% / ▲9 モンロワイヤル 8.3% / △8 ジェッディンデデン 8.1% / ★2 シュガーシャック 8.0% | 1着:8番／2着:4番／3着:5番 | 複勝／馬連 | 10000 | 0 | 4680 | -5320 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | strong_logistic_c010_v2 | S2_core_low_variance | ◎4 フェリーニ 18.3% / ○11 ハナイロマヒナ 12.7% / ▲9 モンロワイヤル 8.3% / △8 ジェッディンデデン 8.1% / ★2 シュガーシャック 8.0% | 1着:8番／2着:4番／3着:5番 | 複勝 | 10000 | 0 | 5500 | -4500 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | strong_logistic_c010_v2 | S3_quinella_wide_focus | ◎4 フェリーニ 18.3% / ○11 ハナイロマヒナ 12.7% / ▲9 モンロワイヤル 8.3% / △8 ジェッディンデデン 8.1% / ★2 シュガーシャック 8.0% | 1着:8番／2着:4番／3着:5番 | 馬連／ワイド | 10000 | 0 | 5590 | -4410 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | strong_logistic_c010_v2 | S4_trio_leverage | ◎4 フェリーニ 18.3% / ○11 ハナイロマヒナ 12.7% / ▲9 モンロワイヤル 8.3% / △8 ジェッディンデデン 8.1% / ★2 シュガーシャック 8.0% | 1着:8番／2着:4番／3着:5番 | 複勝 | 10000 | 0 | 4400 | -5600 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | strong_logistic_c010_v2 | S5_adaptive_allocator | ◎4 フェリーニ 18.3% / ○11 ハナイロマヒナ 12.7% / ▲9 モンロワイヤル 8.3% / △8 ジェッディンデデン 8.1% / ★2 シュガーシャック 8.0% | 1着:8番／2着:4番／3着:5番 | 馬連 | 10000 | 0 | 1150 | -8850 |
-| 12-15 19:30 | NAR nar-20261215-22-10 | strong_logistic_c010_v2 | S6_equalized_win | ◎4 フェリーニ 18.3% / ○11 ハナイロマヒナ 12.7% / ▲9 モンロワイヤル 8.3% / △8 ジェッディンデデン 8.1% / ★2 シュガーシャック 8.0% | 1着:8番／2着:4番／3着:5番 | 単勝 | 10000 | 0 | 4140 | -5860 |
 
 
 ## 事後の定量診断研究（Layer A/B）
