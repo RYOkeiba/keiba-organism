@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-17T07:19:55.242973+00:00
+更新 UTC: 2026-12-17T14:41:23.080546+00:00
 
 終了済みレースの統計研究。発走前の公開証跡は未確認。未計測はゼロと区別する。
 
@@ -16,7 +16,7 @@
 | 評価件数 | 639 |
 | 平均 LogLoss | 2.691510 (n=639) |
 | 平均 Brier Score | 0.930057 (n=639) |
-| 台帳イベント | 106 |
+| 台帳イベント | 107 |
 | 共通ID件数 | 639 |
 | 検証済み整合ID | 639 |
 | 適格評価件数 | 639 |
@@ -28,7 +28,7 @@
 | 現世代平均Brier Score | 0.930011 (n=193) |
 | 停滞状態 | metric_plateau |
 | 停滞判定対象サイクル | 6 |
-| 評価推移記録数 | 68 |
+| 評価推移記録数 | 69 |
 | 候補実験件数 | 1 |
 | ロールバック完了件数 | 0 |
 
@@ -68,7 +68,7 @@
 | generation | 2 |
 | observed_cycles | 6 |
 | total_valid_cycles | 6 |
-| excluded_cycles | 61 |
+| excluded_cycles | 62 |
 | required_cycles | 3 |
 | log_loss_gain | -0.00251046 |
 | brier_gain | -0.00015008 |
@@ -90,24 +90,24 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
-| 2026-12-17T07:19:53.285617+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-17T00:57:10.682624+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-16T08:04:43.952117+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-15T17:04:20.217811+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-14T05:41:52.616694+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-13T15:03:14.989785+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-13T01:36:30.170123+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-12T09:40:03.560478+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-11T18:13:35.775642+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-11T02:02:24.366872+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-09T18:59:18.603739+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-09T04:48:54.214954+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-08T19:48:22.652632+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-06T23:09:44.830478+00:00 | 2026-12 | Archive result table missing |
-| 2026-12-06T09:32:29.717660+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-06T00:59:43.074386+00:00 | 2026-12 | Archive result table missing |
-| 2026-12-05T14:54:46.397896+00:00 | 47532976202-1.json | Historical archive and evaluation coverage incomplete |
-| 2026-12-05T14:23:53.503776+00:00 | 47530095906-1.json | Historical archive and evaluation coverage incomplete |
-| 2026-12-05T14:14:32.597224+00:00 | 47529184051-1.json | Historical archive and evaluation coverage incomplete |
-| 2026-12-05T13:41:15.688284+00:00 | 47526145729-1.json | Historical archive and evaluation coverage incomplete |
+| 2026-12-17T14:41:21.011245+00:00 | 2023-05 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=5&amp;yt=2023&amp;mt=5&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:41:16.899238+00:00 | 2023-06 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=6&amp;yt=2023&amp;mt=6&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:41:12.788418+00:00 | 2023-07 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=7&amp;yt=2023&amp;mt=7&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:41:08.677998+00:00 | 2023-08 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=8&amp;yt=2023&amp;mt=8&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:41:04.566615+00:00 | 2023-09 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=9&amp;yt=2023&amp;mt=9&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:41:00.455726+00:00 | 2023-10 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=10&amp;yt=2023&amp;mt=10&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:56.344952+00:00 | 2023-11 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=11&amp;yt=2023&amp;mt=11&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:52.234662+00:00 | 2023-12 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=12&amp;yt=2023&amp;mt=12&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:48.122440+00:00 | 2024-01 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=1&amp;yt=2024&amp;mt=1&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:44.011745+00:00 | 2024-02 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=2&amp;yt=2024&amp;mt=2&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:39.901086+00:00 | 2024-03 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=3&amp;yt=2024&amp;mt=3&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:35.788896+00:00 | 2024-04 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=4&amp;yt=2024&amp;mt=4&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:31.677688+00:00 | 2024-05 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=5&amp;yt=2024&amp;mt=5&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:27.566069+00:00 | 2024-06 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=6&amp;yt=2024&amp;mt=6&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:23.455248+00:00 | 2024-07 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=7&amp;yt=2024&amp;mt=7&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:19.343990+00:00 | 2024-08 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=8&amp;yt=2024&amp;mt=8&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:15.233083+00:00 | 2024-09 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=9&amp;yt=2024&amp;mt=9&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:11.122209+00:00 | 2024-10 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=10&amp;yt=2024&amp;mt=10&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:07.011936+00:00 | 2024-11 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=11&amp;yt=2024&amp;mt=11&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-17T14:40:02.901285+00:00 | 2024-12 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=12&amp;yt=2024&amp;mt=12&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 
