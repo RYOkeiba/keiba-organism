@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-19T22:11:23.297124+00:00
+更新 UTC: 2026-12-20T00:59:21.112503+00:00
 
 終了済みレースの統計研究。発走前の公開証跡は未確認。未計測はゼロと区別する。
 
@@ -16,7 +16,7 @@
 | 評価件数 | 639 |
 | 平均 LogLoss | 2.691510 (n=639) |
 | 平均 Brier Score | 0.930057 (n=639) |
-| 台帳イベント | 119 |
+| 台帳イベント | 120 |
 | 共通ID件数 | 639 |
 | 検証済み整合ID | 639 |
 | 適格評価件数 | 639 |
@@ -28,7 +28,7 @@
 | 現世代平均Brier Score | 0.930011 (n=193) |
 | 停滞状態 | metric_plateau |
 | 停滞判定対象サイクル | 6 |
-| 評価推移記録数 | 81 |
+| 評価推移記録数 | 82 |
 | 候補実験件数 | 1 |
 | ロールバック完了件数 | 0 |
 
@@ -68,7 +68,7 @@
 | generation | 2 |
 | observed_cycles | 6 |
 | total_valid_cycles | 6 |
-| excluded_cycles | 74 |
+| excluded_cycles | 75 |
 | required_cycles | 3 |
 | log_loss_gain | -0.00251046 |
 | brier_gain | -0.00015008 |
@@ -90,6 +90,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-20T00:59:19.036515+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-19T22:11:21.314686+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-19T18:52:22.353382+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-19T14:42:22.230228+00:00 | https://db.netkeiba.com | Source denied access |
@@ -109,5 +110,4 @@
 | 2026-12-17T14:41:00.455726+00:00 | 2023-10 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=10&amp;yt=2023&amp;mt=10&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 | 2026-12-17T14:40:56.344952+00:00 | 2023-11 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=11&amp;yt=2023&amp;mt=11&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 | 2026-12-17T14:40:52.234662+00:00 | 2023-12 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=12&amp;yt=2023&amp;mt=12&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
-| 2026-12-17T14:40:48.122440+00:00 | 2024-01 | 503 Server Error: Service Temporarily Unavailable for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=1&amp;yt=2024&amp;mt=1&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 
