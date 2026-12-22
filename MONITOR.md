@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-22T03:58:57.979057+00:00
+更新 UTC: 2026-12-22T11:40:51.128833+00:00
 
 終了済みレースの統計研究。発走前の公開証跡は未確認。未計測はゼロと区別する。
 
@@ -16,7 +16,7 @@
 | 評価件数 | 639 |
 | 平均 LogLoss | 2.691510 (n=639) |
 | 平均 Brier Score | 0.930057 (n=639) |
-| 台帳イベント | 129 |
+| 台帳イベント | 130 |
 | 共通ID件数 | 639 |
 | 検証済み整合ID | 639 |
 | 適格評価件数 | 639 |
@@ -28,7 +28,7 @@
 | 現世代平均Brier Score | 0.930011 (n=193) |
 | 停滞状態 | metric_plateau |
 | 停滞判定対象サイクル | 6 |
-| 評価推移記録数 | 91 |
+| 評価推移記録数 | 92 |
 | 候補実験件数 | 1 |
 | ロールバック完了件数 | 0 |
 
@@ -68,7 +68,7 @@
 | generation | 2 |
 | observed_cycles | 6 |
 | total_valid_cycles | 6 |
-| excluded_cycles | 84 |
+| excluded_cycles | 85 |
 | required_cycles | 3 |
 | log_loss_gain | -0.00251046 |
 | brier_gain | -0.00015008 |
@@ -90,24 +90,24 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
-| 2026-12-22T03:58:55.881782+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-21T23:16:24.663089+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-21T16:17:31.406759+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-21T06:27:34.840585+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-20T21:38:28.311913+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-20T17:47:28.304186+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-20T12:54:04.363274+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-20T06:22:07.025499+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-20T00:59:19.036515+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-19T22:11:21.314686+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-19T18:52:22.353382+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-19T14:42:22.230228+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-19T08:38:58.337198+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-19T02:42:50.890480+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-18T23:43:21.579247+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-18T20:09:05.001148+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-18T15:47:04.434387+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-18T08:50:38.381088+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-18T02:21:07.040617+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-17T19:22:57.909311+00:00 | https://db.netkeiba.com | Source denied access |
+| 2026-12-22T11:40:49.644131+00:00 | 2022-10 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2022&amp;mf=10&amp;yt=2022&amp;mt=10&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:47.930475+00:00 | 2022-11 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2022&amp;mf=11&amp;yt=2022&amp;mt=11&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:45.927906+00:00 | 2022-12 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2022&amp;mf=12&amp;yt=2022&amp;mt=12&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:44.213265+00:00 | 2023-01 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=1&amp;yt=2023&amp;mt=1&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:42.499648+00:00 | 2023-02 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=2&amp;yt=2023&amp;mt=2&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:40.791726+00:00 | 2023-03 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=3&amp;yt=2023&amp;mt=3&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:38.796200+00:00 | 2023-04 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=4&amp;yt=2023&amp;mt=4&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:37.080399+00:00 | 2023-05 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=5&amp;yt=2023&amp;mt=5&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:35.077901+00:00 | 2023-06 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=6&amp;yt=2023&amp;mt=6&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:33.363680+00:00 | 2023-07 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=7&amp;yt=2023&amp;mt=7&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:31.352051+00:00 | 2023-08 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=8&amp;yt=2023&amp;mt=8&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:29.640418+00:00 | 2023-09 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=9&amp;yt=2023&amp;mt=9&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:27.922563+00:00 | 2023-10 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=10&amp;yt=2023&amp;mt=10&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:25.917295+00:00 | 2023-11 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=11&amp;yt=2023&amp;mt=11&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:24.204405+00:00 | 2023-12 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=12&amp;yt=2023&amp;mt=12&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:22.496655+00:00 | 2024-01 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=1&amp;yt=2024&amp;mt=1&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:20.475864+00:00 | 2024-02 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=2&amp;yt=2024&amp;mt=2&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:18.764497+00:00 | 2024-03 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=3&amp;yt=2024&amp;mt=3&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:17.051481+00:00 | 2024-04 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=4&amp;yt=2024&amp;mt=4&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
+| 2026-12-22T11:40:15.338715+00:00 | 2024-05 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2024&amp;mf=5&amp;yt=2024&amp;mt=5&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 
