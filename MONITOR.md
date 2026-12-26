@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-26T02:24:06.440528+00:00
+更新 UTC: 2026-12-26T09:07:23.753728+00:00
 
 終了済みレースの統計研究。発走前の公開証跡は未確認。未計測はゼロと区別する。
 
@@ -16,7 +16,7 @@
 | 評価件数 | 639 |
 | 平均 LogLoss | 2.691510 (n=639) |
 | 平均 Brier Score | 0.930057 (n=639) |
-| 台帳イベント | 145 |
+| 台帳イベント | 146 |
 | 共通ID件数 | 639 |
 | 検証済み整合ID | 639 |
 | 適格評価件数 | 639 |
@@ -28,7 +28,7 @@
 | 現世代平均Brier Score | 0.930011 (n=193) |
 | 停滞状態 | metric_plateau |
 | 停滞判定対象サイクル | 6 |
-| 評価推移記録数 | 107 |
+| 評価推移記録数 | 108 |
 | 候補実験件数 | 1 |
 | ロールバック完了件数 | 0 |
 
@@ -68,7 +68,7 @@
 | generation | 2 |
 | observed_cycles | 6 |
 | total_valid_cycles | 6 |
-| excluded_cycles | 100 |
+| excluded_cycles | 101 |
 | required_cycles | 3 |
 | log_loss_gain | -0.00251046 |
 | brier_gain | -0.00015008 |
@@ -90,6 +90,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-26T09:07:21.685393+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-25T21:57:59.214616+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-25T16:52:34.368136+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-25T09:32:09.260394+00:00 | https://db.netkeiba.com | Source denied access |
@@ -109,5 +110,4 @@
 | 2026-12-22T11:40:44.213265+00:00 | 2023-01 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=1&amp;yt=2023&amp;mt=1&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 | 2026-12-22T11:40:42.499648+00:00 | 2023-02 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=2&amp;yt=2023&amp;mt=2&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 | 2026-12-22T11:40:40.791726+00:00 | 2023-03 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=3&amp;yt=2023&amp;mt=3&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
-| 2026-12-22T11:40:38.796200+00:00 | 2023-04 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2023&amp;mf=4&amp;yt=2023&amp;mt=4&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 
