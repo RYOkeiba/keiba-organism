@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2026-12-27T16:41:16.040367+00:00
+更新 UTC: 2026-12-27T21:03:23.435486+00:00
 
 終了済みレースの統計研究。発走前の公開証跡は未確認。未計測はゼロと区別する。
 
@@ -16,7 +16,7 @@
 | 評価件数 | 644 |
 | 平均 LogLoss | 2.692679 (n=644) |
 | 平均 Brier Score | 0.930147 (n=644) |
-| 台帳イベント | 152 |
+| 台帳イベント | 153 |
 | 共通ID件数 | 644 |
 | 検証済み整合ID | 644 |
 | 適格評価件数 | 644 |
@@ -28,7 +28,7 @@
 | 現世代平均Brier Score | 0.930304 (n=198) |
 | 停滞状態 | metric_plateau |
 | 停滞判定対象サイクル | 7 |
-| 評価推移記録数 | 114 |
+| 評価推移記録数 | 115 |
 | 候補実験件数 | 1 |
 | ロールバック完了件数 | 0 |
 
@@ -68,7 +68,7 @@
 | generation | 2 |
 | observed_cycles | 7 |
 | total_valid_cycles | 7 |
-| excluded_cycles | 106 |
+| excluded_cycles | 107 |
 | required_cycles | 3 |
 | log_loss_gain | -0.00541216 |
 | brier_gain | -0.00039784 |
@@ -90,6 +90,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2026-12-27T21:03:21.237980+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-27T09:28:22.155567+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-27T02:36:03.408083+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-26T23:05:10.186467+00:00 | https://db.netkeiba.com | Source denied access |
@@ -109,5 +110,4 @@
 | 2026-12-23T10:57:28.280090+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-23T03:40:39.996458+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-22T18:18:24.266272+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-22T11:40:49.644131+00:00 | 2022-10 | 400 Client Error: Bad Request for url: https://db.netkeiba.com/race/list.html?pid=race_list&amp;yf=2022&amp;mf=10&amp;yt=2022&amp;mt=10&amp;sort=date&amp;list=100&amp;page=1&amp;jyo%5B%5D=01&amp;jyo%5B%5D=02&amp;jyo%5B%5D=03&amp;jyo%5B%5D=04&amp;jyo%5B%5D=05&amp;jyo%5B%5D=06&amp;jyo%5B%5D=07&amp;jyo%5B%5D=08&amp;jyo%5B%5D=09&amp;jyo%5B%5D=10&amp;grade%5B%5D=1&amp;grade%5B%5D=2&amp;grade%5B%5D=3 |
 
