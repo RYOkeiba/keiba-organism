@@ -61,8 +61,8 @@ summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--green);font-wei
 <div class="scroll"><table>
 <tr><th>区分</th><th>予定</th><th>発走前取得</th><th>結果取得</th><th>除外・未確認</th><th>取消</th><th>累計適格</th></tr>
 <tr><td>JRA</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>48</td></tr>
-<tr><td>NAR</td><td>152</td><td>22</td><td>21</td><td>0</td><td>0</td><td>869</td></tr>
-<tr><td>TOTAL</td><td>152</td><td>22</td><td>21</td><td>0</td><td>0</td><td>917</td></tr>
+<tr><td>NAR</td><td>152</td><td>22</td><td>22</td><td>0</td><td>0</td><td>870</td></tr>
+<tr><td>TOTAL</td><td>152</td><td>22</td><td>22</td><td>0</td><td>0</td><td>918</td></tr>
 </table></div>
 <h2>公式番組の公表範囲</h2>
 <div class="scroll"><table>
@@ -79,7 +79,7 @@ summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--green);font-wei
 <div class="scroll"><table>
 <tr><th>区分</th><th>評価件数</th><th>LogLoss 基準／候補</th><th>Brier 基準／候補</th><th>昇格準備</th></tr>
 <tr><td>JRA</td><td>0</td><td>未計測</td><td>未計測</td><td>保留</td></tr>
-<tr><td>NAR</td><td>292</td><td>2.217680／2.450127</td><td>0.875624／0.930831</td><td>保留</td></tr>
+<tr><td>NAR</td><td>378</td><td>2.190350／2.442377</td><td>0.869515／0.933628</td><td>保留</td></tr>
 </table></div>
 <h2>事前封印の実測採点（自律学習・昇格判定）</h2>
 <p>学習開始: 分野ごとに確定10件。昇格: 事前ロックした同一レース300件・10開催日以上。</p>
@@ -88,9 +88,9 @@ summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--green);font-wei
 <p>active: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691</p>
 <p>uniform: LogLoss 2.53215 → 3.06774、Brier 0.91820 → 1.01691</p>
 <p>logistic: LogLoss 2.53100 → 3.06774、Brier 0.91948 → 1.01691</p>
-<p>NAR: 稼働モデル race_relative_calibrated_v4。適格学習 869件（学習済み）、候補 なし、比較 0件。新候補なし。</p>
+<p>NAR: 稼働モデル race_relative_calibrated_v4。適格学習 870件（学習済み）、候補 なし、比較 0件。新候補なし。</p>
 <p>前の試験: race_relative_calibrated_v4 対 uniform_no_training_v1、300件。</p>
-<p>昇格後監視: 標本不足（400件）。自動切戻しなし。前版の保存済み証跡と再現結果の照合が必要。</p>
+<p>昇格後監視: 標本不足（401件）。自動切戻しなし。前版の保存済み証跡と再現結果の照合が必要。</p>
 <h2>事後の定量診断研究（Layer A/B）</h2>
 <p>独立した事後診断。事前封印された昇格用レースを除外し、本番判定や配分を書き換えません。</p>
 <p>診断入力コミット: a5186c75cef7614025487e06d403bcaf27d9cd02。候補取得 187 R、封印済み除外 748 R。</p>
