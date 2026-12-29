@@ -2,16 +2,16 @@
 
 研究専用。封印した昇格用レースを入力・学習・診断の全段階から除外。12月6日以降は発走前に固定した約20%の別標本のみ。事前封印の採点母数は約20%減るため、昇格標本の蓄積は遅くなります。仮想配分と昇格基準は変更しません。
 
-入力コミット: `6908cd0f17f656127b9557e4930a08882dc72cb4`
-対象データSHA-256: `0b68ff9b92a7f466902c0a1d984cc706cd26abfeab9d8f1042ce7ae88ade3b4d`
-候補取得・精算件数: 188 ／ 封印済み除外: 758
+入力コミット: `c330323ce3e72ae13bbf6aab5f2ed771b1a672b7`
+対象データSHA-256: `7e42a18321960bc5d43d97020cd9949efd728d57124e372f131f6c442a071601`
+候補取得・精算件数: 189 ／ 封印済み除外: 761
 判定最低条件: 30R・8開催日／過去学習20R。
 
 ## 中央・地方ダートの相互学習（研究のみ）
 
 相互学習と単独学習を同じダートレースで採点。試行方向は別々に集計し、本番昇格には利用しません。
-- JRA: 対象 9R・相手側 168R・比較 0R／0開催日: 判定なし（標本不足）
-- NAR: 対象 168R・相手側 9R・比較 0R／0開催日: 判定なし（標本不足）
+- JRA: 対象 9R・相手側 169R・比較 0R／0開催日: 判定なし（標本不足）
+- NAR: 対象 169R・相手側 9R・比較 0R／0開催日: 判定なし（標本不足）
 
 ## JRA
 候補適格20R・時系列採点0R／0開催日: 判定なし（標本不足）
@@ -51,22 +51,22 @@
 - stronger_shrinkage: registered（評価 2026-12-06〜2027-01-17、再現 2027-01-18〜2027-02-28）
 
 ## NAR
-候補適格168R・時系列採点111R／16開催日: log_loss 2.084840 [2.023737, 2.168029] / brier 0.845758 [0.829797, 0.868777]
-較正: ece_top_label 0.107122 / reliability 0.018365 / resolution 0.061000 / uncertainty 0.903813 / binning_residual -0.015420
-適格カードの欠損率: distance_missing 0.0% / form_distance_missing 9.6% / form_finish_missing 9.6% / form_missing 9.6% / frame_missing 0.0% / horse_id_missing 0.0% / horse_weight_diff_missing 2.3% / horse_weight_missing 0.8% / jockey_id_missing 0.0% / trainer_id_missing 0.0% / weight_carried_missing 0.0%
+候補適格169R・時系列採点112R／16開催日: log_loss 2.090728 [2.029062, 2.180816] / brier 0.846780 [0.830270, 0.871119]
+較正: ece_top_label 0.104968 / reliability 0.018156 / resolution 0.060086 / uncertainty 0.904027 / binning_residual -0.015318
+適格カードの欠損率: distance_missing 0.0% / form_distance_missing 9.6% / form_finish_missing 9.6% / form_missing 9.6% / frame_missing 0.0% / horse_id_missing 0.0% / horse_weight_diff_missing 2.2% / horse_weight_missing 0.8% / jockey_id_missing 0.0% / trainer_id_missing 0.0% / weight_carried_missing 0.0%
 
 ### 特徴群を外したとの差（除外−全特徴）
-- frame_draw: log_loss -0.001834 [-0.003931, -0.000118] / brier -0.000400 [-0.000815, -0.000023]
-- weight_body: log_loss 0.008837 [0.003909, 0.014089] / brier 0.002053 [0.000187, 0.003811]
-- entity_history: log_loss 0.002473 [-0.031707, 0.028741] / brier 0.001861 [-0.005516, 0.007928]
-- relative_form: log_loss 0.183816 [0.122662, 0.230488] / brier 0.041276 [0.027166, 0.051954]
+- frame_draw: log_loss -0.001825 [-0.003912, -0.000131] / brier -0.000398 [-0.000815, -0.000026]
+- weight_body: log_loss 0.008929 [0.004120, 0.014125] / brier 0.002054 [0.000217, 0.003804]
+- entity_history: log_loss 0.004605 [-0.024703, 0.028741] / brier 0.002078 [-0.004676, 0.007934]
+- relative_form: log_loss 0.179473 [0.114481, 0.226662] / brier 0.040414 [0.025624, 0.051220]
 
 ### 発走前区分別
 
 - venue/11: 適格23R・採点18R（7開催日）: 判定なし（標本不足）
 - venue/18: 適格13R・採点13R（5開催日）: 判定なし（標本不足）
 - venue/19: 適格11R・採点0R（0開催日）: 判定なし（標本不足）
-- venue/20: 適格6R・採点6R（3開催日）: 判定なし（標本不足）
+- venue/20: 適格7R・採点7R（4開催日）: 判定なし（標本不足）
 - venue/21: 適格10R・採点10R（5開催日）: 判定なし（標本不足）
 - venue/22: 適格19R・採点11R（5開催日）: 判定なし（標本不足）
 - venue/23: 適格15R・採点15R（6開催日）: 判定なし（標本不足）
@@ -74,16 +74,16 @@
 - venue/27: 適格17R・採点11R（6開催日）: 判定なし（標本不足）
 - venue/31: 適格18R・採点8R（3開催日）: 判定なし（標本不足）
 - venue/32: 適格20R・採点9R（4開催日）: 判定なし（標本不足）
-- surface/dirt: 適格168R・採点111R（16開催日）: log_loss 2.084840 [2.023737, 2.168029] / brier 0.845758 [0.829797, 0.868777]
+- surface/dirt: 適格169R・採点112R（16開催日）: log_loss 2.090728 [2.029062, 2.180816] / brier 0.846780 [0.830270, 0.871119]
 - distance_bucket/1200m帯: 適格128R・採点86R（15開催日）: log_loss 2.057136 [1.998749, 2.144363] / brier 0.840352 [0.822302, 0.862888]
-- distance_bucket/1600m帯: 適格16R・採点8R（7開催日）: 判定なし（標本不足）
+- distance_bucket/1600m帯: 適格17R・採点9R（8開催日）: 判定なし（標本不足）
 - distance_bucket/2000m帯: 適格3R・採点2R（2開催日）: 判定なし（標本不足）
 - distance_bucket/2400m帯: 適格1R・採点0R（0開催日）: 判定なし（標本不足）
 - distance_bucket/800m帯: 適格20R・採点15R（11開催日）: 判定なし（標本不足）
-- grade/unclassified: 適格163R・採点108R（16開催日）: log_loss 2.078573 [2.024027, 2.158290] / brier 0.844312 [0.829750, 0.866391]
+- grade/unclassified: 適格164R・採点109R（16開催日）: log_loss 2.084680 [2.028083, 2.171677] / brier 0.845375 [0.829820, 0.868399]
 - grade/準重賞: 適格3R・採点2R（2開催日）: 判定なし（標本不足）
 - grade/重賞: 適格2R・採点1R（1開催日）: 判定なし（標本不足）
-- field_size/13+: 適格9R・採点4R（2開催日）: 判定なし（標本不足）
+- field_size/13+: 適格10R・採点5R（3開催日）: 判定なし（標本不足）
 - field_size/2–8: 適格26R・採点21R（11開催日）: 判定なし（標本不足）
 - field_size/9–12: 適格133R・採点86R（15開催日）: log_loss 2.148971 [2.060693, 2.292693] / brier 0.859300 [0.837046, 0.891303]
 
