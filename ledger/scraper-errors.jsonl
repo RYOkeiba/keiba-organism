@@ -198,3 +198,4 @@
 {"utc": "2026-12-31T21:24:52.497865+00:00", "url": "https://db.netkeiba.com", "error": "Source denied access"}
 {"utc": "2027-01-01T02:11:22.738570+00:00", "url": "https://db.netkeiba.com", "error": "Source denied access"}
 {"utc": "2027-01-01T09:48:55.515478+00:00", "url": "https://db.netkeiba.com", "error": "Source denied access"}
+{"utc": "2027-01-01T18:14:50.158575+00:00", "url": "2027-01", "error": "Archive result table missing"}

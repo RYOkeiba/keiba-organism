@@ -1,6 +1,6 @@
 # 独立研究モニター
 
-更新 UTC: 2027-01-01T09:48:57.235180+00:00
+更新 UTC: 2027-01-01T18:16:42.919978+00:00
 
 終了済みレースの統計研究。発走前の公開証跡は未確認。未計測はゼロと区別する。
 
@@ -11,24 +11,24 @@
 | 孤立の原因区分：レース原本なし（予測／評価） | 0／0 |
 | シャドー独立比較（昇格なし） | f85f14493b172422866af3aa40d8d24f49abafee5ee865ea551c36b1fac4279f: n=0, ΔLogLoss=未計測, ΔBrier=未計測 (waiting_for_verified_prestart) |
 | 世代 | 2 |
-| レース件数 | 644 |
-| 予測件数 | 644 |
-| 評価件数 | 644 |
-| 平均 LogLoss | 2.692679 (n=644) |
-| 平均 Brier Score | 0.930147 (n=644) |
-| 台帳イベント | 169 |
-| 共通ID件数 | 644 |
-| 検証済み整合ID | 644 |
-| 適格評価件数 | 644 |
+| レース件数 | 647 |
+| 予測件数 | 647 |
+| 評価件数 | 647 |
+| 平均 LogLoss | 2.692960 (n=647) |
+| 平均 Brier Score | 0.930177 (n=647) |
+| 台帳イベント | 170 |
+| 共通ID件数 | 647 |
+| 検証済み整合ID | 647 |
+| 適格評価件数 | 647 |
 | 孤立ID件数 | 0 |
 | 未予測レース | 0 |
 | ID整合性 | 一致 |
-| 現世代適格評価件数 | 198 |
-| 現世代平均LogLoss | 2.688694 (n=198) |
-| 現世代平均Brier Score | 0.930304 (n=198) |
+| 現世代適格評価件数 | 201 |
+| 現世代平均LogLoss | 2.689659 (n=201) |
+| 現世代平均Brier Score | 0.930399 (n=201) |
 | 停滞状態 | metric_plateau |
-| 停滞判定対象サイクル | 7 |
-| 評価推移記録数 | 131 |
+| 停滞判定対象サイクル | 8 |
+| 評価推移記録数 | 132 |
 | 候補実験件数 | 1 |
 | ロールバック完了件数 | 0 |
 
@@ -66,12 +66,12 @@
 | stagnant | True |
 | reason | metric_plateau |
 | generation | 2 |
-| observed_cycles | 7 |
-| total_valid_cycles | 7 |
+| observed_cycles | 8 |
+| total_valid_cycles | 8 |
 | excluded_cycles | 123 |
 | required_cycles | 3 |
-| log_loss_gain | -0.00541216 |
-| brier_gain | -0.00039784 |
+| log_loss_gain | -0.00493703 |
+| brier_gain | -0.00038798 |
 
 ## ロールバック履歴
 
@@ -90,6 +90,7 @@
 
 | UTC | 記録元 | 内容 |
 | --- | --- | --- |
+| 2027-01-01T18:14:50.158575+00:00 | 2027-01 | Archive result table missing |
 | 2027-01-01T09:48:55.515478+00:00 | https://db.netkeiba.com | Source denied access |
 | 2027-01-01T02:11:22.738570+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-31T21:24:52.497865+00:00 | https://db.netkeiba.com | Source denied access |
@@ -109,5 +110,4 @@
 | 2026-12-26T19:43:58.137275+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-26T15:42:42.172438+00:00 | https://db.netkeiba.com | Source denied access |
 | 2026-12-26T09:07:21.685393+00:00 | https://db.netkeiba.com | Source denied access |
-| 2026-12-25T21:57:59.214616+00:00 | https://db.netkeiba.com | Source denied access |
 

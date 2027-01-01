@@ -103852,5 +103852,508 @@
     "source": "https://db.netkeiba.com/race/202609050611/",
     "odds_provenance": "Final archived odds; no pre-race timestamp verified",
     "retrieved_at": "2026-12-27T16:40:06.089538+00:00"
+  },
+  {
+    "race_id": "202606050711",
+    "date": "2026-12-26",
+    "race_name": "第43回ホープフルS(GI)",
+    "grade": "G1",
+    "horses": [
+      {
+        "name": "スタースポット",
+        "frame": 6,
+        "number": 11,
+        "weight": 56.0,
+        "jockey": "ルメール",
+        "final_win_odds": 11.6,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "アゴルディーノ",
+        "frame": 7,
+        "number": 13,
+        "weight": 56.0,
+        "jockey": "横山和生",
+        "final_win_odds": 32.8,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "オンユアマークス",
+        "frame": 1,
+        "number": 2,
+        "weight": 56.0,
+        "jockey": "武豊",
+        "final_win_odds": 4.5,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "ショウナンガレオン",
+        "frame": 2,
+        "number": 4,
+        "weight": 56.0,
+        "jockey": "鮫島克駿",
+        "final_win_odds": 2.4,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "ソブリオ",
+        "frame": 8,
+        "number": 15,
+        "weight": 56.0,
+        "jockey": "Ｃ．デム",
+        "final_win_odds": 5.6,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "オンザボー",
+        "frame": 5,
+        "number": 9,
+        "weight": 56.0,
+        "jockey": "プーシャ",
+        "final_win_odds": 203.6,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ショウナンバトレニ",
+        "frame": 6,
+        "number": 12,
+        "weight": 56.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 46.9,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "キャピタルストーン",
+        "frame": 5,
+        "number": 10,
+        "weight": 56.0,
+        "jockey": "大野拓弥",
+        "final_win_odds": 37.4,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "ノヴァヴェローチェ",
+        "frame": 1,
+        "number": 1,
+        "weight": 56.0,
+        "jockey": "北村友一",
+        "final_win_odds": 6.3,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "トロカアニマダ",
+        "frame": 3,
+        "number": 5,
+        "weight": 56.0,
+        "jockey": "横山武史",
+        "final_win_odds": 249.0,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "ダノンカンタービレ",
+        "frame": 7,
+        "number": 14,
+        "weight": 56.0,
+        "jockey": "岩田望来",
+        "final_win_odds": 34.3,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "イドム",
+        "frame": 8,
+        "number": 17,
+        "weight": 56.0,
+        "jockey": "松本大輝",
+        "final_win_odds": 408.2,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "アラータス",
+        "frame": 8,
+        "number": 16,
+        "weight": 56.0,
+        "jockey": "丸田恭介",
+        "final_win_odds": 261.9,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "デアグランツ",
+        "frame": 2,
+        "number": 3,
+        "weight": 56.0,
+        "jockey": "浜中俊",
+        "final_win_odds": 21.8,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "サトノセブンス",
+        "frame": 3,
+        "number": 6,
+        "weight": 56.0,
+        "jockey": "坂井瑠星",
+        "final_win_odds": 84.9,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "ベルウッドディープ",
+        "frame": 4,
+        "number": 7,
+        "weight": 56.0,
+        "jockey": "丹内祐次",
+        "final_win_odds": 190.3,
+        "finish": 16,
+        "finish_status": "16"
+      },
+      {
+        "name": "ポルトブルー",
+        "frame": 4,
+        "number": 8,
+        "weight": 56.0,
+        "jockey": "西村淳也",
+        "final_win_odds": 213.1,
+        "finish": 17,
+        "finish_status": "17"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202606050711/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2027-01-01T18:14:59.170814+00:00"
+  },
+  {
+    "race_id": "202609050711",
+    "date": "2026-12-26",
+    "race_name": "第21回阪神C(GII)",
+    "grade": "G2",
+    "horses": [
+      {
+        "name": "ダイヤモンドノット",
+        "frame": 4,
+        "number": 5,
+        "weight": 57.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 2.2,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "エコロヴァルツ",
+        "frame": 4,
+        "number": 6,
+        "weight": 58.0,
+        "jockey": "田口貫太",
+        "final_win_odds": 17.2,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "カヴァレリッツォ",
+        "frame": 1,
+        "number": 1,
+        "weight": 57.0,
+        "jockey": "マーカン",
+        "final_win_odds": 4.7,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "マイネルチケット",
+        "frame": 6,
+        "number": 9,
+        "weight": 58.0,
+        "jockey": "Ｍ．デム",
+        "final_win_odds": 20.5,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "トライアンフパス",
+        "frame": 7,
+        "number": 11,
+        "weight": 55.0,
+        "jockey": "斎藤新",
+        "final_win_odds": 62.3,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ヤンキーバローズ",
+        "frame": 6,
+        "number": 10,
+        "weight": 58.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 71.5,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "ヤマニンアルリフラ",
+        "frame": 3,
+        "number": 3,
+        "weight": 58.0,
+        "jockey": "幸英明",
+        "final_win_odds": 48.0,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "エーティーマクフィ",
+        "frame": 3,
+        "number": 4,
+        "weight": 58.0,
+        "jockey": "城戸義政",
+        "final_win_odds": 40.5,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "ウインマーベル",
+        "frame": 8,
+        "number": 13,
+        "weight": 58.0,
+        "jockey": "三浦皇成",
+        "final_win_odds": 19.5,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "ルガル",
+        "frame": 5,
+        "number": 7,
+        "weight": 58.0,
+        "jockey": "荻野極",
+        "final_win_odds": 5.5,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "ヤブサメ",
+        "frame": 8,
+        "number": 14,
+        "weight": 58.0,
+        "jockey": "田山旺佑",
+        "final_win_odds": 19.9,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "シックスペンス",
+        "frame": 5,
+        "number": 8,
+        "weight": 58.0,
+        "jockey": "吉村誠之",
+        "final_win_odds": 10.4,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "アルテヴェローチェ",
+        "frame": 2,
+        "number": 2,
+        "weight": 58.0,
+        "jockey": "吉田隼人",
+        "final_win_odds": 201.8,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "ダノンマッキンリー",
+        "frame": 7,
+        "number": 12,
+        "weight": 58.0,
+        "jockey": "横山典弘",
+        "final_win_odds": 43.7,
+        "finish": 14,
+        "finish_status": "14"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202609050711/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2027-01-01T18:14:57.342094+00:00"
+  },
+  {
+    "race_id": "202606050811",
+    "date": "2026-12-27",
+    "race_name": "第71回有馬記念(GI)",
+    "grade": "G1",
+    "horses": [
+      {
+        "name": "クロワデュノール",
+        "frame": 1,
+        "number": 1,
+        "weight": 58.0,
+        "jockey": "Ｃ．デム",
+        "final_win_odds": 4.0,
+        "finish": 1,
+        "finish_status": "1"
+      },
+      {
+        "name": "バステール",
+        "frame": 8,
+        "number": 15,
+        "weight": 56.0,
+        "jockey": "川田将雅",
+        "final_win_odds": 17.8,
+        "finish": 2,
+        "finish_status": "2"
+      },
+      {
+        "name": "ダノンデサイル",
+        "frame": 1,
+        "number": 2,
+        "weight": 58.0,
+        "jockey": "戸崎圭太",
+        "final_win_odds": 5.0,
+        "finish": 3,
+        "finish_status": "3"
+      },
+      {
+        "name": "ゴリアット",
+        "frame": 8,
+        "number": 16,
+        "weight": 58.0,
+        "jockey": "スミヨン",
+        "final_win_odds": 11.4,
+        "finish": 4,
+        "finish_status": "4"
+      },
+      {
+        "name": "ヴェルテンベルク",
+        "frame": 3,
+        "number": 6,
+        "weight": 58.0,
+        "jockey": "横山典弘",
+        "final_win_odds": 120.7,
+        "finish": 5,
+        "finish_status": "5"
+      },
+      {
+        "name": "ロブチェン",
+        "frame": 7,
+        "number": 13,
+        "weight": 56.0,
+        "jockey": "松山弘平",
+        "final_win_odds": 9.7,
+        "finish": 6,
+        "finish_status": "6"
+      },
+      {
+        "name": "スティンガーグラス",
+        "frame": 5,
+        "number": 9,
+        "weight": 58.0,
+        "jockey": "マーカン",
+        "final_win_odds": 112.6,
+        "finish": 7,
+        "finish_status": "7"
+      },
+      {
+        "name": "ヘデントール",
+        "frame": 6,
+        "number": 12,
+        "weight": 58.0,
+        "jockey": "プーシャ",
+        "final_win_odds": 93.2,
+        "finish": 8,
+        "finish_status": "8"
+      },
+      {
+        "name": "アドマイヤテラ",
+        "frame": 2,
+        "number": 4,
+        "weight": 58.0,
+        "jockey": "岩田康誠",
+        "final_win_odds": 91.0,
+        "finish": 9,
+        "finish_status": "9"
+      },
+      {
+        "name": "マスカレードボール",
+        "frame": 5,
+        "number": 10,
+        "weight": 58.0,
+        "jockey": "ルメール",
+        "final_win_odds": 6.5,
+        "finish": 10,
+        "finish_status": "10"
+      },
+      {
+        "name": "レガレイラ",
+        "frame": 6,
+        "number": 11,
+        "weight": 56.0,
+        "jockey": "岩田望来",
+        "final_win_odds": 5.5,
+        "finish": 11,
+        "finish_status": "11"
+      },
+      {
+        "name": "メイショウタバル",
+        "frame": 4,
+        "number": 8,
+        "weight": 58.0,
+        "jockey": "武豊",
+        "final_win_odds": 10.8,
+        "finish": 12,
+        "finish_status": "12"
+      },
+      {
+        "name": "ファミリータイム",
+        "frame": 3,
+        "number": 5,
+        "weight": 58.0,
+        "jockey": "菅原明良",
+        "final_win_odds": 46.9,
+        "finish": 13,
+        "finish_status": "13"
+      },
+      {
+        "name": "エコロディノス",
+        "frame": 2,
+        "number": 3,
+        "weight": 58.0,
+        "jockey": "田口貫太",
+        "final_win_odds": 87.5,
+        "finish": 14,
+        "finish_status": "14"
+      },
+      {
+        "name": "ジュウリョクピエロ",
+        "frame": 7,
+        "number": 14,
+        "weight": 54.0,
+        "jockey": "今村聖奈",
+        "final_win_odds": 24.0,
+        "finish": 15,
+        "finish_status": "15"
+      },
+      {
+        "name": "コスモキュランダ",
+        "frame": 4,
+        "number": 7,
+        "weight": 58.0,
+        "jockey": "丹内祐次",
+        "final_win_odds": 65.5,
+        "finish": 16,
+        "finish_status": "16"
+      }
+    ],
+    "source": "https://db.netkeiba.com/race/202606050811/",
+    "odds_provenance": "Final archived odds; no pre-race timestamp verified",
+    "retrieved_at": "2027-01-01T18:14:53.687187+00:00"
   }
 ]
