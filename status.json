@@ -1,6 +1,6 @@
 {
-  "last_heartbeat": "2027-01-01T18:16:41.921660+00:00",
-  "recorded_runs": 170,
+  "last_heartbeat": "2027-01-01T23:46:52.980277+00:00",
+  "recorded_runs": 171,
   "complete": false,
   "race_cycle_operational": true,
   "generation": 2,
@@ -14,13 +14,13 @@
     ],
     "index": 4,
     "page": 10,
-    "requests": 60,
-    "added": 3,
-    "utc": "2027-01-01T18:16:41.391801+00:00"
+    "requests": 1,
+    "added": 0,
+    "utc": "2027-01-01T23:46:52.262232+00:00"
   },
   "provenance_warning": "Historical archive is not independently verified; no certified pre-race snapshots",
   "eligible_evaluations": 647,
   "isolated_ids": 0,
-  "new_evaluated_count": 3,
-  "shadow_candidate_id": "f85f14493b172422866af3aa40d8d24f49abafee5ee865ea551c36b1fac4279f"
+  "new_evaluated_count": 0,
+  "shadow_candidate_id": null
 }
