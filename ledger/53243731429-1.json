@@ -1,0 +1,42 @@
+{
+  "utc": "2027-01-02T03:44:23.337526+00:00",
+  "run": "53243731429",
+  "attempt": "1",
+  "commit": "fcda792213233b08e075bd1f931179623c693f8f",
+  "kind": "heartbeat",
+  "source_status": "historical_archive_not_independently_verified",
+  "predictions": 647,
+  "evaluations": 647,
+  "eligible_evaluations": 647,
+  "isolated_ids": 0,
+  "new_evaluated_count": 0,
+  "research_stagnation": {
+    "stagnant": true,
+    "reason": "metric_plateau",
+    "generation": 2,
+    "observed_cycles": 8,
+    "total_valid_cycles": 8,
+    "excluded_cycles": 125,
+    "required_cycles": 3,
+    "log_loss_gain": -0.00493703,
+    "brier_gain": -0.00038798
+  },
+  "shadow_candidate_id": null,
+  "generation": 2,
+  "blocker": "",
+  "archive_batch": {
+    "scope": [
+      2023,
+      2027,
+      null,
+      "recent_first_v1"
+    ],
+    "index": 4,
+    "page": 10,
+    "requests": 1,
+    "added": 0,
+    "utc": "2027-01-02T03:44:22.741933+00:00"
+  },
+  "provenance_warning": "Historical archive is not independently verified; no certified pre-race snapshots",
+  "policy_sha256": "32b625d8d6a80b6bab2e017e9387c5f0c9901bbd2dc3e76bdd83653270ea0cc0"
+}
